@@ -1,5 +1,62 @@
 # Agent Log — Henry
 
+## 2026-12-01 — Scale Glyph Signal Density With Screen Area
+
+- **Pseudonym:** Henry
+- **Model:** Copilot SDK assistant
+- **Status:** `COMPLETED`
+- **Branch / Base Commit:** `feature/glyph-snake-led` (`29c6063`)
+
+### Goal
+Increase the number of ambient snake-like LED paths according to the available rendered canvas area, while keeping smaller displays less crowded.
+
+### Planned Steps
+- [x] Derive a bounded path count from viewport area and use it for initial layout and resize.
+- [x] Keep one independent movement timer per path as the path count changes.
+- [x] Verify the production build and diff, then record results.
+
+### Changes Made
+- `src/components/BackgroundParticles.tsx` — Scale ambient snake count with rendered area (one path per 70,000 px², bounded from 4 to 32) and synchronize each path's independent movement timer on resize.
+
+### Remaining / Handoff Notes
+- None.
+
+### Verification
+- `npm run build` — passed.
+- `git diff --check` — passed.
+- Restored the build-generated `next-env.d.ts` change.
+
+---
+
+## 2026-12-01 — Move Glyph Signal Routes Like Snakes
+
+- **Pseudonym:** Henry
+- **Model:** Copilot SDK assistant
+- **Status:** `COMPLETED`
+- **Branch / Base Commit:** `feature/glyph-snake-led` (`29c6063`)
+
+### Goal
+Make each Glyph Signal line progress across the dot matrix one adjacent LED at a time, adding a new head point while the tail follows and links update.
+
+### Planned Steps
+- [x] Advance routes by adding a head node and dropping the tail, preserving grid adjacency and varied directions.
+- [x] Animate only newly added nodes and links while settled snake segments stay softly lit.
+- [x] Verify the production build and diff, then record results.
+
+### Changes Made
+- `src/components/BackgroundParticles.tsx` — Each route now advances independently like a snake: it adds one adjacent head dot, removes its tail dot, keeps the route a fixed length, and favors continuing its heading while preserving weighted random turns. Existing segment/node keys persist so only added dots and links ignite.
+- `src/styles/globals.css` — Ambient node and segment animations now run once and remain softly lit, letting the active path travel without periodic flashing.
+
+### Remaining / Handoff Notes
+- None.
+
+### Verification
+- `npm run build` — passed.
+- `git diff --check` — passed.
+- Restored the build-generated `next-env.d.ts` change.
+
+---
+
 ## 2026-12-01 — Evolve Glyph Signal Paths One LED at a Time
 
 - **Pseudonym:** Henry

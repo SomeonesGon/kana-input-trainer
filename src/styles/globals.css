@@ -1127,7 +1127,7 @@ html[data-theme="glyph"]::before {
   opacity: 0;
   transform: rotate(var(--led-angle, 0deg)) scaleX(0);
   transform-origin: left center;
-  animation: glyph-led-connect 3.4s ease-out infinite;
+  animation: glyph-led-connect 3.4s ease-out 1 both;
   animation-delay: calc(var(--path-delay, 0s) + var(--led-delay, 0s));
 }
 
@@ -1140,7 +1140,7 @@ html[data-theme="glyph"]::before {
     0 0 8px color-mix(in srgb, var(--led-color, #f5f5f5) 35%, transparent);
   opacity: 0;
   transform: translate(-50%, -50%) scale(0.35);
-  animation: glyph-led-ignite 3.4s steps(1, end) infinite;
+  animation: glyph-led-ignite 3.4s steps(1, end) 1 both;
   animation-delay: calc(var(--path-delay, 0s) + var(--led-delay, 0s));
 }
 
@@ -1158,7 +1158,8 @@ html[data-theme="glyph"]::before {
     transform: translate(-50%, -50%) scale(0.8);
   }
   100% {
-    opacity: 0;
+    opacity: 0.22;
+    transform: translate(-50%, -50%) scale(0.8);
   }
 }
 
@@ -1176,8 +1177,8 @@ html[data-theme="glyph"]::before {
     transform: rotate(var(--led-angle, 0deg)) scaleX(1);
   }
   100% {
-    opacity: 0;
-    transform: rotate(var(--led-angle, 0deg)) scaleX(0);
+    opacity: 0.2;
+    transform: rotate(var(--led-angle, 0deg)) scaleX(1);
   }
 }
 

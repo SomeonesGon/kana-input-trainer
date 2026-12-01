@@ -18,30 +18,34 @@ interface Particle {
 }
 
 interface SignalNode {
+  id: number;
   x: number;
   y: number;
   delay: number;
   color: string;
   size: number;
-  revision: number;
 }
 
 interface SignalSegment {
+  key: string;
   x: number;
   y: number;
   length: number;
   angle: number;
   delay: number;
   color: string;
-  revision: number;
 }
 
 interface SignalFormation {
   nodes: SignalNode[];
   segments: SignalSegment[];
+  heading: readonly [number, number] | null;
 }
 
 const GLYPH_GRID_SIZE = 13;
+const GLYPH_MIN_SIGNAL_COUNT = 4;
+const GLYPH_MAX_SIGNAL_COUNT = 32;
+let signalNodeSequence = 0;
 const GLYPH_DIRECTIONS = [
   { step: [1, 0] as const, weight: 2 },
   { step: [-1, 0] as const, weight: 2 },
@@ -92,8 +96,6 @@ const ARCADE_COUNT = 22;
 const NEBULA_COUNT = 26;
 const EMERALD_COUNT = 24;
 const BLOODMOON_COUNT = 24;
-const GLYPH_SIGNAL_COUNT = 12;
-
 const SHOWER_STAR_COUNT = 38; // Heavy meteor shower on level-up
 
 const MATRIX_GLYPHS = [
@@ -359,8 +361,15 @@ function makeBloodmoon(): Particle[] {
   }));
 }
 
+function getGlyphSignalCount(width: number, height: number): number {
+  return Math.min(
+    GLYPH_MAX_SIGNAL_COUNT,
+    Math.max(GLYPH_MIN_SIGNAL_COUNT, Math.ceil((width * height) / 70_000))
+  );
+}
+
 function makeGlyphSignals(width: number, height: number): Particle[] {
-  return Array.from({ length: GLYPH_SIGNAL_COUNT }, (_, i) => ({
+  return Array.from({ length: getGlyphSignalCount(width, height) }, (_, i) => ({
     id: i,
     left: 0,
     top: 0,
@@ -463,18 +472,17 @@ function makeSignalFormation(width: number, height: number): SignalFormation {
   const maxRow = Math.max(0, Math.floor((height - gridOrigin) / GLYPH_GRID_SIZE));
   const segmentCount = Math.floor(rand(3, 8));
   const nodes: SignalNode[] = [];
-  const segments: SignalSegment[] = [];
   let column = Math.floor(rand(0, maxColumn + 1));
   let row = Math.floor(rand(0, maxRow + 1));
   const visited = new Set([`${column},${row}`]);
 
   const addNode = (nodeColumn: number, nodeRow: number, index: number) => ({
+    id: ++signalNodeSequence,
     x: gridOrigin + nodeColumn * GLYPH_GRID_SIZE,
     y: gridOrigin + nodeRow * GLYPH_GRID_SIZE,
     delay: index * 0.52,
     color: index > 0 && index % 4 === 0 ? '#ef4444' : '#f5f5f5',
     size: rand(3.2, 4.8),
-    revision: 0,
   });
   nodes.push(addNode(column, row, 0));
 
@@ -500,96 +508,97 @@ function makeSignalFormation(width: number, height: number): SignalFormation {
       availableDirections[0]!.step;
     const nextColumn = column + direction[0];
     const nextRow = row + direction[1];
-    const startX = gridOrigin + column * GLYPH_GRID_SIZE;
-    const startY = gridOrigin + row * GLYPH_GRID_SIZE;
-    const nextX = gridOrigin + nextColumn * GLYPH_GRID_SIZE;
-    const nextY = gridOrigin + nextRow * GLYPH_GRID_SIZE;
-    const dx = nextX - startX;
-    const dy = nextY - startY;
-
-    segments.push({
-      x: startX,
-      y: startY - 0.5,
-      length: Math.hypot(dx, dy),
-      angle: Math.atan2(dy, dx) * (180 / Math.PI),
-      delay: (i + 1) * 0.52,
-      color: (i + 1) % 4 === 0 ? '#ef4444' : '#d4d4d4',
-      revision: 0,
-    });
     column = nextColumn;
     row = nextRow;
     visited.add(`${column},${row}`);
     nodes.push(addNode(column, row, i + 1));
   }
 
-  return { nodes, segments };
+  const head = nodes[nodes.length - 1]!;
+  const neck = nodes[nodes.length - 2];
+  const heading: readonly [number, number] | null = neck
+    ? [
+        Math.sign(head.x - neck.x),
+        Math.sign(head.y - neck.y),
+      ]
+    : null;
+  return { nodes, segments: makeSignalSegments(nodes, true), heading };
 }
 
-function moveSignalNode(
+function makeSignalSegments(
+  nodes: SignalNode[],
+  animateInOrder = false,
+  previousSegments: SignalSegment[] = []
+): SignalSegment[] {
+  return nodes.slice(0, -1).map((start, index) => {
+    const end = nodes[index + 1]!;
+    const key = `${start.id}-${end.id}`;
+    const previous = previousSegments.find((segment) => segment.key === key);
+    return {
+      key,
+      x: start.x,
+      y: start.y - 0.5,
+      length: Math.hypot(end.x - start.x, end.y - start.y),
+      angle: Math.atan2(end.y - start.y, end.x - start.x) * (180 / Math.PI),
+      delay: previous?.delay ?? (animateInOrder ? (index + 1) * 0.52 + 0.12 : 0),
+      color: previous?.color ?? start.color,
+    };
+  });
+}
+
+function advanceSignalSnake(
   formation: SignalFormation,
   width: number,
   height: number
-): SignalFormation | null {
+): SignalFormation {
   const gridOrigin = GLYPH_GRID_SIZE / 2;
   const maxX = gridOrigin + Math.floor((width - gridOrigin) / GLYPH_GRID_SIZE) * GLYPH_GRID_SIZE;
   const maxY = gridOrigin + Math.floor((height - gridOrigin) / GLYPH_GRID_SIZE) * GLYPH_GRID_SIZE;
-  const shuffledIndices = formation.nodes.map((_, index) => index);
-  for (let i = shuffledIndices.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffledIndices[i], shuffledIndices[j]] = [shuffledIndices[j]!, shuffledIndices[i]!];
-  }
+  const head = formation.nodes[formation.nodes.length - 1]!;
+  const body = formation.nodes.slice(0, -1);
+  const validMoves = GLYPH_DIRECTIONS.flatMap(({ step, weight }) => {
+    const x = head.x + step[0] * GLYPH_GRID_SIZE;
+    const y = head.y + step[1] * GLYPH_GRID_SIZE;
+    if (
+      x < gridOrigin ||
+      x > maxX ||
+      y < gridOrigin ||
+      y > maxY ||
+      body.slice(1).some((node) => node.x === x && node.y === y)
+    ) {
+      return [];
+    }
+    return [{ x, y, step, weight }];
+  });
 
-  for (const nodeIndex of shuffledIndices) {
-    const currentNode = formation.nodes[nodeIndex]!;
-    const previousNode = formation.nodes[nodeIndex - 1];
-    const nextNode = formation.nodes[nodeIndex + 1];
-    const otherNodes = formation.nodes.filter((_, index) => index !== nodeIndex);
-    const candidates = GLYPH_DIRECTIONS.flatMap(({ step, weight }) => {
-      const x = currentNode.x + step[0] * GLYPH_GRID_SIZE;
-      const y = currentNode.y + step[1] * GLYPH_GRID_SIZE;
-      const keepsPathConnected =
-        (!previousNode || (Math.abs(x - previousNode.x) <= GLYPH_GRID_SIZE &&
-          Math.abs(y - previousNode.y) <= GLYPH_GRID_SIZE)) &&
-        (!nextNode || (Math.abs(x - nextNode.x) <= GLYPH_GRID_SIZE &&
-          Math.abs(y - nextNode.y) <= GLYPH_GRID_SIZE));
-      if (
-        x < gridOrigin ||
-        x > maxX ||
-        y < gridOrigin ||
-        y > maxY ||
-        !keepsPathConnected ||
-        otherNodes.some((node) => node.x === x && node.y === y)
-      ) {
-        return [];
-      }
-      return Array.from({ length: weight }, () => ({ x, y }));
-    });
-    if (candidates.length === 0) continue;
+  if (validMoves.length === 0) return makeSignalFormation(width, height);
 
-    const destination = candidates[Math.floor(Math.random() * candidates.length)]!;
-    const nodes = formation.nodes.map((node, index) =>
-      index === nodeIndex
-        ? { ...node, ...destination, delay: 0, revision: node.revision + 1 }
-        : node
-    );
-    const segments = formation.segments.map((segment, index) => {
-      if (index !== nodeIndex - 1 && index !== nodeIndex) return segment;
-      const start = nodes[index]!;
-      const end = nodes[index + 1]!;
-      return {
-        ...segment,
-        x: start.x,
-        y: start.y - 0.5,
-        length: Math.hypot(end.x - start.x, end.y - start.y),
-        angle: Math.atan2(end.y - start.y, end.x - start.x) * (180 / Math.PI),
-        delay: 0,
-        revision: segment.revision + 1,
-      };
-    });
-    return { nodes, segments };
-  }
-
-  return null;
+  const continuingMove = validMoves.find(
+    ({ step }) =>
+      formation.heading !== null &&
+      step[0] === formation.heading[0] &&
+      step[1] === formation.heading[1]
+  );
+  const weightedMoves = validMoves.flatMap(({ x, y, step, weight }) =>
+    Array.from({ length: weight }, () => ({ x, y, step }))
+  );
+  const nextPosition =
+    continuingMove && Math.random() < 0.55
+      ? continuingMove
+      : weightedMoves[Math.floor(Math.random() * weightedMoves.length)]!;
+  const nextNode: SignalNode = {
+    id: ++signalNodeSequence,
+    ...nextPosition,
+    delay: 0,
+    color: signalNodeSequence % 4 === 0 ? '#ef4444' : '#f5f5f5',
+    size: rand(3.2, 4.8),
+  };
+  const nodes = [...formation.nodes.slice(1), nextNode];
+  return {
+    nodes,
+    segments: makeSignalSegments(nodes, false, formation.segments),
+    heading: nextPosition.step,
+  };
 }
 
 /** Multi-node LED routes are composed and lit in sequence during the reward shower. */
@@ -773,9 +782,9 @@ function renderLayerParticles(layer: ParticleLayer, animClass: string) {
                 } as React.CSSProperties
               }
             >
-              {p.signalFormation?.segments.map((segment, i) => (
+              {p.signalFormation?.segments.map((segment) => (
                 <span
-                  key={`segment-${i}-${segment.revision}`}
+                  key={segment.key}
                   className="glyph-led-segment"
                   style={
                     {
@@ -789,9 +798,9 @@ function renderLayerParticles(layer: ParticleLayer, animClass: string) {
                   }
                 />
               ))}
-              {p.signalFormation?.nodes.map((node, i) => (
+              {p.signalFormation?.nodes.map((node) => (
                 <span
-                  key={`node-${i}-${node.revision}`}
+                  key={node.id}
                   className="glyph-led-node"
                   style={
                     {
@@ -948,39 +957,42 @@ export default function BackgroundParticles() {
   useEffect(() => {
     if (!mounted || effectiveBackground !== 'glyph') return;
 
-    let movementTimer: ReturnType<typeof setTimeout>;
+    const movementTimers = new Map<number, ReturnType<typeof setTimeout>>();
     let resizeTimer: ReturnType<typeof setTimeout>;
     let isCancelled = false;
     let canvasSize = getCanvasSize(backgroundCanvasRef.current);
-    const moveOneNode = () => {
-      if (isCancelled) return;
-      const currentLayer = activeLayerRef.current;
-      if (currentLayer?.bg === 'glyph') {
-        const { width, height } = getCanvasSize(backgroundCanvasRef.current);
-        const particleIndices = currentLayer.particles.map((_, index) => index);
-        for (let i = particleIndices.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [particleIndices[i], particleIndices[j]] = [
-            particleIndices[j]!,
-            particleIndices[i]!,
-          ];
-        }
+    const scheduleSnakeMove = (particleIndex: number, delay: number) => {
+      const timer = setTimeout(() => {
+        movementTimers.delete(particleIndex);
+        if (isCancelled) return;
 
-        for (const particleIndex of particleIndices) {
-          const particle = currentLayer.particles[particleIndex]!;
-          if (!particle.signalFormation) continue;
-          const signalFormation = moveSignalNode(particle.signalFormation, width, height);
-          if (!signalFormation) continue;
+        const currentLayer = activeLayerRef.current;
+        const particle = currentLayer?.particles[particleIndex];
+        if (currentLayer?.bg === 'glyph' && particle?.signalFormation) {
+          const { width, height } = getCanvasSize(backgroundCanvasRef.current);
+          const signalFormation = advanceSignalSnake(particle.signalFormation, width, height);
           const particles = currentLayer.particles.map((item, index) =>
             index === particleIndex ? { ...item, signalFormation } : item
           );
           const nextLayer = { ...currentLayer, particles };
           activeLayerRef.current = nextLayer;
           setActiveLayer(nextLayer);
-          break;
+        }
+
+        scheduleSnakeMove(particleIndex, rand(650, 1150));
+      }, delay);
+      movementTimers.set(particleIndex, timer);
+    };
+    const syncMovementTimers = (count: number) => {
+      for (const [particleIndex, timer] of movementTimers) {
+        if (particleIndex >= count) {
+          clearTimeout(timer);
+          movementTimers.delete(particleIndex);
         }
       }
-      movementTimer = setTimeout(moveOneNode, rand(500, 1100));
+      for (let i = 0; i < count; i++) {
+        if (!movementTimers.has(i)) scheduleSnakeMove(i, rand(0, 5000));
+      }
     };
 
     const refreshFormation = (width: number, height: number) => {
@@ -992,6 +1004,7 @@ export default function BackgroundParticles() {
       };
       activeLayerRef.current = nextLayer;
       setActiveLayer(nextLayer);
+      syncMovementTimers(nextLayer.particles.length);
     };
     const handleResize = () => {
       if (isCancelled) return;
@@ -1007,10 +1020,10 @@ export default function BackgroundParticles() {
     const resizeObserver = new ResizeObserver(handleResize);
     if (backgroundCanvasRef.current) resizeObserver.observe(backgroundCanvasRef.current);
     window.addEventListener('resize', handleResize);
-    movementTimer = setTimeout(moveOneNode, rand(500, 1100));
+    syncMovementTimers(activeLayerRef.current?.particles.length ?? 0);
     return () => {
       isCancelled = true;
-      clearTimeout(movementTimer);
+      movementTimers.forEach((timer) => clearTimeout(timer));
       clearTimeout(resizeTimer);
       resizeObserver.disconnect();
       window.removeEventListener('resize', handleResize);
