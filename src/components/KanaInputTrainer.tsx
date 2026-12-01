@@ -1,4 +1,5 @@
 import { useState, useRef, ChangeEvent, useMemo, useEffect } from 'react';
+import { Capacitor } from '@capacitor/core';
 import useKanaState from '@/hooks/useKanaState';
 import { useFileBackup } from '@/hooks/useFileBackup';
 import { useAutosave } from '@/hooks/useAutosave';
@@ -168,6 +169,13 @@ export default function KanaInputTrainer({
 
   function triggerStreakBreakEffect(lostStreak: number) {
     if (classicMode || disableGamificationEffects || lostStreak < 20) return;
+    if (
+      Capacitor.getPlatform() === 'android' &&
+      typeof navigator !== 'undefined' &&
+      'vibrate' in navigator
+    ) {
+      navigator.vibrate(150);
+    }
     setBrokenStreak(lostStreak);
     setStreakBreakTick((t) => t + 1);
     triggerStreakBreak();

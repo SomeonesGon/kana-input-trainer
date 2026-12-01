@@ -1,5 +1,25 @@
 # Agent Log — Henry
 
+## 2026-12-01 — Add Android Streak-Break Vibration
+
+- **Pseudonym:** Henry
+- **Model:** Copilot SDK assistant
+- **Status:** `COMPLETED`
+- **Branch / Base Commit:** `develop` (`f0021cc`)
+
+### Goal
+Provide a short vibration on Android when an eligible typing streak is lost.
+
+### Changes Made
+- `src/components/KanaInputTrainer.tsx` — Use the Android WebView vibration API for the existing streak-break effect when the platform is Android and the API is available.
+- `android/app/src/main/AndroidManifest.xml` — Declare the normal Android `VIBRATE` permission.
+
+### Verification
+- `DEVELOPER_MODE=false npm run android:sync` — production web export and Capacitor sync passed.
+- `git diff --check` — passed.
+
+---
+
 ## 2026-12-01 — Make Mobile Trainer Controls Tap-Collapsible
 
 - **Pseudonym:** Henry
