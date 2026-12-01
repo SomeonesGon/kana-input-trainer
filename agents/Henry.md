@@ -1,5 +1,29 @@
 # Agent Log — Henry
 
+## 2026-12-01 — Make Mobile Trainer Controls Tap-Collapsible
+
+- **Pseudonym:** Henry
+- **Model:** Copilot SDK assistant
+- **Status:** `COMPLETED`
+- **Branch / Base Commit:** `develop` (`9e62953`)
+
+### Goal
+Remove the visible header collapse button, put the compact level bar below the input on narrow portrait screens by default, add a saved preference to move it above, and let categories collapse on typing or by tapping their heading.
+
+### Changes Made
+- `src/components/KanaInputTrainer.tsx` — Make the header area and status summary toggle controls; collapse the header and categories when non-empty input starts; wire the saved mobile level-bar preference.
+- `src/components/KanaCategorySwitches.tsx` — Make the category heading an accessible click/keyboard toggle and retain its active-count summary while collapsed.
+- `src/components/SettingsModal.tsx`, `src/types/kana.ts`, `src/constants/kanas.ts`, `src/utils/srs.ts` — Add and persist the mobile level-bar placement preference with a default below-input placement.
+- `src/styles/globals.css` — Stack the mobile portrait trainer with a compact level bar below the input, with an alternate top position from the setting.
+
+### Verification
+- `DEVELOPER_MODE=false npm run android:sync` — passed; production export and Capacitor sync succeeded.
+- `git diff --check` — passed.
+- Browser checks at 320×568 and 360×640 — compact bar placement and setting-driven top placement verified; no horizontal overflow.
+- Browser interaction checks — header toggles from the top area without a visible button; typing auto-collapses header and categories; category heading toggles the list on desktop and mobile; setting persists through reload.
+
+---
+
 ## 2026-12-01 — Auto-Collapse Trainer Header While Typing
 
 - **Pseudonym:** Henry

@@ -10,6 +10,10 @@ interface KanaCategorySwitchesProps {
   onToggle: (category: KanaCategoryId) => void;
   /** Active keyboard input mode ('desktop' JIS or 'mobile' 12-key flick) */
   inputMode?: InputMode;
+  /** Whether the category list is collapsed */
+  isCollapsed?: boolean;
+  /** Toggle category list visibility */
+  onToggleCollapsed?: () => void;
 }
 
 /**
@@ -21,6 +25,8 @@ export default function KanaCategorySwitches({
   enabledCategories,
   onToggle,
   inputMode = 'kana',
+  isCollapsed = false,
+  onToggleCollapsed,
 }: KanaCategorySwitchesProps) {
   const categories = getKanaCategoriesForMode(inputMode);
   // Count how many categories are currently active
@@ -28,16 +34,37 @@ export default function KanaCategorySwitches({
 
   return (
     <div className="kana-category-switches p-3 border rounded-3 bg-light shadow-sm">
-      <div className="d-flex align-items-center justify-content-between border-bottom pb-2 mb-3">
+      <div
+        className="kana-category-heading d-flex align-items-center justify-content-between border-bottom pb-2 mb-3"
+        role="button"
+        tabIndex={0}
+        aria-expanded={!isCollapsed}
+        aria-controls="kana-category-options"
+        aria-label={`${isCollapsed ? 'Expand' : 'Collapse'} categories`}
+        onClick={onToggleCollapsed}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            onToggleCollapsed?.();
+          }
+        }}
+      >
         <span className="text-secondary small fw-bold text-uppercase" style={{ letterSpacing: '0.04em' }}>
           <SweepText>Categories</SweepText>
         </span>
-        <span className="badge text-bg-light border text-muted" style={{ fontSize: '0.75rem' }}>
-          <SweepText>{`${enabledCount} of ${categories.length} active`}</SweepText>
+        <span className="d-flex align-items-center gap-2">
+          <span className="badge text-bg-light border text-muted" style={{ fontSize: '0.75rem' }}>
+            <SweepText>{`${enabledCount} of ${categories.length} active`}</SweepText>
+          </span>
+          <span className="kana-category-chevron" aria-hidden="true">{isCollapsed ? '▸' : '▾'}</span>
         </span>
       </div>
 
-      <div className="d-flex flex-column gap-2">
+      <div
+        id="kana-category-options"
+        className="kana-category-options d-flex flex-column gap-2"
+        hidden={isCollapsed}
+      >
         {categories.map((cat) => {
           const isEnabled = enabledCategories[cat.id] ?? true;
           // Prevent turning off the last remaining active category

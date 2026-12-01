@@ -565,6 +565,7 @@ export const initialState: KanaState = {
     showKeyboard: true,
     inputMode: 'kana',
     autoSwitchTheme: false,
+    mobileLevelBarOnTop: false,
     disableGamificationEffects: false,
     classicMode: false,
   },

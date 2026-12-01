@@ -58,6 +58,8 @@ export interface KanaSettings {
   inputMode?: InputMode;
   /** Whether to automatically switch to a newly unlocked theme on level-up (default: false) */
   autoSwitchTheme?: boolean;
+  /** Whether the gamification bar appears above the trainer on narrow portrait screens */
+  mobileLevelBarOnTop?: boolean;
   /** Whether to hide gamification visuals (level/XP bar, level-up effects & notifications) while keeping stats */
   disableGamificationEffects?: boolean;
   /** Whether Classic minimalist mode is enabled (disables all effects, themes, and extra UI) */

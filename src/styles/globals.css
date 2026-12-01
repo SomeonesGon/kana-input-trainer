@@ -1544,8 +1544,30 @@ html[data-theme="glyph"]::before {
   display: none !important;
 }
 
-.trainer-header-collapse {
-  white-space: nowrap;
+.trainer-header-title {
+  cursor: pointer;
+}
+
+.trainer-header-status {
+  cursor: pointer;
+  user-select: none;
+}
+
+.trainer-header-status:focus-visible,
+.kana-category-heading:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.kana-category-heading {
+  cursor: pointer;
+  user-select: none;
+}
+
+.trainer-header-chevron {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  line-height: 1;
 }
 
 .trainer-header.is-collapsed {
@@ -1635,6 +1657,53 @@ html[data-theme="glyph"]::before {
     gap: 0.5rem;
   }
 
+}
+
+@media (max-width: 575px) and (orientation: portrait) {
+  .kana-stage-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .kana-stage-center {
+    order: 1;
+  }
+
+  .kana-stage-left {
+    order: 2;
+    max-width: 100%;
+  }
+
+  .kana-stage-right {
+    order: 3;
+  }
+
+  .kana-stage-left .gamification-bar {
+    max-width: none !important;
+    padding: 0.35rem !important;
+  }
+
+  .kana-stage-left .gamification-bar > .d-flex:first-child {
+    margin-bottom: 0.2rem !important;
+  }
+
+  .kana-stage-left .gamification-bar > .d-flex:first-child span {
+    font-size: 0.64rem !important;
+  }
+
+  .kana-stage-left .gamification-bar > .d-flex:last-child {
+    margin-top: 0.2rem !important;
+    font-size: 0.62rem !important;
+  }
+
+  .kana-stage-left .gamification-bar .progress {
+    height: 4px !important;
+  }
+
+  .kana-stage-grid.mobile-level-bar-top .kana-stage-left {
+    order: 0;
+  }
 }
 
 /* =============================================================================
@@ -1839,6 +1908,15 @@ html[data-classic="true"] .kana-preview-enter {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.15rem 0.5rem !important;
   }
+
+  .kana-category-chevron {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+  }
+}
+
+.kana-category-switches > .kana-category-options[hidden] {
+  display: none !important;
 }
 
 @media (max-width: 575px) and (max-height: 740px) {

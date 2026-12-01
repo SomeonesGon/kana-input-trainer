@@ -13,6 +13,10 @@ interface SettingsModalProps {
   autoSwitchTheme?: boolean;
   /** Callback to toggle auto-switching to newly unlocked themes */
   onToggleAutoSwitchTheme?: () => void;
+  /** Whether the level bar should appear above the trainer on narrow portrait screens */
+  mobileLevelBarOnTop?: boolean;
+  /** Callback to toggle mobile level bar placement */
+  onToggleMobileLevelBarOnTop?: () => void;
   /** Whether gamification visuals (level/XP bar, level-up effects, notifications) are hidden */
   disableGamificationEffects?: boolean;
   /** Callback to toggle disabling gamification visuals */
@@ -45,6 +49,8 @@ export default function SettingsModal({
   highestStreak = 0,
   autoSwitchTheme = false,
   onToggleAutoSwitchTheme,
+  mobileLevelBarOnTop = false,
+  onToggleMobileLevelBarOnTop,
   disableGamificationEffects = false,
   onToggleDisableGamificationEffects,
   classicMode = false,
@@ -157,6 +163,28 @@ export default function SettingsModal({
                 id="auto-switch-theme-toggle"
                 checked={autoSwitchTheme}
                 onChange={onToggleAutoSwitchTheme}
+                style={{ cursor: 'pointer' }}
+              />
+            </div>
+
+            <div className="form-check form-switch d-flex align-items-center justify-content-between ps-0 mt-2 pt-2 border-top">
+              <label
+                className="form-check-label small user-select-none mb-0"
+                htmlFor="mobile-level-bar-top-toggle"
+                style={{ cursor: 'pointer' }}
+              >
+                <span className="fw-medium"><SweepText>Show level bar above trainer on mobile</SweepText></span>
+                <span className="d-block text-muted" style={{ fontSize: '0.75rem' }}>
+                  <SweepText>By default, the compact level bar appears below the typing input on narrow portrait screens</SweepText>
+                </span>
+              </label>
+              <input
+                className="form-check-input ms-3 flex-shrink-0"
+                type="checkbox"
+                role="switch"
+                id="mobile-level-bar-top-toggle"
+                checked={mobileLevelBarOnTop}
+                onChange={onToggleMobileLevelBarOnTop}
                 style={{ cursor: 'pointer' }}
               />
             </div>

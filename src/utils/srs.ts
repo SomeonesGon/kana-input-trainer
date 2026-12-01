@@ -437,6 +437,7 @@ export function migrateLoadedState(
   // 7. Settings (theme, showKeyboard, inputMode, autoSwitchTheme, disableGamificationEffects)
   const rawInputMode = loaded.settings?.inputMode ?? loaded.inputMode;
   const rawAutoSwitch = loaded.settings?.autoSwitchTheme;
+  const rawMobileLevelBarOnTop = loaded.settings?.mobileLevelBarOnTop;
   const rawDisableGamification = loaded.settings?.disableGamificationEffects;
   const rawClassicMode = loaded.settings?.classicMode;
   const settings: KanaSettings = {
@@ -447,6 +448,8 @@ export function migrateLoadedState(
     inputMode:
       rawInputMode && INPUT_MODES.includes(rawInputMode) ? rawInputMode : undefined,
     autoSwitchTheme: typeof rawAutoSwitch === 'boolean' ? rawAutoSwitch : false,
+    mobileLevelBarOnTop:
+      typeof rawMobileLevelBarOnTop === 'boolean' ? rawMobileLevelBarOnTop : false,
     disableGamificationEffects:
       typeof rawDisableGamification === 'boolean' ? rawDisableGamification : false,
     classicMode: typeof rawClassicMode === 'boolean' ? rawClassicMode : false,
