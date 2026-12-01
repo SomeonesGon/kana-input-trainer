@@ -1,5 +1,34 @@
 # Agent Log — Henry
 
+## 2026-12-01 — Fix Android Release SDK Setup on Develop
+
+- **Pseudonym:** Henry
+- **Model:** Copilot SDK assistant
+- **Status:** `COMPLETED`
+- **Branch / Base Commit:** `develop` (`d7f0029`)
+
+### Goal
+Apply the Android release SDK fixes directly to `develop` after the release build failed in SDK setup.
+
+### Planned Steps
+- [x] Set compile and target SDK to an available stable Android API.
+- [x] Pass SDK package names as separate quoted `sdkmanager` arguments.
+- [x] Validate workflow/configuration and report remaining build risks.
+
+### Changes Made
+- `.github/workflows/android-release.yml` — Install API 36 and Build Tools 36.0.0 as separate `sdkmanager` arguments.
+- `android/variables.gradle` — Set compile and target SDK to API 36.
+
+### Remaining / Handoff Notes
+- This change is in the `develop` worktree but has not been committed or pushed. A new release must include these changes; the previous failed tag runs the old workflow.
+
+### Verification
+- `sdkmanager --install` arguments checked against the official Android SDK repository; both API 36 packages are available.
+- Workflow YAML parses with `js-yaml`; `git diff --check` passes.
+- The Android SDK is not installed locally, so the complete Gradle build is not verified.
+
+---
+
 ## 2026-12-01 — Generate Android Signing Setup
 
 - **Pseudonym:** Henry
