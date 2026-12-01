@@ -456,6 +456,12 @@ export function migrateLoadedState(
     typeof loaded.streak === 'number' && Number.isFinite(loaded.streak) && loaded.streak >= 0
       ? Math.floor(loaded.streak)
       : 0;
+  const highestStreak =
+    typeof loaded.highestStreak === 'number' &&
+    Number.isFinite(loaded.highestStreak) &&
+    loaded.highestStreak >= 0
+      ? Math.max(streak, Math.floor(loaded.highestStreak))
+      : streak;
 
   return {
     stages,
@@ -467,6 +473,7 @@ export function migrateLoadedState(
     queue,
     charsAnswered,
     streak,
+    highestStreak,
     enabledCategories,
     settings,
   };

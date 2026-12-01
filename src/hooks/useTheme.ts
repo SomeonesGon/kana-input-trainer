@@ -13,7 +13,14 @@ export type Theme =
   | 'arcade'
   | 'nebula'
   | 'emerald'
-  | 'bloodmoon';
+  | 'bloodmoon'
+  | 'arctic'
+  | 'solar'
+  | 'abyss'
+  | 'glyph';
+
+/** Streak needed to reach the highest streak tier and unlock its theme reward. */
+export const TOP_STREAK_TIER_UNLOCK_STREAK = 80;
 
 /** Available font styles including unlockables and 'theme' (auto-sync). */
 export type FontId =
@@ -28,7 +35,8 @@ export type FontId =
   | 'arcade'
   | 'nebula'
   | 'emerald'
-  | 'bloodmoon';
+  | 'bloodmoon'
+  | 'glyph';
 
 /** Available background particle effects including unlockables and 'theme' (auto-sync). */
 export type BackgroundId =
@@ -59,6 +67,10 @@ export const THEMES: Theme[] = [
   'nebula',
   'emerald',
   'bloodmoon',
+  'arctic',
+  'solar',
+  'abyss',
+  'glyph',
 ];
 
 /** Metadata and level requirements for each theme. */
@@ -66,6 +78,7 @@ export interface ThemeConfig {
   id: Theme;
   label: string;
   minLevel: number;
+  minStreak?: number;
   description: string;
   defaultFont: FontId;
   defaultBackground: BackgroundId;
@@ -168,6 +181,39 @@ export const THEME_CONFIGS: ThemeConfig[] = [
     defaultFont: 'bloodmoon',
     defaultBackground: 'bloodmoon',
   },
+  {
+    id: 'arctic',
+    label: 'Arctic Aurora',
+    minLevel: 11,
+    description: 'Glacial blue and silver beneath a quiet polar glow',
+    defaultFont: 'default',
+    defaultBackground: 'stars',
+  },
+  {
+    id: 'solar',
+    label: 'Solar Flare',
+    minLevel: 12,
+    description: 'Warm amber light against the dark of space',
+    defaultFont: 'synthwave',
+    defaultBackground: 'gold',
+  },
+  {
+    id: 'abyss',
+    label: 'Abyssal Current',
+    minLevel: 13,
+    description: 'Deep ocean blue with luminous bioluminescent accents',
+    defaultFont: 'matrix',
+    defaultBackground: 'nebula',
+  },
+  {
+    id: 'glyph',
+    label: 'Glyph Signal',
+    minLevel: 1,
+    minStreak: TOP_STREAK_TIER_UNLOCK_STREAK,
+    description: 'Minimal monochrome dot-matrix style inspired by Nothing hardware',
+    defaultFont: 'glyph',
+    defaultBackground: 'stars',
+  },
 ];
 
 /** Metadata and level requirements for each font reward. */
@@ -175,6 +221,7 @@ export interface FontConfig {
   id: FontId;
   label: string;
   minLevel: number;
+  minStreak?: number;
   fontFamily: string;
   description: string;
 }
@@ -263,6 +310,14 @@ export const FONT_CONFIGS: FontConfig[] = [
     minLevel: 10,
     fontFamily: "'Yuji Boku', 'Shippori Mincho', serif",
     description: 'Fierce ink-brush strokes of an ancient master swordsman',
+  },
+  {
+    id: 'glyph',
+    label: 'Minimal Dot Matrix',
+    minLevel: 1,
+    minStreak: TOP_STREAK_TIER_UNLOCK_STREAK,
+    fontFamily: "'DotGothic16', 'Share Tech Mono', monospace",
+    description: 'Crisp Japanese dot-matrix typography with restrained tracking',
   },
 ];
 
@@ -374,6 +429,18 @@ export function resolveEffectiveBackground(theme: Theme, background: BackgroundI
     return themeCfg?.defaultBackground ?? 'clouds';
   }
   return background;
+}
+
+/** Returns whether a theme is available at the player's level and lifetime streak. */
+export function isThemeUnlocked(
+  config: ThemeConfig,
+  userLevel: number,
+  highestStreak = 0
+): boolean {
+  return (
+    userLevel >= config.minLevel &&
+    (config.minStreak === undefined || highestStreak >= config.minStreak)
+  );
 }
 
 /** localStorage keys */

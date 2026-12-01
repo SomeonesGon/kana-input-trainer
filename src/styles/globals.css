@@ -389,6 +389,134 @@
   --placeholder-color:  #571419;
 }
 
+/* ---- Arctic Aurora (Unlocked at Level 11) ---- */
+[data-theme="arctic"] {
+  --bg-page:            #07111f;
+  --bg-card:            #0d1d30;
+  --bg-card-past:       rgba(125, 211, 252, 0.06);
+  --bg-input:           transparent;
+
+  --text-primary:       #dff6ff;
+  --text-muted:         #91c6df;
+  --text-past:          #456b80;
+
+  --border-card:        #3b7895;
+  --border-past:        #1c3b50;
+  --border-focus:       #7dd3fc;
+  --shadow-focus:       rgba(125, 211, 252, 0.35);
+
+  --correct-bg:         #0b281f;
+  --correct-border:     #4ade80;
+  --correct-past-text:  #86efac;
+  --wrong-bg:           #2b1018;
+  --wrong-border:       #fb7185;
+  --wrong-past-text:    #fda4af;
+
+  --small-kana-color:   #a5f3fc;
+  --small-kana-bg:      #102b3b;
+  --small-kana-border:  #67e8f9;
+  --small-kana-shadow:  rgba(103, 232, 249, 0.2);
+
+  --lookahead-color:    #548aa4;
+  --placeholder-color:  #35566a;
+}
+
+/* ---- Solar Flare (Unlocked at Level 12) ---- */
+[data-theme="solar"] {
+  --bg-page:            #171008;
+  --bg-card:            #25190d;
+  --bg-card-past:       rgba(251, 146, 60, 0.07);
+  --bg-input:           transparent;
+
+  --text-primary:       #ffddb0;
+  --text-muted:         #e6a960;
+  --text-past:          #89633b;
+
+  --border-card:        #bd742d;
+  --border-past:        #573719;
+  --border-focus:       #fb923c;
+  --shadow-focus:       rgba(251, 146, 60, 0.35);
+
+  --correct-bg:         #102415;
+  --correct-border:     #65a30d;
+  --correct-past-text:  #a3e635;
+  --wrong-bg:           #35130d;
+  --wrong-border:       #f97316;
+  --wrong-past-text:    #fdba74;
+
+  --small-kana-color:   #fcd34d;
+  --small-kana-bg:      #33220d;
+  --small-kana-border:  #f59e0b;
+  --small-kana-shadow:  rgba(245, 158, 11, 0.24);
+
+  --lookahead-color:    #a8733f;
+  --placeholder-color:  #684823;
+}
+
+/* ---- Abyssal Current (Unlocked at Level 13) ---- */
+[data-theme="abyss"] {
+  --bg-page:            #041019;
+  --bg-card:            #08202b;
+  --bg-card-past:       rgba(45, 212, 191, 0.06);
+  --bg-input:           transparent;
+
+  --text-primary:       #c8fff7;
+  --text-muted:         #76d9d0;
+  --text-past:          #387d7b;
+
+  --border-card:        #168a8a;
+  --border-past:        #124950;
+  --border-focus:       #2dd4bf;
+  --shadow-focus:       rgba(45, 212, 191, 0.35);
+
+  --correct-bg:         #0b2c1e;
+  --correct-border:     #4ade80;
+  --correct-past-text:  #86efac;
+  --wrong-bg:           #321019;
+  --wrong-border:       #fb7185;
+  --wrong-past-text:    #fda4af;
+
+  --small-kana-color:   #67e8f9;
+  --small-kana-bg:      #0a2935;
+  --small-kana-border:  #22d3ee;
+  --small-kana-shadow:  rgba(34, 211, 238, 0.22);
+
+  --lookahead-color:    #438f91;
+  --placeholder-color:  #24515c;
+}
+
+/* ---- Glyph Signal (Unlocked at the highest streak tier) ---- */
+[data-theme="glyph"] {
+  --bg-page:            #080808;
+  --bg-card:            #101010;
+  --bg-card-past:       rgba(255, 255, 255, 0.035);
+  --bg-input:           transparent;
+
+  --text-primary:       #f2f2f2;
+  --text-muted:         #a4a4a4;
+  --text-past:          #626262;
+
+  --border-card:        #383838;
+  --border-past:        #292929;
+  --border-focus:       #f4f4f4;
+  --shadow-focus:       rgba(255, 255, 255, 0.18);
+
+  --correct-bg:         #102015;
+  --correct-border:     #80c78a;
+  --correct-past-text:  #a5d6a7;
+  --wrong-bg:           #280d0e;
+  --wrong-border:       #ee3b45;
+  --wrong-past-text:    #ff777d;
+
+  --small-kana-color:   #ff454d;
+  --small-kana-bg:      #260d0f;
+  --small-kana-border:  #da2832;
+  --small-kana-shadow:  rgba(218, 40, 50, 0.2);
+
+  --lookahead-color:    #777777;
+  --placeholder-color:  #484848;
+}
+
 /* =============================================================================
    GLOBAL BASE
    ============================================================================= */
@@ -453,6 +581,16 @@ html[data-font="arcade"]:not([data-classic="true"]) .kana-stage-right {
 html[data-font="arcade"]:not([data-classic="true"]) .gamification-bar {
   max-width: 420px !important;
   width: 100%;
+}
+
+html[data-font="glyph"]:not([data-classic="true"]) body {
+  letter-spacing: 0.025em;
+}
+
+html[data-theme="glyph"]::before {
+  opacity: 0.28;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.16) 1px, transparent 1.4px);
+  background-size: 15px 15px;
 }
 
 /* =============================================================================
@@ -1504,7 +1642,11 @@ html[data-classic="true"] .kana-preview-enter {
 [data-theme="arcade"],
 [data-theme="nebula"],
 [data-theme="emerald"],
-[data-theme="bloodmoon"] {
+[data-theme="bloodmoon"],
+[data-theme="arctic"],
+[data-theme="solar"],
+[data-theme="abyss"],
+[data-theme="glyph"] {
   color-scheme: dark;
 }
 

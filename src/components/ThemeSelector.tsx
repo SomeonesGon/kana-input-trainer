@@ -8,16 +8,18 @@ import {
   Theme,
   FontId,
   BackgroundId,
+  isThemeUnlocked,
 } from '@/hooks/useTheme';
 
 interface SelectorProps {
   userLevel?: number;
+  highestStreak?: number;
 }
 
 /**
  * Color Theme Selector Dropdown
  */
-export default function ThemeSelector({ userLevel = 1 }: SelectorProps) {
+export default function ThemeSelector({ userLevel = 1, highestStreak = 0 }: SelectorProps) {
   const { theme, setTheme } = useTheme();
 
   return (
@@ -27,16 +29,11 @@ export default function ThemeSelector({ userLevel = 1 }: SelectorProps) {
       onChange={(e) => setTheme(e.target.value as Theme)}
       aria-label="Color theme selector"
     >
-      {THEME_CONFIGS.map((cfg) => {
-        const isUnlocked = userLevel >= cfg.minLevel;
-        return (
-          <option key={cfg.id} value={cfg.id} disabled={!isUnlocked}>
-            {isUnlocked
-              ? cfg.label
-              : `${cfg.label} (Locked - Level ${cfg.minLevel})`}
-          </option>
-        );
-      })}
+      {THEME_CONFIGS.filter((cfg) => isThemeUnlocked(cfg, userLevel, highestStreak)).map((cfg) => (
+        <option key={cfg.id} value={cfg.id}>
+          {cfg.label}
+        </option>
+      ))}
     </select>
   );
 }
@@ -44,7 +41,7 @@ export default function ThemeSelector({ userLevel = 1 }: SelectorProps) {
 /**
  * Font Style Selector Dropdown
  */
-export function FontSelector({ userLevel = 1 }: SelectorProps) {
+export function FontSelector({ userLevel = 1, highestStreak = 0 }: SelectorProps) {
   const { font, setFont, effectiveFont } = useTheme();
 
   // Find effective font label for auto mode hint
@@ -65,12 +62,16 @@ export function FontSelector({ userLevel = 1 }: SelectorProps) {
             </option>
           );
         }
-        const isUnlocked = userLevel >= cfg.minLevel;
+        const isUnlocked =
+          userLevel >= cfg.minLevel &&
+          (cfg.minStreak === undefined || highestStreak >= cfg.minStreak);
+        const lockReason =
+          cfg.minStreak !== undefined && highestStreak < cfg.minStreak
+            ? `Locked - ${cfg.minStreak} correct streak`
+            : `Locked - Level ${cfg.minLevel}`;
         return (
           <option key={cfg.id} value={cfg.id} disabled={!isUnlocked}>
-            {isUnlocked
-              ? cfg.label
-              : `${cfg.label} (Locked - Level ${cfg.minLevel})`}
+            {isUnlocked ? cfg.label : `${cfg.label} (${lockReason})`}
           </option>
         );
       })}
@@ -119,7 +120,7 @@ export function BackgroundSelector({ userLevel = 1 }: SelectorProps) {
  * Comprehensive Appearance & Rewards Customizer.
  * Provides controls for Color Theme, Font Style, and Background Effect with live combination preview.
  */
-export function AppearanceCustomizer({ userLevel = 1 }: SelectorProps) {
+export function AppearanceCustomizer({ userLevel = 1, highestStreak = 0 }: SelectorProps) {
   const { theme, font, background, effectiveFont, effectiveBackground } = useTheme();
 
   const themeObj = THEME_CONFIGS.find((t) => t.id === theme);
@@ -138,7 +139,7 @@ export function AppearanceCustomizer({ userLevel = 1 }: SelectorProps) {
             <SweepText>{themeObj?.label ?? ''}</SweepText>
           </span>
         </div>
-        <ThemeSelector userLevel={userLevel} />
+        <ThemeSelector userLevel={userLevel} highestStreak={highestStreak} />
         <small className="text-muted d-block mt-1" style={{ fontSize: '0.76rem' }}>
           <SweepText>{themeObj?.description ?? ''}</SweepText>
         </small>
@@ -154,7 +155,7 @@ export function AppearanceCustomizer({ userLevel = 1 }: SelectorProps) {
             <SweepText>{`${font === 'theme' ? 'Auto: ' : ''}${fontObj?.label ?? ''}`}</SweepText>
           </span>
         </div>
-        <FontSelector userLevel={userLevel} />
+        <FontSelector userLevel={userLevel} highestStreak={highestStreak} />
         <small className="text-muted d-block mt-1" style={{ fontSize: '0.76rem' }}>
           <SweepText>
             {font === 'theme'

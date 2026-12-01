@@ -7,6 +7,8 @@ interface SettingsModalProps {
   isOpen: boolean;
   /** Current player level to determine unlocked themes */
   userLevel?: number;
+  /** Highest streak reached to determine streak-based rewards */
+  highestStreak?: number;
   /** Whether newly unlocked themes are automatically applied on level-up */
   autoSwitchTheme?: boolean;
   /** Callback to toggle auto-switching to newly unlocked themes */
@@ -40,6 +42,7 @@ interface SettingsModalProps {
 export default function SettingsModal({
   isOpen,
   userLevel = 1,
+  highestStreak = 0,
   autoSwitchTheme = false,
   onToggleAutoSwitchTheme,
   disableGamificationEffects = false,
@@ -133,7 +136,7 @@ export default function SettingsModal({
                 <SweepText>{`Level ${userLevel}`}</SweepText>
               </span>
             </div>
-            <AppearanceCustomizer userLevel={userLevel} />
+            <AppearanceCustomizer userLevel={userLevel} highestStreak={highestStreak} />
 
             {/* Toggle for automatic theme switching upon unlocking a new theme */}
             <div className="form-check form-switch d-flex align-items-center justify-content-between ps-0 mt-3 pt-2 border-top">

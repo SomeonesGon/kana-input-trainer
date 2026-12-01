@@ -1,5 +1,35 @@
 # Agent Log — Henry
 
+## 2026-12-01 — Theme Unlock Rewards and Nothing-Inspired Theme
+
+- **Pseudonym:** Henry
+- **Model:** Copilot SDK assistant
+- **Status:** `COMPLETED`
+- **Branch / Base Commit:** `develop` (`8e6fad9`)
+
+### Goal
+Preserve and commit the pending theme progression changes: hide locked themes, add level rewards, and unlock a Nothing-inspired theme at the highest streak tier. The user explicitly requested committing on `develop`, overriding the usual feature-branch workflow for this task.
+
+### Planned Steps
+- [x] Review Henry's agent instructions, current branch, and pending worktree changes.
+- [x] Verify the existing implementation with a production build and inspect the resulting diff.
+- [x] Commit the theme changes and this log entry on `develop` with the required co-author trailers.
+
+### Changes Made
+- The theme changes were already present in the worktree at the start of this follow-up; see the commit diff for the implementation details.
+- `agents/Henry.md` — Added this in-progress task entry to document the work and verification.
+
+### Remaining / Handoff Notes
+- None.
+
+### Verification
+- `npm run build` — passed.
+- `npm run lint` — unavailable: the configured `next lint` command treats `lint` as a directory.
+- `npx eslint <modified TypeScript files>` — unavailable: ESLint 9 has no `eslint.config.*` in this repository.
+- `git diff --check` — passed.
+
+---
+
 ## 2026-11-27 — Support Pure Romaji, QWERTY Japanese IME, and 50-Sounds Keyboards
 
 - **Pseudonym:** Henry

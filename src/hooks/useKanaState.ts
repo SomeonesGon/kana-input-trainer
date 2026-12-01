@@ -64,6 +64,7 @@ export default function useKanaState(): [KanaState, Dispatch<KanaAction>, number
           priority: newPriority,
           charsAnswered: state.charsAnswered + 1,
           streak: (state.streak ?? 0) + 1,
+          highestStreak: Math.max(state.highestStreak ?? 0, (state.streak ?? 0) + 1),
         };
         return newState;
       }
@@ -141,6 +142,7 @@ export default function useKanaState(): [KanaState, Dispatch<KanaAction>, number
         return {
           ...state,
           streak: nextStreak,
+          highestStreak: Math.max(state.highestStreak ?? 0, nextStreak),
         };
       }
 

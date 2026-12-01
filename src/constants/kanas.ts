@@ -558,6 +558,7 @@ export const initialState: KanaState = {
   priority: initialPriority,
   charsAnswered: 0,
   streak: 0,
+  highestStreak: 0,
   enabledCategories: DEFAULT_ENABLED_CATEGORIES,
   settings: {
     theme: 'light',

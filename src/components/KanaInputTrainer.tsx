@@ -22,6 +22,7 @@ import {
   BackgroundId,
   FONT_CONFIGS,
   BACKGROUND_CONFIGS,
+  isThemeUnlocked,
 } from '@/hooks/useTheme';
 import { computeGamificationStats, getStreakInfo, applyLevelOverride } from '@/utils/gamification';
 
@@ -209,7 +210,10 @@ export default function KanaInputTrainer({
       // Auto-switch to the newly unlocked theme mid-way through the level-up background effect
       if (autoSwitchTheme && !classicMode) {
         const unlockedThemes = THEME_CONFIGS.filter(
-          (t) => t.minLevel > prevLevel && t.minLevel <= newLevel
+          (t) =>
+            t.minLevel > prevLevel &&
+            t.minLevel <= newLevel &&
+            isThemeUnlocked(t, newLevel, state.highestStreak ?? 0)
         );
         const latestUnlocked = unlockedThemes[unlockedThemes.length - 1];
         if (latestUnlocked) {
@@ -233,7 +237,15 @@ export default function KanaInputTrainer({
     } else {
       previousLevelRef.current = gamificationStats.level;
     }
-  }, [gamificationStats.level, autoSwitchTheme, disableGamificationEffects, classicMode, setTheme, triggerLevelUpAnimation]);
+  }, [
+    gamificationStats.level,
+    autoSwitchTheme,
+    disableGamificationEffects,
+    classicMode,
+    setTheme,
+    triggerLevelUpAnimation,
+    state.highestStreak,
+  ]);
 
   // Active keyboard input mode ('desktop' JIS or 'mobile' 12-key flick)
   const inputMode: InputMode = state.settings?.inputMode ?? 'kana';
@@ -330,12 +342,17 @@ export default function KanaInputTrainer({
     if (!isHydrated) return;
 
     const currentThemeConfig = THEME_CONFIGS.find((t) => t.id === theme);
-    if (currentThemeConfig && currentThemeConfig.minLevel > gamificationStats.level) {
+    if (
+      currentThemeConfig &&
+      !isThemeUnlocked(currentThemeConfig, gamificationStats.level, state.highestStreak ?? 0)
+    ) {
       if (pendingThemeTimerRef.current) {
         clearTimeout(pendingThemeTimerRef.current);
         pendingThemeTimerRef.current = null;
       }
-      const unlockedThemes = THEME_CONFIGS.filter((t) => t.minLevel <= gamificationStats.level);
+      const unlockedThemes = THEME_CONFIGS.filter((t) =>
+        isThemeUnlocked(t, gamificationStats.level, state.highestStreak ?? 0)
+      );
       const previousUnlocked = unlockedThemes[unlockedThemes.length - 1];
       if (previousUnlocked) {
         setTheme(previousUnlocked.id);
@@ -344,7 +361,12 @@ export default function KanaInputTrainer({
 
     if (font !== 'theme') {
       const currentFontConfig = FONT_CONFIGS.find((f) => f.id === font);
-      if (currentFontConfig && currentFontConfig.minLevel > gamificationStats.level) {
+      if (
+        currentFontConfig &&
+        (currentFontConfig.minLevel > gamificationStats.level ||
+          (currentFontConfig.minStreak !== undefined &&
+            (state.highestStreak ?? 0) < currentFontConfig.minStreak))
+      ) {
         setFont('theme');
       }
     }
@@ -355,7 +377,17 @@ export default function KanaInputTrainer({
         setBackground('theme');
       }
     }
-  }, [isHydrated, gamificationStats.level, theme, setTheme, font, setFont, background, setBackground]);
+  }, [
+    isHydrated,
+    gamificationStats.level,
+    theme,
+    setTheme,
+    font,
+    setFont,
+    background,
+    setBackground,
+    state.highestStreak,
+  ]);
 
   // 2. Manual Export / Import file backup hook
   const {
@@ -820,7 +852,10 @@ export default function KanaInputTrainer({
 
                 {devSettingsOpen && (
                   <div className="pt-2 mt-1 border-top d-flex flex-column gap-2">
-                    <AppearanceCustomizer userLevel={gamificationStats.level} />
+                    <AppearanceCustomizer
+                      userLevel={gamificationStats.level}
+                      highestStreak={state.highestStreak ?? 0}
+                    />
 
                     <div className="form-check form-switch d-flex align-items-center justify-content-between ps-0 pt-2 border-top mb-0">
                       <label
@@ -1004,6 +1039,7 @@ export default function KanaInputTrainer({
       <SettingsModal
         isOpen={isSettingsOpen}
         userLevel={gamificationStats.level}
+        highestStreak={state.highestStreak ?? 0}
         autoSwitchTheme={autoSwitchTheme}
         onToggleAutoSwitchTheme={handleToggleAutoSwitchTheme}
         disableGamificationEffects={disableGamificationEffects}

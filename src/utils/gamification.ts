@@ -6,6 +6,7 @@ import {
   ThemeConfig,
   FontConfig,
   BackgroundConfig,
+  TOP_STREAK_TIER_UNLOCK_STREAK,
 } from '@/hooks/useTheme';
 
 export interface GamificationStats {
@@ -44,7 +45,11 @@ export interface LevelRewards {
  * Level 8: 19000 - 26000 (Unlocks Mystic Cosmic Nebula theme, Cosmic Serif font, Nebula Stardust bg)
  * Level 9: 26000 - 35000 (Unlocks Emerald Shrine theme, Zen Bamboo font, Bamboo Leaves bg)
  * Level 10: 35000 - 46000 (Unlocks Bloodmoon Samurai theme, Samurai Kanji font, Bloodmoon Maple bg)
- * Level 11+: Master Ranks (xp steps of 12000 per level)
+ * Level 11: 46000 - 58000 XP (Arctic Aurora)
+ * Level 12: 58000 - 70000 XP (Solar Flare)
+ * Level 13: 70000 - 82000 XP (Abyssal Current)
+ * Level 14+: Master Ranks (xp steps of 12000 per level)
+ * Highest streak tier (80 correct): Glyph Signal theme
  */
 export const LEVEL_THRESHOLDS = [
   0,      // Level 1
@@ -58,14 +63,19 @@ export const LEVEL_THRESHOLDS = [
   26000,  // Level 9
   35000,  // Level 10
   46000,  // Level 11
+  58000,  // Level 12
+  70000,  // Level 13
+  82000,  // Level 14
 ];
 
 /**
  * Helper to fetch all themes, fonts, and background elements unlocked at a given level.
  */
 export function getUnlockedRewardsForLevel(level: number): LevelRewards {
-  const themes = THEME_CONFIGS.filter((t) => t.minLevel === level);
-  const fonts = FONT_CONFIGS.filter((f) => f.minLevel === level && f.id !== 'theme');
+  const themes = THEME_CONFIGS.filter((t) => t.minLevel === level && t.minStreak === undefined);
+  const fonts = FONT_CONFIGS.filter(
+    (f) => f.minLevel === level && f.minStreak === undefined && f.id !== 'theme'
+  );
   const backgrounds = BACKGROUND_CONFIGS.filter((b) => b.minLevel === level && b.id !== 'theme');
   return { themes, fonts, backgrounds };
 }
@@ -188,7 +198,7 @@ export function getStreakInfo(streak: number): StreakInfo {
 
   const intensity = Math.min(1, Math.round((0.2 + ((safeStreak - STREAK_THRESHOLD) / 80) * 0.8) * 1000) / 1000);
   let tier: 1 | 2 | 3 | 4 = 1;
-  if (safeStreak >= 80) {
+  if (safeStreak >= TOP_STREAK_TIER_UNLOCK_STREAK) {
     tier = 4;
   } else if (safeStreak >= 50) {
     tier = 3;

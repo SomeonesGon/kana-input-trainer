@@ -122,6 +122,9 @@ export interface KanaState {
    */
   streak?: number;
 
+  /** Highest consecutive correct-answer streak achieved; used for permanent rewards. */
+  highestStreak?: number;
+
   /**
    * Category switches dictating which character groups the quiz asks for.
    * Keyed by KanaCategoryId with boolean active states.
