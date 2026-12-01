@@ -83,6 +83,7 @@ export default function KanaInputTrainer({
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
   const [isHeaderCollapsed, setIsHeaderCollapsed] = useState<boolean>(false);
   const [isInputFocused, setIsInputFocused] = useState(false);
+  const [isAndroidKeyboardVisible, setIsAndroidKeyboardVisible] = useState(false);
   const [areCategoriesCollapsed, setAreCategoriesCollapsed] = useState<boolean>(false);
   // Controlled input value ensuring the active typing slot stays clean
   const [inputValue, setInputValue] = useState<string>('');
@@ -90,6 +91,39 @@ export default function KanaInputTrainer({
   const [pastInput, setPastInput] = useState<PastInputRecord | null>(null);
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const androidScrollYRef = useRef<number | null>(null);
+  const androidKeyboardTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (Capacitor.getPlatform() !== 'android') {
+      return;
+    }
+
+    const handleAndroidKeyboardVisibility = (event: Event) => {
+      const { visible } = (event as CustomEvent<{ visible: boolean }>).detail;
+      if (androidKeyboardTimerRef.current) {
+        clearTimeout(androidKeyboardTimerRef.current);
+        androidKeyboardTimerRef.current = null;
+      }
+
+      setIsAndroidKeyboardVisible(visible);
+      if (!visible && androidScrollYRef.current !== null) {
+        androidKeyboardTimerRef.current = setTimeout(() => {
+          window.scrollTo(0, androidScrollYRef.current ?? 0);
+          androidScrollYRef.current = null;
+          androidKeyboardTimerRef.current = null;
+        }, 300);
+      }
+    };
+
+    window.addEventListener('android-ime-visibility', handleAndroidKeyboardVisibility);
+    return () => {
+      window.removeEventListener('android-ime-visibility', handleAndroidKeyboardVisibility);
+      if (androidKeyboardTimerRef.current) {
+        clearTimeout(androidKeyboardTimerRef.current);
+      }
+    };
+  }, []);
 
   // Live speed tracking (Characters Per Minute)
   const keystrokeTimestampsRef = useRef<number[]>([]);
@@ -600,7 +634,7 @@ export default function KanaInputTrainer({
   return (
     <div
       className={`kana-input-trainer w-100${isInputFocused ? ' is-input-focused' : ''}${
-        isInputFocused && Capacitor.getPlatform() === 'android' ? ' is-android-input-focused' : ''
+        isAndroidKeyboardVisible ? ' is-android-input-focused' : ''
       }`}
     >
       {/* Top Header Row: title on the left, utility controls on the right — no preceding element so this sits at the absolute top */}
@@ -1089,7 +1123,8 @@ export default function KanaInputTrainer({
                     setIsHeaderCollapsed(true);
                     setAreCategoriesCollapsed(true);
                     if (Capacitor.getPlatform() === 'android') {
-                      window.scrollTo(0, 0);
+                      androidScrollYRef.current = window.scrollY;
+                      setIsAndroidKeyboardVisible(true);
                     }
                   }}
                   onBlur={() => setIsInputFocused(false)}

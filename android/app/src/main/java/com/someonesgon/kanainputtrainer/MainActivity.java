@@ -44,6 +44,18 @@ public class MainActivity extends BridgeActivity {
         } else {
             hideSystemBars();
         }
+        dispatchImeVisibility(keyboardVisible);
+    }
+
+    private void dispatchImeVisibility(boolean isVisible) {
+        if (getBridge() == null || getBridge().getWebView() == null) {
+            return;
+        }
+
+        String script = "window.dispatchEvent(new CustomEvent('android-ime-visibility', { detail: { visible: "
+                + isVisible
+                + " } }));";
+        getBridge().getWebView().evaluateJavascript(script, null);
     }
 
     private void hideSystemBars() {

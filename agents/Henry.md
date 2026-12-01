@@ -1,5 +1,26 @@
 # Agent Log — Henry
 
+## 2026-12-01 — Restore Android Layout After Keyboard Dismissal
+
+- **Pseudonym:** Henry
+- **Model:** Copilot SDK assistant
+- **Status:** `COMPLETED`
+- **Branch / Base Commit:** `develop` (`563e8de`)
+
+### Goal
+Prevent the focused Android play-area layout from shifting while the keyboard and immersive system bars are being dismissed.
+
+### Changes Made
+- `android/app/src/main/java/com/someonesgon/kanainputtrainer/MainActivity.java` — Dispatch actual IME visibility changes from native window insets to the web app.
+- `src/components/KanaInputTrainer.tsx` — Keep Android play mode active until the native keyboard-hidden event arrives, then restore the saved scroll position after the dismissal transition.
+
+### Verification
+- `DEVELOPER_MODE=false npm run android:sync` — production build and Capacitor sync passed.
+- `git diff --check` — passed.
+- Physical keyboard dismissal remains unverified without a local Android device.
+
+---
+
 ## 2026-12-01 — Center Android Play Area Above Keyboard
 
 - **Pseudonym:** Henry
