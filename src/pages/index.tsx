@@ -19,6 +19,7 @@ export const HIDE_HOW_TO_USE_STORAGE_KEY = 'kana_hide_how_to_use';
 export default function Home() {
   // Controls visibility of the keyboard reference image, auto-saved to localStorage
   const [showKeyboard, setShowKeyboard] = useKeyboardSetting();
+  const [isAndroidPlayMode, setIsAndroidPlayMode] = useState(false);
 
   // Controls visibility of the "How to use" guide, permanently hidable via button
   const [showHowToUse, setShowHowToUse] = useState<boolean>(true);
@@ -59,10 +60,11 @@ export default function Home() {
           showKeyboard={showKeyboard}
           onToggleKeyboard={() => setShowKeyboard((v) => !v)}
           onSetShowKeyboard={setShowKeyboard}
+          onAndroidPlayModeChange={setIsAndroidPlayMode}
         />
 
         {/* Keyboard reference image — hidden when user toggles it off */}
-        {showKeyboard && (
+        {showKeyboard && !isAndroidPlayMode && (
           <div className="text-center mt-5">
             <Image
               src={kanaInputLayout}
@@ -72,7 +74,7 @@ export default function Home() {
           </div>
         )}
 
-        {showHowToUse && (
+        {showHowToUse && !isAndroidPlayMode && (
           <div
             className='mx-auto mt-4 p-3 border rounded-3'
             style={{

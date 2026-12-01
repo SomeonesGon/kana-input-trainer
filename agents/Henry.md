@@ -1,5 +1,25 @@
 # Agent Log — Henry
 
+## 2026-12-01 — Hide Reference Content During Android Typing
+
+- **Pseudonym:** Henry
+- **Model:** Copilot SDK assistant
+- **Status:** `COMPLETED`
+- **Branch / Base Commit:** `develop` (`e8d25ff`)
+
+### Goal
+Remove the keyboard layout image and first-time usage guide from the screen while the user is typing on Android.
+
+### Changes Made
+- `src/components/KanaInputTrainer.tsx` — Report Android play-mode activation on input focus and deactivate it when native IME insets report the keyboard hidden.
+- `src/pages/index.tsx` — Hide the keyboard reference image and usage guide during Android play mode; restore their normal visibility after keyboard dismissal.
+
+### Verification
+- `DEVELOPER_MODE=false npm run android:sync` — production build and Capacitor sync passed.
+- `git diff --check` — passed.
+
+---
+
 ## 2026-12-01 — Enlarge Android Keyboard Play Area
 
 - **Pseudonym:** Henry

@@ -47,6 +47,8 @@ interface KanaInputTrainerProps {
   onToggleKeyboard: () => void;
   /** Callback to directly set keyboard image visibility (used during import). */
   onSetShowKeyboard?: (show: boolean) => void;
+  /** Reports when Android is using the focused, keyboard-centered play layout. */
+  onAndroidPlayModeChange: (active: boolean) => void;
 }
 
 /**
@@ -62,6 +64,7 @@ export default function KanaInputTrainer({
   showKeyboard,
   onToggleKeyboard,
   onSetShowKeyboard,
+  onAndroidPlayModeChange,
 }: KanaInputTrainerProps) {
   const [state, dispatch, lookahead, activeQueue] = useKanaState();
   const {
@@ -107,6 +110,7 @@ export default function KanaInputTrainer({
       }
 
       setIsAndroidKeyboardVisible(visible);
+      onAndroidPlayModeChange(visible);
       if (!visible && androidScrollYRef.current !== null) {
         androidKeyboardTimerRef.current = setTimeout(() => {
           window.scrollTo(0, androidScrollYRef.current ?? 0);
@@ -123,7 +127,7 @@ export default function KanaInputTrainer({
         clearTimeout(androidKeyboardTimerRef.current);
       }
     };
-  }, []);
+  }, [onAndroidPlayModeChange]);
 
   // Live speed tracking (Characters Per Minute)
   const keystrokeTimestampsRef = useRef<number[]>([]);
@@ -1125,6 +1129,7 @@ export default function KanaInputTrainer({
                     if (Capacitor.getPlatform() === 'android') {
                       androidScrollYRef.current = window.scrollY;
                       setIsAndroidKeyboardVisible(true);
+                      onAndroidPlayModeChange(true);
                     }
                   }}
                   onBlur={() => setIsInputFocused(false)}
