@@ -1,5 +1,26 @@
 # Agent Log — Henry
 
+## 2026-12-01 — Auto-Collapse Trainer Header While Typing
+
+- **Pseudonym:** Henry
+- **Model:** Copilot SDK assistant
+- **Status:** `COMPLETED`
+- **Branch / Base Commit:** `develop` (`c86796c`)
+
+### Goal
+Collapse the title and settings controls when typing starts, retaining Autosaved and Answered status with a control to expand the header.
+
+### Changes Made
+- `src/components/KanaInputTrainer.tsx` — Collapse on non-empty input and add an accessible Expand/Collapse button; preserve Autosaved and Answered in both states.
+- `src/styles/globals.css` — Keep collapsed status controls compact on mobile.
+
+### Verification
+- `DEVELOPER_MODE=false npm run build` — passed.
+- `git diff --check` — passed.
+- Browser interaction checks — typing collapses controls, Expand restores them, and 320px viewport has no horizontal overflow.
+
+---
+
 ## 2026-12-01 — Improve Android Fullscreen and Responsive Trainer Layout
 
 - **Pseudonym:** Henry

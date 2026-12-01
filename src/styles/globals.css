@@ -1540,6 +1540,28 @@ html[data-theme="glyph"]::before {
   display: none;
 }
 
+.trainer-header [hidden] {
+  display: none !important;
+}
+
+.trainer-header-collapse {
+  white-space: nowrap;
+}
+
+.trainer-header.is-collapsed {
+  align-items: center !important;
+  margin-bottom: 0.5rem !important;
+  padding-bottom: 0.35rem !important;
+}
+
+.trainer-header.is-collapsed .trainer-header-tools {
+  width: 100%;
+}
+
+.trainer-header.is-collapsed .trainer-header-status {
+  margin-right: auto;
+}
+
 @media (max-width: 575px) {
   main.app-viewport {
     margin-top: 0;
@@ -1582,18 +1604,30 @@ html[data-theme="glyph"]::before {
     display: none;
   }
 
-  .trainer-header > div:last-child > .form-select {
+  .trainer-header-settings > .form-select {
     max-width: 128px;
     font-size: 0.75rem;
   }
 
-  .trainer-header > div:last-child > button {
+  .trainer-header-settings > button {
     padding: 0.25rem 0.4rem !important;
     font-size: 0.75rem;
   }
 
-  .trainer-header > div:last-child > .vr,
-  .trainer-header .text-bg-light {
+  .trainer-header-settings {
+    width: 100%;
+  }
+
+  .trainer-header-tools {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .trainer-header-status {
+    gap: 0.35rem !important;
+  }
+
+  .trainer-header .vr {
     display: none !important;
   }
 

@@ -80,6 +80,7 @@ export default function KanaInputTrainer({
   const [brokenStreak, setBrokenStreak] = useState<number | null>(null);
   const [streakBreakTick, setStreakBreakTick] = useState<number>(0);
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
+  const [isHeaderCollapsed, setIsHeaderCollapsed] = useState<boolean>(false);
   // Controlled input value ensuring the active typing slot stays clean
   const [inputValue, setInputValue] = useState<string>('');
   // 1 past character pushed to the left slot for clear visual feedback
@@ -502,6 +503,10 @@ export default function KanaInputTrainer({
     const val = e.target.value;
     const targetKana = activePrompt;
 
+    if (val.length > 0) {
+      setIsHeaderCollapsed(true);
+    }
+
     const result =
       IS_DEVELOPER_MODE && devInvincibleMode && val.length > 0 && targetKana
         ? 'correct'
@@ -571,9 +576,13 @@ export default function KanaInputTrainer({
   return (
     <div className='kana-input-trainer w-100'>
       {/* Top Header Row: title on the left, utility controls on the right — no preceding element so this sits at the absolute top */}
-      <div className="trainer-header d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom w-100">
+      <div
+        className={`trainer-header d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom w-100 ${
+          isHeaderCollapsed ? 'is-collapsed' : ''
+        }`}
+      >
         {/* Left: Page title & subtitle */}
-        <div>
+        <div className="trainer-header-title" hidden={isHeaderCollapsed}>
           <h1 className="h4 mb-0 lh-sm"><SweepText>Kana Input Trainer with SRS</SweepText></h1>
           <p className="trainer-subtitle text-muted small mb-0">
             <SweepText>Uses an in-session Leitner SRS algorithm. </SweepText>
@@ -583,56 +592,67 @@ export default function KanaInputTrainer({
         </div>
 
         {/* Right: Mode switch, Keyboard toggle, Settings button, Autosave indicator & Characters Answered */}
-        <div className="d-flex flex-wrap align-items-center gap-2">
-          {/* Keyboard input mode selector (JIS, 12-Key Flick, 50-Sounds, Romaji IME, Pure Romaji) */}
-          <select
-            className="form-select form-select-sm w-auto"
-            value={inputMode}
-            onChange={(e) => handleChangeInputMode(e.target.value as InputMode)}
-            aria-label="Keyboard input mode"
-            title={
-              INPUT_MODE_CONFIGS.find((m) => m.id === inputMode)?.description ??
-              'Select keyboard input mode'
-            }
-          >
-            {INPUT_MODE_CONFIGS.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.label}
-              </option>
-            ))}
-          </select>
+        <div className="trainer-header-tools d-flex flex-wrap align-items-center gap-2">
+          <div className="trainer-header-settings d-flex flex-wrap align-items-center gap-2" hidden={isHeaderCollapsed}>
+            {/* Keyboard input mode selector (JIS, 12-Key Flick, 50-Sounds, Romaji IME, Pure Romaji) */}
+            <select
+              className="form-select form-select-sm w-auto"
+              value={inputMode}
+              onChange={(e) => handleChangeInputMode(e.target.value as InputMode)}
+              aria-label="Keyboard input mode"
+              title={
+                INPUT_MODE_CONFIGS.find((m) => m.id === inputMode)?.description ??
+                'Select keyboard input mode'
+              }
+            >
+              {INPUT_MODE_CONFIGS.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.label}
+                </option>
+              ))}
+            </select>
 
-          {/* Toggle keyboard reference image */}
-          <button
-            className={`btn btn-sm px-2 py-1 ${showKeyboard ? 'btn-outline-secondary' : 'btn-secondary'}`}
-            onClick={onToggleKeyboard}
-            title={showKeyboard ? 'Hide keyboard reference image' : 'Show keyboard reference image'}
-            aria-label={showKeyboard ? 'Hide keyboard reference image' : 'Show keyboard reference image'}
-          >
-            <span className="keyboard-toggle-full">
-              <SweepText>{showKeyboard ? 'Hide Keyboard' : 'Show Keyboard'}</SweepText>
-            </span>
-            <span className="keyboard-toggle-short"><SweepText>Keyboard</SweepText></span>
-          </button>
+            {/* Toggle keyboard reference image */}
+            <button
+              className={`btn btn-sm px-2 py-1 ${showKeyboard ? 'btn-outline-secondary' : 'btn-secondary'}`}
+              onClick={onToggleKeyboard}
+              title={showKeyboard ? 'Hide keyboard reference image' : 'Show keyboard reference image'}
+              aria-label={showKeyboard ? 'Hide keyboard reference image' : 'Show keyboard reference image'}
+            >
+              <span className="keyboard-toggle-full">
+                <SweepText>{showKeyboard ? 'Hide Keyboard' : 'Show Keyboard'}</SweepText>
+              </span>
+              <span className="keyboard-toggle-short"><SweepText>Keyboard</SweepText></span>
+            </button>
 
-          {/* Settings button */}
-          <button
-            className="btn btn-outline-secondary btn-sm px-2 py-1"
-            onClick={() => setIsSettingsOpen(true)}
-            title="Open Settings (Theme, Backup, Reset)"
-          >
-            <SweepText>Settings</SweepText>
-          </button>
+            {/* Settings button */}
+            <button
+              className="btn btn-outline-secondary btn-sm px-2 py-1"
+              onClick={() => setIsSettingsOpen(true)}
+              title="Open Settings (Theme, Backup, Reset)"
+            >
+              <SweepText>Settings</SweepText>
+            </button>
+          </div>
 
-          <div className="vr d-none d-sm-block my-1" style={{ height: '18px' }} />
-
-          <div className="d-flex align-items-center gap-2">
-            {!classicMode && <AutosaveIndicator status={autosaveStatus} />}
+          <div className="trainer-header-status d-flex align-items-center gap-2">
+            <AutosaveIndicator status={autosaveStatus} />
             <span className="badge text-bg-light border text-secondary fw-normal px-2 py-1">
               <SweepText>Answered: </SweepText>
               <strong className="text-dark"><SweepText>{state.charsAnswered}</SweepText></strong>
             </span>
           </div>
+
+          <button
+            type="button"
+            className="trainer-header-collapse btn btn-outline-secondary btn-sm px-2 py-1"
+            onClick={() => setIsHeaderCollapsed((collapsed) => !collapsed)}
+            aria-expanded={!isHeaderCollapsed}
+            aria-label={isHeaderCollapsed ? 'Expand controls' : 'Collapse controls'}
+            title={isHeaderCollapsed ? 'Expand controls' : 'Collapse controls'}
+          >
+            <SweepText>{isHeaderCollapsed ? 'Expand' : 'Collapse'}</SweepText>
+          </button>
         </div>
       </div>
 
