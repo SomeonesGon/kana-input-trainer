@@ -2557,22 +2557,27 @@ html[data-classic="true"] .font-sweep-char {
   }
 
   .kana-input-card {
-    width: min(90vw, 360px);
+    width: min(80vw, 280px);
     max-width: 100%;
     height: 88px;
   }
 
   .kana-prompt {
     height: 5.5rem;
+    font-size: 3.5rem;
   }
 
   .kana-next-question {
     min-height: 5.5rem;
-    font-size: 5rem;
+    font-size: 5.5rem;
   }
 
   .kana-next-question.is-small-kana {
-    font-size: 3.75rem;
+    font-size: 4rem;
+  }
+
+  .kana-questions-after.is-small-preview {
+    font-size: 2.5rem;
   }
 }
 
@@ -2582,10 +2587,10 @@ html[data-classic="true"] .font-sweep-char {
   }
 
   .kana-next-question {
-    font-size: 4.5rem;
+    font-size: 5rem;
   }
 
   .kana-next-question.is-small-kana {
-    font-size: 3.5rem;
+    font-size: 3.75rem;
   }
 }

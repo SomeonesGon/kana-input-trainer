@@ -1,5 +1,25 @@
 # Agent Log — Henry
 
+## 2026-12-01 — Narrow Android Input and Enlarge Kana Prompt
+
+- **Pseudonym:** Henry
+- **Model:** Copilot SDK assistant
+- **Status:** `COMPLETED`
+- **Branch / Base Commit:** `develop` (`43f79fe`)
+
+### Goal
+Make the typing card narrower on portrait Android screens and increase the prompt and preview kana size.
+
+### Changes Made
+- `src/styles/globals.css` — Limit the mobile input card to 80vw/280px, increase the active prompt to 5.5rem on taller portrait screens and 5rem on shorter screens, and enlarge surrounding/preview kana.
+
+### Verification
+- `DEVELOPER_MODE=false npm run android:sync` — production export and Capacitor sync passed.
+- Browser viewport checks at 320×568, 360×640, and 390×844 confirmed input widths of 250px, 268px, and 280px, larger prompt and preview kana, and no horizontal overflow.
+- `git diff --check` — passed.
+
+---
+
 ## 2026-12-01 — Improve Android Keyboard and Portrait Layout
 
 - **Pseudonym:** Henry
