@@ -1,5 +1,30 @@
 # Agent Log — Henry
 
+## 2026-12-01 — Document Cleanup of Unneeded Branches
+
+- **Pseudonym:** Henry
+- **Model:** Copilot SDK assistant
+- **Status:** `COMPLETED`
+- **Branch / Base Commit:** `develop` (`e2b2010`)
+
+### Goal
+Add a Git workflow rule to remove branches once they are no longer needed, such as when the owner discards them or their changes are merged with no foreseeable follow-up work.
+
+### Planned Steps
+- [x] Add a branch cleanup section to `agents/README.md`.
+- [x] Review the documentation diff and mark this entry completed.
+
+### Changes Made
+- `agents/README.md` — Added branch cleanup guidance covering explicitly discarded branches, merged branches without foreseeable follow-up, and safeguards for active or unmerged work.
+
+### Remaining / Handoff Notes
+- None.
+
+### Verification
+- `git diff --check` — pass.
+
+---
+
 ## 2026-12-01 — Theme Unlock Rewards and Nothing-Inspired Theme
 
 - **Pseudonym:** Henry

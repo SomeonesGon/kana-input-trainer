@@ -52,7 +52,16 @@ If you are stepping in to continue or replace another agent's work:
    Co-authored-by: <pseudonym> <<pseudonym>@users.noreply.github.com>
    ```
 
-## 6. Log Entry Template
+## 6. Branch Cleanup
+
+Delete a task branch when it is no longer needed:
+
+1. Remove branches the owner has explicitly discarded.
+2. Remove branches whose changes have been merged and have no foreseeable follow-up work.
+3. Delete both the local branch and its remote counterpart when applicable.
+4. Never delete the current branch or a branch with unmerged work that has not been explicitly discarded. If its status is unclear, confirm with the owner before deleting it.
+
+## 7. Log Entry Template
 
 ```markdown
 ## YYYY-MM-DD — <Short Task Title>
