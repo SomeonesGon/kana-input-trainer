@@ -1,5 +1,28 @@
 # Agent Log — Henry
 
+## 2026-12-01 — Center Android Input With the Keyboard Open
+
+- **Pseudonym:** Henry
+- **Model:** Copilot SDK assistant
+- **Status:** `COMPLETED`
+- **Branch / Base Commit:** `develop` (`acdb477`)
+
+### Goal
+Keep the prompt and typing input centered in the visible area when Android's on-screen keyboard resizes the app.
+
+### Changes Made
+- `src/components/KanaInputTrainer.tsx` — On portrait phone input focus, collapse the header and categories and track input focus; preserve existing desktop focus behavior.
+- `src/styles/globals.css` — Expand the focused prompt/input stage to fill the keyboard-resized viewport while centering its contents vertically, including when the level bar is configured above the input.
+
+### Verification
+- `DEVELOPER_MODE=false npm run android:sync` — production export and Capacitor sync passed.
+- Simulated keyboard viewport resizing at 390×420, 360×360, and 320×320 kept the prompt/input group within 7–9px of viewport center, with no page scroll and the header/categories collapsed.
+- With the level bar above the input, the prompt/input group remained within 9px of center at 390×420.
+- `git diff --check` — passed.
+- Physical Android keyboard behavior remains unverified without a local Android device.
+
+---
+
 ## 2026-12-01 — Narrow Android Input and Enlarge Kana Prompt
 
 - **Pseudonym:** Henry

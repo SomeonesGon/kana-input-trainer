@@ -82,6 +82,7 @@ export default function KanaInputTrainer({
   const [streakBreakTick, setStreakBreakTick] = useState<number>(0);
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
   const [isHeaderCollapsed, setIsHeaderCollapsed] = useState<boolean>(false);
+  const [isInputFocused, setIsInputFocused] = useState(false);
   const [areCategoriesCollapsed, setAreCategoriesCollapsed] = useState<boolean>(false);
   // Controlled input value ensuring the active typing slot stays clean
   const [inputValue, setInputValue] = useState<string>('');
@@ -597,7 +598,7 @@ export default function KanaInputTrainer({
   }
 
   return (
-    <div className='kana-input-trainer w-100'>
+    <div className={`kana-input-trainer w-100${isInputFocused ? ' is-input-focused' : ''}`}>
       {/* Top Header Row: title on the left, utility controls on the right — no preceding element so this sits at the absolute top */}
       <div
         className={`trainer-header d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom w-100 ${
@@ -1079,6 +1080,14 @@ export default function KanaInputTrainer({
                   value={inputValue}
                   className='kana-active-input'
                   placeholder={pastInput ? '' : inputMode === 'romaji' ? 'roma' : 'かな'}
+                  onFocus={() => {
+                    setIsInputFocused(true);
+                    if (window.matchMedia('(max-width: 575px) and (orientation: portrait)').matches) {
+                      setIsHeaderCollapsed(true);
+                      setAreCategoriesCollapsed(true);
+                    }
+                  }}
+                  onBlur={() => setIsInputFocused(false)}
                   onChange={handleInputChange}
                   maxLength={8}
                   inputMode='text'

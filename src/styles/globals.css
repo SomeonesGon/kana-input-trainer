@@ -2579,6 +2579,14 @@ html[data-classic="true"] .font-sweep-char {
   .kana-questions-after.is-small-preview {
     font-size: 2.5rem;
   }
+
+  .kana-input-trainer.is-input-focused .kana-stage-center {
+    min-height: max(14rem, calc(100dvh - 8rem));
+  }
+
+  .kana-input-trainer.is-input-focused .kana-stage-grid.mobile-level-bar-top .kana-stage-center {
+    min-height: max(11.5rem, calc(100dvh - 14.5rem));
+  }
 }
 
 @media (max-width: 575px) and (max-height: 740px) and (orientation: portrait) {
