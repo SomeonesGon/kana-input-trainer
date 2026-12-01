@@ -1,0 +1,8 @@
+{
+  "appId": "com.someonesgon.kanainputtrainer",
+  "appName": "Kana Input Trainer",
+  "webDir": "out",
+  "server": {
+    "androidScheme": "https"
+  }
+}

@@ -15,7 +15,7 @@ export default function App({ Component, pageProps }: AppProps) {
   // content based on the active theme (client-side only, pointer-events: none).
   return (
     <ThemeProvider>
-      <Analytics />
+      {process.env.NEXT_PUBLIC_CAPACITOR_APP !== 'true' && <Analytics />}
       <BackgroundParticles />
       <Component {...pageProps} />
     </ThemeProvider>

@@ -114,6 +114,47 @@ kana-input-trainer/
 npm install
 ```
 
+## Android Offline App
+
+The Android app is a Capacitor wrapper around a static export of the trainer. The web bundle is packaged inside the APK, so training, themes, and saved progress work without a network connection. Progress and preferences remain in the Android WebView's local storage. The Android-only build flag enables static export; regular web builds keep the existing Next.js behavior for Vercel. Google Fonts are optional and fall back to Android system fonts while offline.
+
+### Build locally
+
+Install Android Studio (including the Android SDK) and Java 21, then run:
+
+```bash
+npm ci
+npm run android:sync
+npm run android:open
+```
+
+In Android Studio, build or run the `android` project. For a locally installable APK, choose the debug variant. A release APK is signed only in the GitHub Actions release workflow.
+
+### Publish a downloadable APK
+
+Publishing a GitHub Release starts `.github/workflows/android-release.yml`. It builds one universal APK and attaches `app-release.apk` to that release. The release build requires an upload keystore; without all four signing secrets, the workflow deliberately fails rather than publishing an unsigned or debug-signed APK.
+
+Generate the keystore and all four Actions secret values with the included setup script. It creates a private directory containing the keystore and secret-value files, generates strong passwords, and does not print the passwords or keystore contents:
+
+```bash
+bash scripts/setup-android-signing.sh
+```
+
+Install and authenticate the [GitHub CLI](https://cli.github.com/) first if you want the script to set the secrets for the current repository automatically. It will ask before uploading:
+
+```bash
+bash scripts/setup-android-signing.sh --upload
+```
+
+Otherwise, manually create the secrets in the GitHub repository's **Settings → Secrets and variables → Actions** using the corresponding files in `~/.config/kana-input-trainer/android-signing` (or the path set with `ANDROID_SIGNING_DIR`):
+
+- `ANDROID_KEYSTORE_BASE64` — the base64 output (not the `.jks` file itself).
+- `ANDROID_KEYSTORE_PASSWORD` — the keystore password.
+- `ANDROID_KEY_ALIAS` — the contents of the `ANDROID_KEY_ALIAS` file.
+- `ANDROID_KEY_PASSWORD` — the key password.
+
+Keep the `.jks` file and passwords private, and retain a secure backup: future app updates must use the same signing key. Create and publish releases from tags (for example `v1.0.0`) after configuring these secrets. The workflow uses the release tag as the Android version name and the GitHub Actions run number as its version code.
+
 ### Development Server
 
 Run the development server (configured with `--webpack` and polling in `next.config.js` / `.env.local` to avoid `EMFILE` watcher limits):

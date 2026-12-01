@@ -12,9 +12,15 @@
 /.next/
 /out/
 *.tsbuildinfo
+*.jks
+*.keystore
 
 # production
 /build
+/android/.gradle/
+/android/local.properties
+/android/**/build/
+/android/.idea/
 
 # misc
 .DS_Store

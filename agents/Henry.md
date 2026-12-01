@@ -1,5 +1,69 @@
 # Agent Log — Henry
 
+## 2026-12-01 — Generate Android Signing Setup
+
+- **Pseudonym:** Henry
+- **Model:** Copilot SDK assistant
+- **Status:** `COMPLETED`
+- **Branch / Base Commit:** `feature/android-offline-releases` (`e64cfad`)
+
+### Goal
+Provide a safe helper that creates the release signing keystore and all four GitHub Actions secrets, with optional direct configuration through GitHub CLI.
+
+### Planned Steps
+- [x] Add a script that generates signing material without printing passwords and optionally configures repository Actions secrets.
+- [x] Document prerequisites and usage.
+- [x] Validate script syntax and safe failure behavior.
+
+### Changes Made
+- `scripts/setup-android-signing.sh` — Generate a protected JKS keystore and four secret value files with random passwords; optionally set GitHub Actions secrets after explicit confirmation via `gh`.
+- `README.md` — Document script usage, optional GitHub CLI upload, and secure backup.
+
+### Remaining / Handoff Notes
+- Run the script on a machine with Java's `keytool` and OpenSSL installed. Use `--upload` only after authenticating GitHub CLI and checking the displayed repository.
+
+### Verification
+- `bash -n scripts/setup-android-signing.sh` — passed.
+- `bash scripts/setup-android-signing.sh --help` — passed.
+- Invalid option rejected; missing `keytool` fails before creating the output directory.
+- `git diff --check` — passed.
+- Full keystore generation/upload not run because this environment has no `keytool`.
+
+---
+
+## 2026-12-01 — Package an Offline Android Release
+
+- **Pseudonym:** Henry
+- **Model:** Copilot SDK assistant
+- **Status:** `IN PROGRESS`
+- **Branch / Base Commit:** `feature/android-offline-releases` (`e64cfad`)
+
+### Goal
+Bundle the trainer as an offline-capable Android app and attach a signed universal APK to GitHub Releases without disrupting Vercel deployments.
+
+### Planned Steps
+- [x] Configure a static Next.js export and Capacitor Android wrapper.
+- [x] Add release-build signing configuration using GitHub Actions secrets and document secure keystore setup.
+- [x] Add a release workflow to build and attach the universal APK.
+- [x] Verify web and Android exports plus workflow/configuration.
+
+### Changes Made
+- `next.config.js`, `package.json`, `src/pages/_app.tsx` — Enable static export, disable Next image optimization for bundled assets, add Capacitor scripts, and exclude Vercel Analytics from the native bundle.
+- `capacitor.config.json`, `android/` — Add Capacitor Android project and release signing/version configuration; ignore generated web assets and local keystores.
+- `.github/workflows/android-release.yml` — Build and attach a signed universal APK when a GitHub Release is published.
+- `README.md` — Document offline Android behavior, local build, release, and secure signing-key setup.
+
+### Remaining / Handoff Notes
+- A release keystore must be generated locally and configured as repository Actions secrets before signed APK release jobs can succeed. The local environment does not have Java/Android SDK installed, so a native Gradle APK build cannot run here.
+
+### Verification
+- `npm run android:sync` passed: generated the static export and synced web assets into the Android project.
+- `npm run build` passed with the regular Next.js/Vercel configuration.
+- GitHub Actions workflow YAML parsed successfully with `js-yaml`; `git diff --check` passed.
+- Native Gradle APK build was not run because Java and the Android SDK are not installed in this environment.
+
+---
+
 ## 2026-12-01 — Scale Glyph Signal Density With Screen Area
 
 - **Pseudonym:** Henry
