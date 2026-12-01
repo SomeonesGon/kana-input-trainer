@@ -1,5 +1,40 @@
 # Agent Log — Henry
 
+## 2026-12-01 — Improve Android Fullscreen and Responsive Trainer Layout
+
+- **Pseudonym:** Henry
+- **Model:** Copilot SDK assistant
+- **Status:** `COMPLETED`
+- **Branch / Base Commit:** `develop` (`88ceff2`)
+
+### Goal
+Name the release APK after the repository, make the Android app immersive fullscreen, and keep the level/progress bar visible on smaller phones while keeping the responsive layout consistent on the website.
+
+### Planned Steps
+- [x] Rename the release APK asset.
+- [x] Use immersive Android system-bar handling and safe viewport insets.
+- [x] Show the level bar on mobile and compact the responsive layout without horizontal overflow.
+- [x] Validate web and Android export/build checks.
+
+### Changes Made
+- `.github/workflows/android-release.yml` — Rename the generated APK and publish it as `kana-input-trainer.apk`.
+- `android/app/src/main/java/com/someonesgon/kanainputtrainer/MainActivity.java`, `android/app/src/main/AndroidManifest.xml` — Hide Android system bars with swipe-to-reveal immersive behavior and resize content around the on-screen keyboard.
+- `src/pages/index.tsx`, `src/styles/globals.css`, `src/components/KanaInputTrainer.tsx` — Add viewport/safe-area support, show the gamification bar in the responsive stacked layout, and compact the header/prompt/category controls on narrow screens.
+- `README.md` — Document the APK release asset filename.
+
+### Remaining / Handoff Notes
+- App launcher label already reads “Kana Input Trainer”; requested filename is applied to the downloadable APK asset.
+
+### Verification
+- `DEVELOPER_MODE=false npm run build` — passed.
+- `DEVELOPER_MODE=false npm run android:sync` — passed; generated Android web assets and synced Capacitor plugins.
+- `npm audit` — zero vulnerabilities (checked before the final CSS-only adjustment).
+- `git diff --check` — passed.
+- Production layout checks at 390×844, 360×640, and 320×568 — level bar visible at each size; trainer content ends within each viewport; no horizontal overflow.
+- Native Gradle APK build was not run because the Android SDK is not configured locally.
+
+---
+
 ## 2026-12-01 — Align AndroidX Core With Installed API
 
 - **Pseudonym:** Henry

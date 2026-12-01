@@ -69,8 +69,11 @@ jobs:
           ANDROID_VERSION_NAME: ${{ github.event.release.tag_name }}
         run: ./gradlew --no-daemon assembleRelease
 
+      - name: Rename APK for release
+        run: mv android/app/build/outputs/apk/release/app-release.apk android/app/build/outputs/apk/release/kana-input-trainer.apk
+
       - name: Attach APK to GitHub Release
         uses: softprops/action-gh-release@v3
         with:
-          files: android/app/build/outputs/apk/release/app-release.apk
+          files: android/app/build/outputs/apk/release/kana-input-trainer.apk
           fail_on_unmatched_files: true

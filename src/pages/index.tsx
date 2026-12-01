@@ -48,10 +48,10 @@ export default function Home() {
       <Head>
         <title>Kana Input Trainer</title>
         <meta name="description" content="Learn how to use kana input!" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <link rel="icon" href="/favicon.ico" />
       </Head>
-      <main className='container-fluid px-3 px-sm-4 px-md-5 py-3'>
+      <main className='container-fluid app-viewport px-3 px-sm-4 px-md-5 py-3'>
         {/* Title is rendered inside KanaInputTrainer's top toolbar row to reach the absolute top of the page.
             showKeyboard, onToggleKeyboard, and onSetShowKeyboard are threaded through so the toggle button
             and export/import functions synchronize with page state and persistence. */}

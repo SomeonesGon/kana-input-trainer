@@ -540,10 +540,20 @@ html::before {
 
 body {
   min-height: 100vh;
+  min-height: 100dvh;
   background-color: transparent !important;
   color: var(--text-primary);
   font-family: var(--active-font, system-ui, -apple-system, sans-serif);
   transition: color 1.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.app-viewport {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-top: max(0.75rem, env(safe-area-inset-top)) !important;
+  padding-right: max(1rem, env(safe-area-inset-right)) !important;
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom)) !important;
+  padding-left: max(1rem, env(safe-area-inset-left)) !important;
 }
 
 main {
@@ -1492,22 +1502,105 @@ html[data-theme="glyph"]::before {
   width: 260px;
 }
 
-@media (max-width: 991px) {
+@media (max-width: 1199px) {
   .kana-stage-grid {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
   }
 
   .kana-stage-left {
-    display: none;
+    display: block;
+    width: 100%;
+    max-width: 380px;
+    justify-self: center;
+    padding-top: 0;
+  }
+
+  .kana-stage-center {
+    width: 100%;
+    min-width: 0;
   }
 
   .kana-stage-right {
     width: 100%;
-    max-width: 360px;
+    max-width: 420px;
+    justify-self: center;
   }
+
+  .gamification-bar {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+.keyboard-toggle-short {
+  display: none;
+}
+
+@media (max-width: 575px) {
+  main.app-viewport {
+    margin-top: 0;
+    padding-top: max(0.5rem, env(safe-area-inset-top)) !important;
+    padding-right: max(0.625rem, env(safe-area-inset-right)) !important;
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom)) !important;
+    padding-left: max(0.625rem, env(safe-area-inset-left)) !important;
+  }
+
+  .trainer-header {
+    align-items: flex-start !important;
+    gap: 0.5rem !important;
+    margin-bottom: 0.5rem !important;
+    padding-bottom: 0.5rem !important;
+  }
+
+  .trainer-header > div:first-child {
+    min-width: 0;
+    flex: 1 1 100%;
+  }
+
+  .trainer-header h1 {
+    font-size: 1.15rem;
+  }
+
+  .trainer-subtitle {
+    display: none;
+  }
+
+  .trainer-header > div:last-child {
+    width: 100%;
+    gap: 0.35rem !important;
+  }
+
+  .keyboard-toggle-short {
+    display: inline;
+  }
+
+  .keyboard-toggle-full {
+    display: none;
+  }
+
+  .trainer-header > div:last-child > .form-select {
+    max-width: 128px;
+    font-size: 0.75rem;
+  }
+
+  .trainer-header > div:last-child > button {
+    padding: 0.25rem 0.4rem !important;
+    font-size: 0.75rem;
+  }
+
+  .trainer-header > div:last-child > .vr,
+  .trainer-header .text-bg-light {
+    display: none !important;
+  }
+
+  .kana-stage-grid {
+    gap: 0.5rem;
+  }
+
 }
 
 /* =============================================================================
@@ -1668,6 +1761,80 @@ html[data-classic="true"] .kana-preview-enter {
 @media (prefers-reduced-motion: reduce) {
   .kana-input-card.shake-wrong {
     animation: none;
+  }
+}
+
+@media (max-width: 575px) {
+  .kana-prompt-container {
+    margin-top: 0.25rem !important;
+    margin-bottom: 0.25rem !important;
+  }
+
+  .kana-prompt {
+    height: 4.5rem;
+  }
+
+  .kana-next-question {
+    min-height: 4.5rem;
+    font-size: 4rem;
+  }
+
+  .kana-next-question.is-small-kana {
+    font-size: 3rem;
+  }
+
+  .kana-input-wrapper {
+    margin-top: 0.5rem !important;
+  }
+
+  .kana-input-card {
+    height: 72px;
+  }
+
+  .kana-category-switches {
+    padding: 0.65rem !important;
+  }
+
+  .kana-category-switches > .d-flex:first-child {
+    margin-bottom: 0.4rem !important;
+    padding-bottom: 0.4rem !important;
+  }
+
+  .kana-category-switches > .d-flex:last-child {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.15rem 0.5rem !important;
+  }
+}
+
+@media (max-width: 575px) and (max-height: 740px) {
+  .kana-stage-grid {
+    gap: 0.35rem;
+  }
+
+  .kana-prompt-container .kana-badge-container {
+    min-height: 20px !important;
+  }
+
+  .kana-prompt {
+    height: 3.75rem;
+  }
+
+  .kana-next-question {
+    min-height: 3.75rem;
+    font-size: 3.5rem;
+  }
+
+  .kana-next-question.is-small-kana {
+    font-size: 2.75rem;
+  }
+
+  .kana-category-switches .form-check-label {
+    font-size: 0.72rem;
+  }
+
+  .kana-input-card {
+    height: 64px;
   }
 }
 

@@ -132,7 +132,7 @@ In Android Studio, build or run the `android` project. For a locally installable
 
 ### Publish a downloadable APK
 
-Publishing a GitHub Release starts `.github/workflows/android-release.yml`. It builds one universal APK and attaches `app-release.apk` to that release. The release build requires an upload keystore; without all four signing secrets, the workflow deliberately fails rather than publishing an unsigned or debug-signed APK.
+Publishing a GitHub Release starts `.github/workflows/android-release.yml`. It builds one universal APK and attaches `kana-input-trainer.apk` to that release. The release build requires an upload keystore; without all four signing secrets, the workflow deliberately fails rather than publishing an unsigned or debug-signed APK.
 
 Generate the keystore and all four Actions secret values with the included setup script. It creates a private directory containing the keystore and secret-value files, generates strong passwords, and does not print the passwords or keystore contents:
 

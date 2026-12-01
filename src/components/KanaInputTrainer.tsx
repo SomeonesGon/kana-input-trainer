@@ -571,11 +571,11 @@ export default function KanaInputTrainer({
   return (
     <div className='kana-input-trainer w-100'>
       {/* Top Header Row: title on the left, utility controls on the right — no preceding element so this sits at the absolute top */}
-      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom w-100">
+      <div className="trainer-header d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom w-100">
         {/* Left: Page title & subtitle */}
         <div>
           <h1 className="h4 mb-0 lh-sm"><SweepText>Kana Input Trainer with SRS</SweepText></h1>
-          <p className="text-muted small mb-0">
+          <p className="trainer-subtitle text-muted small mb-0">
             <SweepText>Uses an in-session Leitner SRS algorithm. </SweepText>
             <a href='https://github.com/SomeonesGon/kana-input-trainer' target="_blank" rel="noreferrer"><SweepText>Source Code</SweepText></a>.{' '}
             <a href='https://github.com/justremember/kana-input-trainer' target="_blank" rel="noreferrer"><SweepText>Forked from original</SweepText></a>.
@@ -607,8 +607,12 @@ export default function KanaInputTrainer({
             className={`btn btn-sm px-2 py-1 ${showKeyboard ? 'btn-outline-secondary' : 'btn-secondary'}`}
             onClick={onToggleKeyboard}
             title={showKeyboard ? 'Hide keyboard reference image' : 'Show keyboard reference image'}
+            aria-label={showKeyboard ? 'Hide keyboard reference image' : 'Show keyboard reference image'}
           >
-            <SweepText>{showKeyboard ? 'Hide Keyboard' : 'Show Keyboard'}</SweepText>
+            <span className="keyboard-toggle-full">
+              <SweepText>{showKeyboard ? 'Hide Keyboard' : 'Show Keyboard'}</SweepText>
+            </span>
+            <span className="keyboard-toggle-short"><SweepText>Keyboard</SweepText></span>
           </button>
 
           {/* Settings button */}
