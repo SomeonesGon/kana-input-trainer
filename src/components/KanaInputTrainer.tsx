@@ -129,6 +129,7 @@ export default function KanaInputTrainer({
   // Whether to automatically switch to newly unlocked themes on level-up (disabled by default)
   const autoSwitchTheme: boolean = state.settings?.autoSwitchTheme ?? false;
   const mobileLevelBarOnTop: boolean = state.settings?.mobileLevelBarOnTop ?? false;
+  const streakBreakVibration: boolean = state.settings?.streakBreakVibration ?? true;
   // Whether to hide gamification visuals (level/XP bar, level-up effects, notifications)
   const disableGamificationEffects: boolean = state.settings?.disableGamificationEffects ?? false;
   // Whether Classic minimalist mode is enabled (disables all themes, animations, and extra UI)
@@ -172,7 +173,8 @@ export default function KanaInputTrainer({
     if (
       Capacitor.getPlatform() === 'android' &&
       typeof navigator !== 'undefined' &&
-      'vibrate' in navigator
+      'vibrate' in navigator &&
+      streakBreakVibration
     ) {
       navigator.vibrate(150);
     }
@@ -280,6 +282,7 @@ export default function KanaInputTrainer({
         inputMode,
         autoSwitchTheme,
         mobileLevelBarOnTop,
+        streakBreakVibration,
         disableGamificationEffects,
         classicMode,
       },
@@ -289,7 +292,7 @@ export default function KanaInputTrainer({
       showKeyboard,
       inputMode,
     }),
-    [state, theme, font, background, showKeyboard, inputMode, autoSwitchTheme, mobileLevelBarOnTop, disableGamificationEffects, classicMode]
+    [state, theme, font, background, showKeyboard, inputMode, autoSwitchTheme, mobileLevelBarOnTop, streakBreakVibration, disableGamificationEffects, classicMode]
   );
 
   // 1. Continuous Autosave hook: automatically saves to browser localStorage on every state transition
@@ -482,6 +485,10 @@ export default function KanaInputTrainer({
 
   function handleToggleMobileLevelBarOnTop() {
     dispatch({ type: 'updateSettings', settings: { mobileLevelBarOnTop: !mobileLevelBarOnTop } });
+  }
+
+  function handleToggleStreakBreakVibration() {
+    dispatch({ type: 'updateSettings', settings: { streakBreakVibration: !streakBreakVibration } });
   }
 
   function handleToggleDisableGamificationEffects() {
@@ -1108,6 +1115,8 @@ export default function KanaInputTrainer({
         onToggleAutoSwitchTheme={handleToggleAutoSwitchTheme}
         mobileLevelBarOnTop={mobileLevelBarOnTop}
         onToggleMobileLevelBarOnTop={handleToggleMobileLevelBarOnTop}
+        streakBreakVibration={streakBreakVibration}
+        onToggleStreakBreakVibration={handleToggleStreakBreakVibration}
         disableGamificationEffects={disableGamificationEffects}
         onToggleDisableGamificationEffects={handleToggleDisableGamificationEffects}
         classicMode={classicMode}

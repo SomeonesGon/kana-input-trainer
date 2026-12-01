@@ -567,6 +567,7 @@ export const initialState: KanaState = {
     autoSwitchTheme: false,
     mobileLevelBarOnTop: false,
     disableGamificationEffects: false,
+    streakBreakVibration: true,
     classicMode: false,
   },
 };

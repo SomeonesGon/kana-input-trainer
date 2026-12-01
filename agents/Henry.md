@@ -1,5 +1,26 @@
 # Agent Log — Henry
 
+## 2026-12-01 — Add Streak Vibration Setting
+
+- **Pseudonym:** Henry
+- **Model:** Copilot SDK assistant
+- **Status:** `COMPLETED`
+- **Branch / Base Commit:** `develop` (`286c839`)
+
+### Goal
+Allow users to disable Android vibration when a typing streak is lost.
+
+### Changes Made
+- `src/components/SettingsModal.tsx` — Add a “Vibrate when a streak is lost” setting.
+- `src/components/KanaInputTrainer.tsx` — Gate Android haptics on the preference.
+- `src/types/kana.ts`, `src/constants/kanas.ts`, `src/utils/srs.ts` — Persist the setting, enabled by default for existing users.
+
+### Verification
+- `DEVELOPER_MODE=false npm run android:sync` — production export and Capacitor sync passed.
+- `git diff --check` — passed.
+
+---
+
 ## 2026-12-01 — Add Android Streak-Break Vibration
 
 - **Pseudonym:** Henry

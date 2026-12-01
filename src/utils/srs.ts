@@ -439,6 +439,7 @@ export function migrateLoadedState(
   const rawAutoSwitch = loaded.settings?.autoSwitchTheme;
   const rawMobileLevelBarOnTop = loaded.settings?.mobileLevelBarOnTop;
   const rawDisableGamification = loaded.settings?.disableGamificationEffects;
+  const rawStreakBreakVibration = loaded.settings?.streakBreakVibration;
   const rawClassicMode = loaded.settings?.classicMode;
   const settings: KanaSettings = {
     theme: loaded.settings?.theme ?? loaded.theme ?? 'light',
@@ -452,6 +453,8 @@ export function migrateLoadedState(
       typeof rawMobileLevelBarOnTop === 'boolean' ? rawMobileLevelBarOnTop : false,
     disableGamificationEffects:
       typeof rawDisableGamification === 'boolean' ? rawDisableGamification : false,
+    streakBreakVibration:
+      typeof rawStreakBreakVibration === 'boolean' ? rawStreakBreakVibration : true,
     classicMode: typeof rawClassicMode === 'boolean' ? rawClassicMode : false,
   };
 

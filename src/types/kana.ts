@@ -62,6 +62,8 @@ export interface KanaSettings {
   mobileLevelBarOnTop?: boolean;
   /** Whether to hide gamification visuals (level/XP bar, level-up effects & notifications) while keeping stats */
   disableGamificationEffects?: boolean;
+  /** Whether Android should vibrate when a qualifying streak is lost */
+  streakBreakVibration?: boolean;
   /** Whether Classic minimalist mode is enabled (disables all effects, themes, and extra UI) */
   classicMode?: boolean;
 }

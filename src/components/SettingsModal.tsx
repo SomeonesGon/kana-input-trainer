@@ -21,6 +21,10 @@ interface SettingsModalProps {
   disableGamificationEffects?: boolean;
   /** Callback to toggle disabling gamification visuals */
   onToggleDisableGamificationEffects?: () => void;
+  /** Whether Android streak-break vibration is enabled */
+  streakBreakVibration?: boolean;
+  /** Callback to toggle Android streak-break vibration */
+  onToggleStreakBreakVibration?: () => void;
   /** Whether Classic minimalist mode is enabled */
   classicMode?: boolean;
   /** Callback to toggle Classic minimalist mode */
@@ -53,6 +57,8 @@ export default function SettingsModal({
   onToggleMobileLevelBarOnTop,
   disableGamificationEffects = false,
   onToggleDisableGamificationEffects,
+  streakBreakVibration = true,
+  onToggleStreakBreakVibration,
   classicMode = false,
   onToggleClassicMode,
   onClose,
@@ -185,6 +191,28 @@ export default function SettingsModal({
                 id="mobile-level-bar-top-toggle"
                 checked={mobileLevelBarOnTop}
                 onChange={onToggleMobileLevelBarOnTop}
+                style={{ cursor: 'pointer' }}
+              />
+            </div>
+
+            <div className="form-check form-switch d-flex align-items-center justify-content-between ps-0 mt-2 pt-2 border-top">
+              <label
+                className="form-check-label small user-select-none mb-0"
+                htmlFor="streak-break-vibration-toggle"
+                style={{ cursor: 'pointer' }}
+              >
+                <span className="fw-medium"><SweepText>Vibrate when a streak is lost</SweepText></span>
+                <span className="d-block text-muted" style={{ fontSize: '0.75rem' }}>
+                  <SweepText>Vibration is available on Android devices</SweepText>
+                </span>
+              </label>
+              <input
+                className="form-check-input ms-3 flex-shrink-0"
+                type="checkbox"
+                role="switch"
+                id="streak-break-vibration-toggle"
+                checked={streakBreakVibration}
+                onChange={onToggleStreakBreakVibration}
                 style={{ cursor: 'pointer' }}
               />
             </div>
