@@ -48,7 +48,7 @@ export default function Home() {
       <Head>
         <title>Kana Input Trainer</title>
         <meta name="description" content="Learn how to use kana input!" />
-        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
         <link rel="icon" href="/favicon.ico" />
       </Head>
       <main className='container-fluid app-viewport px-3 px-sm-4 px-md-5 py-3'>

@@ -1,5 +1,28 @@
 # Agent Log — Henry
 
+## 2026-12-01 — Improve Android Keyboard and Portrait Layout
+
+- **Pseudonym:** Henry
+- **Model:** Copilot SDK assistant
+- **Status:** `COMPLETED`
+- **Branch / Base Commit:** `develop` (`1f50aab`)
+
+### Goal
+Reduce the Android keyboard layout issue and make the kana prompt/input more prominent on portrait phones.
+
+### Changes Made
+- `android/app/src/main/java/com/someonesgon/kanainputtrainer/MainActivity.java` — Show system bars while the IME is visible, then restore immersive mode after it closes.
+- `src/pages/index.tsx` — Opt into content resizing when the on-screen keyboard opens.
+- `src/styles/globals.css` — Constrain portrait level/category panels and enlarge the prompt/input.
+
+### Verification
+- `DEVELOPER_MODE=false npm run android:sync` — production export and Capacitor sync passed.
+- Browser viewport checks at 320×568, 360×640, and 390×844 confirmed 280px level/category panels and larger prompt/input sizing.
+- `git diff --check` — passed.
+- Native keyboard behavior could not be verified on a device because no Android SDK/device is configured locally.
+
+---
+
 ## 2026-12-01 — Add Streak Vibration Setting
 
 - **Pseudonym:** Henry
