@@ -1,5 +1,24 @@
 # Agent Log — Henry
 
+## 2026-12-01 — Write v0.1.2 Changelog
+
+- **Pseudonym:** Henry
+- **Model:** Copilot SDK assistant
+- **Status:** `COMPLETED`
+- **Branch / Base Commit:** `develop` (`9b4072f`)
+
+### Goal
+Document the changes between v0.1.1 and v0.1.2 for the upcoming release.
+
+### Changes Made
+- `CHANGELOG.md` — Add v0.1.2 release notes covering Android portrait and keyboard layout improvements and hidden locked font/background rewards.
+
+### Verification
+- Reviewed commits between `v0.1.1` and `HEAD` to scope the notes.
+- Documentation-only change; no build or tests required.
+
+---
+
 ## 2026-12-01 — Hide Locked Font and Background Rewards
 
 - **Pseudonym:** Henry
