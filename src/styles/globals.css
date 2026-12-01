@@ -1578,10 +1578,11 @@ html[data-theme="glyph"]::before {
 
 .trainer-header.is-collapsed .trainer-header-tools {
   width: 100%;
+  justify-content: center;
 }
 
 .trainer-header.is-collapsed .trainer-header-status {
-  margin-right: auto;
+  margin-inline: auto;
 }
 
 @media (max-width: 575px) {
