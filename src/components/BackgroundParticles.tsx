@@ -13,8 +13,45 @@ interface Particle {
   glyph?: string;
   streamText?: string;
   color?: string;
+  signalFormation?: SignalFormation;
   subType?: 'deep' | 'twinkle' | 'hero';
 }
+
+interface SignalNode {
+  x: number;
+  y: number;
+  delay: number;
+  color: string;
+  size: number;
+  revision: number;
+}
+
+interface SignalSegment {
+  x: number;
+  y: number;
+  length: number;
+  angle: number;
+  delay: number;
+  color: string;
+  revision: number;
+}
+
+interface SignalFormation {
+  nodes: SignalNode[];
+  segments: SignalSegment[];
+}
+
+const GLYPH_GRID_SIZE = 13;
+const GLYPH_DIRECTIONS = [
+  { step: [1, 0] as const, weight: 2 },
+  { step: [-1, 0] as const, weight: 2 },
+  { step: [0, 1] as const, weight: 2 },
+  { step: [0, -1] as const, weight: 2 },
+  { step: [1, 1] as const, weight: 1 },
+  { step: [1, -1] as const, weight: 1 },
+  { step: [-1, 1] as const, weight: 1 },
+  { step: [-1, -1] as const, weight: 1 },
+];
 
 /**
  * CelebType controls what visual form a celebration particle takes:
@@ -22,8 +59,9 @@ interface Particle {
  *   rise     – particle floats straight upward from the bottom (hearts, sakura, embers, emerald, bloodmoon)
  *   fall     – glyph column falls top→bottom fast (matrix)
  *   burst    – radial starburst radiating from centre (gold, nebula, synthwave, arcade, clouds)
+ *   signal   – horizontal, vertical, and diagonal LED links (Glyph Signal)
  */
-type CelebType = 'streak' | 'rise' | 'fall' | 'burst';
+type CelebType = 'streak' | 'rise' | 'fall' | 'burst' | 'signal';
 
 /** Data describing a single particle in the celebratory level-up shower. */
 interface ShowerStar {
@@ -35,10 +73,11 @@ interface ShowerStar {
   delay: number;
   duration: number;
   color: string;
-  angle: number;      // used by streak & burst (burst: radial angle from centre)
+  angle: number;      // used by streak, burst, and signal traces
   distance: number;
   celebType: CelebType;
   glyph?: string;     // used by rise / fall types
+  signalFormation?: SignalFormation;
 }
 
 const HEART_COUNT = 34; // Multi-layered drifting hearts & sparkles
@@ -53,6 +92,7 @@ const ARCADE_COUNT = 22;
 const NEBULA_COUNT = 26;
 const EMERALD_COUNT = 24;
 const BLOODMOON_COUNT = 24;
+const GLYPH_SIGNAL_COUNT = 12;
 
 const SHOWER_STAR_COUNT = 38; // Heavy meteor shower on level-up
 
@@ -72,6 +112,14 @@ const BLOODMOON_GLYPHS = ['◆', '▲', '·', '•', '◆'];
 
 function rand(min: number, max: number): number {
   return min + Math.random() * (max - min);
+}
+
+function getCanvasSize(canvas: HTMLDivElement | null): { width: number; height: number } {
+  const bounds = canvas?.getBoundingClientRect();
+  return {
+    width: Math.round(bounds?.width || window.innerWidth),
+    height: Math.round(bounds?.height || window.innerHeight),
+  };
 }
 
 const HEART_DEEP_GLYPHS = ['♡', '·', '✧'];
@@ -311,6 +359,19 @@ function makeBloodmoon(): Particle[] {
   }));
 }
 
+function makeGlyphSignals(width: number, height: number): Particle[] {
+  return Array.from({ length: GLYPH_SIGNAL_COUNT }, (_, i) => ({
+    id: i,
+    left: 0,
+    top: 0,
+    size: 1,
+    delay: rand(0, 1.8),
+    duration: 1,
+    opacity: rand(0.24, 0.62),
+    signalFormation: makeSignalFormation(width, height),
+  }));
+}
+
 // ---------------------------------------------------------------------------
 // Per-background celebration shower factories
 // ---------------------------------------------------------------------------
@@ -394,9 +455,170 @@ function makeBurstShower(colors: string[], glyphs: string[]): ShowerStar[] {
     glyph: pickGlyph(glyphs, i),
   }));
 }
+
+/** Create a random walk along occupied dots of the fixed CSS dot matrix. */
+function makeSignalFormation(width: number, height: number): SignalFormation {
+  const gridOrigin = GLYPH_GRID_SIZE / 2;
+  const maxColumn = Math.max(0, Math.floor((width - gridOrigin) / GLYPH_GRID_SIZE));
+  const maxRow = Math.max(0, Math.floor((height - gridOrigin) / GLYPH_GRID_SIZE));
+  const segmentCount = Math.floor(rand(3, 8));
+  const nodes: SignalNode[] = [];
+  const segments: SignalSegment[] = [];
+  let column = Math.floor(rand(0, maxColumn + 1));
+  let row = Math.floor(rand(0, maxRow + 1));
+  const visited = new Set([`${column},${row}`]);
+
+  const addNode = (nodeColumn: number, nodeRow: number, index: number) => ({
+    x: gridOrigin + nodeColumn * GLYPH_GRID_SIZE,
+    y: gridOrigin + nodeRow * GLYPH_GRID_SIZE,
+    delay: index * 0.52,
+    color: index > 0 && index % 4 === 0 ? '#ef4444' : '#f5f5f5',
+    size: rand(3.2, 4.8),
+    revision: 0,
+  });
+  nodes.push(addNode(column, row, 0));
+
+  for (let i = 0; i < segmentCount; i++) {
+    const availableDirections = GLYPH_DIRECTIONS.filter(({ step }) => {
+      const nextColumn = column + step[0];
+      const nextRow = row + step[1];
+      return (
+        nextColumn >= 0 &&
+        nextColumn <= maxColumn &&
+        nextRow >= 0 &&
+        nextRow <= maxRow &&
+        !visited.has(`${nextColumn},${nextRow}`)
+      );
+    });
+    if (availableDirections.length === 0) break;
+
+    const weightedDirections = availableDirections.flatMap(({ step, weight }) =>
+      Array.from({ length: weight }, () => step)
+    );
+    const direction =
+      weightedDirections[Math.floor(Math.random() * weightedDirections.length)] ??
+      availableDirections[0]!.step;
+    const nextColumn = column + direction[0];
+    const nextRow = row + direction[1];
+    const startX = gridOrigin + column * GLYPH_GRID_SIZE;
+    const startY = gridOrigin + row * GLYPH_GRID_SIZE;
+    const nextX = gridOrigin + nextColumn * GLYPH_GRID_SIZE;
+    const nextY = gridOrigin + nextRow * GLYPH_GRID_SIZE;
+    const dx = nextX - startX;
+    const dy = nextY - startY;
+
+    segments.push({
+      x: startX,
+      y: startY - 0.5,
+      length: Math.hypot(dx, dy),
+      angle: Math.atan2(dy, dx) * (180 / Math.PI),
+      delay: (i + 1) * 0.52,
+      color: (i + 1) % 4 === 0 ? '#ef4444' : '#d4d4d4',
+      revision: 0,
+    });
+    column = nextColumn;
+    row = nextRow;
+    visited.add(`${column},${row}`);
+    nodes.push(addNode(column, row, i + 1));
+  }
+
+  return { nodes, segments };
+}
+
+function moveSignalNode(
+  formation: SignalFormation,
+  width: number,
+  height: number
+): SignalFormation | null {
+  const gridOrigin = GLYPH_GRID_SIZE / 2;
+  const maxX = gridOrigin + Math.floor((width - gridOrigin) / GLYPH_GRID_SIZE) * GLYPH_GRID_SIZE;
+  const maxY = gridOrigin + Math.floor((height - gridOrigin) / GLYPH_GRID_SIZE) * GLYPH_GRID_SIZE;
+  const shuffledIndices = formation.nodes.map((_, index) => index);
+  for (let i = shuffledIndices.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffledIndices[i], shuffledIndices[j]] = [shuffledIndices[j]!, shuffledIndices[i]!];
+  }
+
+  for (const nodeIndex of shuffledIndices) {
+    const currentNode = formation.nodes[nodeIndex]!;
+    const previousNode = formation.nodes[nodeIndex - 1];
+    const nextNode = formation.nodes[nodeIndex + 1];
+    const otherNodes = formation.nodes.filter((_, index) => index !== nodeIndex);
+    const candidates = GLYPH_DIRECTIONS.flatMap(({ step, weight }) => {
+      const x = currentNode.x + step[0] * GLYPH_GRID_SIZE;
+      const y = currentNode.y + step[1] * GLYPH_GRID_SIZE;
+      const keepsPathConnected =
+        (!previousNode || (Math.abs(x - previousNode.x) <= GLYPH_GRID_SIZE &&
+          Math.abs(y - previousNode.y) <= GLYPH_GRID_SIZE)) &&
+        (!nextNode || (Math.abs(x - nextNode.x) <= GLYPH_GRID_SIZE &&
+          Math.abs(y - nextNode.y) <= GLYPH_GRID_SIZE));
+      if (
+        x < gridOrigin ||
+        x > maxX ||
+        y < gridOrigin ||
+        y > maxY ||
+        !keepsPathConnected ||
+        otherNodes.some((node) => node.x === x && node.y === y)
+      ) {
+        return [];
+      }
+      return Array.from({ length: weight }, () => ({ x, y }));
+    });
+    if (candidates.length === 0) continue;
+
+    const destination = candidates[Math.floor(Math.random() * candidates.length)]!;
+    const nodes = formation.nodes.map((node, index) =>
+      index === nodeIndex
+        ? { ...node, ...destination, delay: 0, revision: node.revision + 1 }
+        : node
+    );
+    const segments = formation.segments.map((segment, index) => {
+      if (index !== nodeIndex - 1 && index !== nodeIndex) return segment;
+      const start = nodes[index]!;
+      const end = nodes[index + 1]!;
+      return {
+        ...segment,
+        x: start.x,
+        y: start.y - 0.5,
+        length: Math.hypot(end.x - start.x, end.y - start.y),
+        angle: Math.atan2(end.y - start.y, end.x - start.x) * (180 / Math.PI),
+        delay: 0,
+        revision: segment.revision + 1,
+      };
+    });
+    return { nodes, segments };
+  }
+
+  return null;
+}
+
+/** Multi-node LED routes are composed and lit in sequence during the reward shower. */
+function makeSignalShower(width: number, height: number): ShowerStar[] {
+  return Array.from({ length: 14 }, (_, i) => ({
+    id: i,
+    celebType: 'signal' as CelebType,
+    top: 0,
+    left: 0,
+    length: 100,
+    thickness: 1,
+    delay: rand(0, 1.1),
+    duration: 2.8,
+    color: '#f5f5f5',
+    angle: 0,
+    distance: 0,
+    signalFormation: makeSignalFormation(width, height),
+  }));
+}
+
 /** Returns celebration shower particles tuned to the active background effect */
-function makeShowerStars(effectiveBackground: BackgroundId): ShowerStar[] {
+function makeShowerStars(
+  effectiveBackground: BackgroundId,
+  width: number,
+  height: number
+): ShowerStar[] {
   switch (effectiveBackground) {
+    case 'glyph':
+      return makeSignalShower(width, height);
     // ── Diagonal meteor streaks ─────────────────────────────────────────────
     case 'stars':
       return makeStreakShower(['#38bdf8', '#60a5fa', '#93c5fd', '#e0f2fe', '#ffd700', '#ffffff']);
@@ -479,7 +701,7 @@ interface CelebrationBatch {
   stars: ShowerStar[];
 }
 
-function buildParticlesForBackground(bg: BackgroundId): Particle[] {
+function buildParticlesForBackground(bg: BackgroundId, width: number, height: number): Particle[] {
   switch (bg) {
     case 'clouds':
       return makeClouds();
@@ -505,6 +727,8 @@ function buildParticlesForBackground(bg: BackgroundId): Particle[] {
       return makeEmerald();
     case 'bloodmoon':
       return makeBloodmoon();
+    case 'glyph':
+      return makeGlyphSignals(width, height);
     default:
       return makeClouds();
   }
@@ -531,6 +755,56 @@ function renderLayerParticles(layer: ParticleLayer, animClass: string) {
               }
             >
               {p.streamText}
+            </div>
+          );
+        }
+
+        if (bg === 'glyph') {
+          return (
+            <div
+              key={p.id}
+              className="bg-particle bg-particle--glyph-path"
+              style={
+                {
+                  left: '0',
+                  top: '0',
+                  '--path-opacity': p.opacity,
+                  '--path-delay': `${p.delay}s`,
+                } as React.CSSProperties
+              }
+            >
+              {p.signalFormation?.segments.map((segment, i) => (
+                <span
+                  key={`segment-${i}-${segment.revision}`}
+                  className="glyph-led-segment"
+                  style={
+                    {
+                      left: `${segment.x}px`,
+                      top: `${segment.y}px`,
+                      width: `${segment.length}px`,
+                      '--led-angle': `${segment.angle}deg`,
+                      '--led-delay': `${segment.delay + 0.12}s`,
+                      '--led-color': segment.color,
+                    } as React.CSSProperties
+                  }
+                />
+              ))}
+              {p.signalFormation?.nodes.map((node, i) => (
+                <span
+                  key={`node-${i}-${node.revision}`}
+                  className="glyph-led-node"
+                  style={
+                    {
+                      left: `${node.x}px`,
+                      top: `${node.y}px`,
+                      width: `${node.size}px`,
+                      height: `${node.size}px`,
+                      '--led-delay': `${node.delay}s`,
+                      '--led-color': node.color,
+                    } as React.CSSProperties
+                  }
+                />
+              ))}
             </div>
           );
         }
@@ -611,6 +885,7 @@ export default function BackgroundParticles() {
   const [activeBreakTick, setActiveBreakTick] = useState<number>(0);
   const [mounted, setMounted] = useState(false);
 
+  const backgroundCanvasRef = useRef<HTMLDivElement>(null);
   const layerSeqRef = useRef(0);
   const activeLayerRef = useRef<ParticleLayer | null>(null);
   const morphTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -644,9 +919,10 @@ export default function BackgroundParticles() {
     const prev = activeLayerRef.current;
     if (prev && prev.bg === effectiveBackground) return;
 
+    const { width, height } = getCanvasSize(backgroundCanvasRef.current);
     const nextLayer: ParticleLayer = {
       bg: effectiveBackground,
-      particles: buildParticlesForBackground(effectiveBackground),
+      particles: buildParticlesForBackground(effectiveBackground, width, height),
       key: ++layerSeqRef.current,
     };
     activeLayerRef.current = nextLayer;
@@ -669,6 +945,78 @@ export default function BackgroundParticles() {
     }
   }, [effectiveBackground, mounted]);
 
+  useEffect(() => {
+    if (!mounted || effectiveBackground !== 'glyph') return;
+
+    let movementTimer: ReturnType<typeof setTimeout>;
+    let resizeTimer: ReturnType<typeof setTimeout>;
+    let isCancelled = false;
+    let canvasSize = getCanvasSize(backgroundCanvasRef.current);
+    const moveOneNode = () => {
+      if (isCancelled) return;
+      const currentLayer = activeLayerRef.current;
+      if (currentLayer?.bg === 'glyph') {
+        const { width, height } = getCanvasSize(backgroundCanvasRef.current);
+        const particleIndices = currentLayer.particles.map((_, index) => index);
+        for (let i = particleIndices.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [particleIndices[i], particleIndices[j]] = [
+            particleIndices[j]!,
+            particleIndices[i]!,
+          ];
+        }
+
+        for (const particleIndex of particleIndices) {
+          const particle = currentLayer.particles[particleIndex]!;
+          if (!particle.signalFormation) continue;
+          const signalFormation = moveSignalNode(particle.signalFormation, width, height);
+          if (!signalFormation) continue;
+          const particles = currentLayer.particles.map((item, index) =>
+            index === particleIndex ? { ...item, signalFormation } : item
+          );
+          const nextLayer = { ...currentLayer, particles };
+          activeLayerRef.current = nextLayer;
+          setActiveLayer(nextLayer);
+          break;
+        }
+      }
+      movementTimer = setTimeout(moveOneNode, rand(500, 1100));
+    };
+
+    const refreshFormation = (width: number, height: number) => {
+      if (isCancelled) return;
+      const nextLayer: ParticleLayer = {
+        bg: 'glyph',
+        particles: makeGlyphSignals(width, height),
+        key: ++layerSeqRef.current,
+      };
+      activeLayerRef.current = nextLayer;
+      setActiveLayer(nextLayer);
+    };
+    const handleResize = () => {
+      if (isCancelled) return;
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        const nextSize = getCanvasSize(backgroundCanvasRef.current);
+        if (nextSize.width === canvasSize.width && nextSize.height === canvasSize.height) return;
+        canvasSize = nextSize;
+        refreshFormation(nextSize.width, nextSize.height);
+      }, 120);
+    };
+
+    const resizeObserver = new ResizeObserver(handleResize);
+    if (backgroundCanvasRef.current) resizeObserver.observe(backgroundCanvasRef.current);
+    window.addEventListener('resize', handleResize);
+    movementTimer = setTimeout(moveOneNode, rand(500, 1100));
+    return () => {
+      isCancelled = true;
+      clearTimeout(movementTimer);
+      clearTimeout(resizeTimer);
+      resizeObserver.disconnect();
+      window.removeEventListener('resize', handleResize);
+    };
+  }, [effectiveBackground, mounted]);
+
   // Spawn a new independent celebration batch on each level-up;
   // previous batches stay alive until their own 3.8s animation finishes, even if
   // the theme changes or another level-up triggers concurrently.
@@ -676,7 +1024,8 @@ export default function BackgroundParticles() {
     if (!mounted || levelUpTick <= 0) return;
 
     const batchId = ++batchIdRef.current;
-    const stars = makeShowerStars(effectiveBgRef.current);
+    const { width, height } = getCanvasSize(backgroundCanvasRef.current);
+    const stars = makeShowerStars(effectiveBgRef.current, width, height);
     setCelebrationBatches((prev) => [...prev, { id: batchId, stars }]);
 
     const timer = setTimeout(() => {
@@ -703,6 +1052,7 @@ export default function BackgroundParticles() {
 
   return (
     <div
+      ref={backgroundCanvasRef}
       className={`bg-particles ${hasStreak ? 'has-streak' : ''}`}
       style={{ '--streak-intensity': streakIntensity } as React.CSSProperties}
       aria-hidden="true"
@@ -835,6 +1185,55 @@ export default function BackgroundParticles() {
                 >
                   {s.glyph}
                 </span>
+              );
+            }
+
+            if (s.celebType === 'signal') {
+              return (
+                <div
+                  key={`shower-${batch.id}-${s.id}`}
+                  className="shower-star shower-star--signal"
+                  style={
+                    {
+                      top: '0',
+                      left: '0',
+                      '--path-delay': `${s.delay}s`,
+                    } as React.CSSProperties
+                  }
+                >
+                  {s.signalFormation?.segments.map((segment, i) => (
+                    <span
+                      key={`segment-${i}`}
+                      className="glyph-led-segment glyph-led-segment--shower"
+                      style={
+                        {
+                          left: `${segment.x}px`,
+                          top: `${segment.y}px`,
+                          width: `${segment.length}px`,
+                          '--led-angle': `${segment.angle}deg`,
+                          '--led-delay': `${s.delay + segment.delay + 0.12}s`,
+                          '--led-color': segment.color,
+                        } as React.CSSProperties
+                      }
+                    />
+                  ))}
+                  {s.signalFormation?.nodes.map((node, i) => (
+                    <span
+                      key={`node-${i}`}
+                      className="glyph-led-node glyph-led-node--shower"
+                      style={
+                        {
+                          left: `${node.x}px`,
+                          top: `${node.y}px`,
+                          width: `${node.size}px`,
+                          height: `${node.size}px`,
+                          '--led-delay': `${s.delay + node.delay}s`,
+                          '--led-color': node.color,
+                        } as React.CSSProperties
+                      }
+                    />
+                  ))}
+                </div>
               );
             }
 

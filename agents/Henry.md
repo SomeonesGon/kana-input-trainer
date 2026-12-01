@@ -1,5 +1,257 @@
 # Agent Log — Henry
 
+## 2026-12-01 — Evolve Glyph Signal Paths One LED at a Time
+
+- **Pseudonym:** Henry
+- **Model:** Copilot SDK assistant
+- **Status:** `COMPLETED`
+- **Branch / Base Commit:** `feature/glyph-signal-background` (`273b101`)
+
+### Goal
+Replace whole-formation translation with a semi-random walk where one LED node moves one neighboring grid cell at a time and its connecting segments adapt.
+
+### Planned Steps
+- [x] Keep routes grid-aligned and connected while moving only one node per update.
+- [x] Stagger node/link relighting without resetting the full ambient layer.
+- [x] Verify the production build and diff, then record results.
+
+### Changes Made
+- `src/components/BackgroundParticles.tsx` — Replaced travel vectors with randomized single-node moves to adjacent unoccupied cells, validating both neighboring links before moving a node and updating only the affected segment(s).
+- `src/styles/globals.css` — Removed whole-formation travel animation.
+
+### Remaining / Handoff Notes
+- None.
+
+### Verification
+- `npm run build` — passed.
+- `git diff --check` — passed.
+- Restored the build-generated `next-env.d.ts` change.
+
+---
+
+## 2026-12-01 — Animate Glyph Signal Paths Across the Canvas
+
+- **Pseudonym:** Henry
+- **Model:** Copilot SDK assistant
+- **Status:** `COMPLETED`
+- **Branch / Base Commit:** `feature/glyph-signal-background` (`273b101`)
+
+### Goal
+Prevent ambient LED formations from remaining fixed in place by moving each path across the canvas and recycling it only while offscreen.
+
+### Planned Steps
+- [x] Create compact grid-aligned paths with independent randomized travel directions and staggered cycles.
+- [x] Verify the production build and diff, then record results.
+
+### Changes Made
+- `src/components/BackgroundParticles.tsx` — Generate compact local LED paths, place each at a grid-aligned entry point, and assign an independent randomized path across and beyond the viewport with a staggered animation phase.
+- `src/styles/globals.css` — Animate each ambient path across the canvas, fading only as it enters/exits so the cycle resets while offscreen.
+
+### Remaining / Handoff Notes
+- None.
+
+### Verification
+- `npm run build` — passed.
+- `git diff --check` — passed.
+- Restored the build-generated `next-env.d.ts` change.
+
+---
+
+## 2026-12-01 — Keep Glyph Signal Formations Persistent
+
+- **Pseudonym:** Henry
+- **Model:** Copilot SDK assistant
+- **Status:** `COMPLETED`
+- **Branch / Base Commit:** `feature/glyph-signal-background` (`273b101`)
+
+### Goal
+Stop the Glyph Signal ambient effect from periodically replacing all active paths and visibly resetting.
+
+### Planned Steps
+- [x] Keep existing paths animating continuously and regenerate only when the rendered canvas changes size.
+- [x] Verify the production build and diff, then record results.
+
+### Changes Made
+- `src/components/BackgroundParticles.tsx` — Removed the periodic whole-layer regeneration timer. Existing paths continue looping; regeneration is limited to actual canvas size changes, with the initial `ResizeObserver` notification ignored when dimensions are unchanged.
+
+### Remaining / Handoff Notes
+- None.
+
+### Verification
+- `npm run build` — passed.
+- `git diff --check` — passed.
+- Restored the build-generated `next-env.d.ts` change.
+
+---
+
+## 2026-12-01 — Use the Rendered Canvas for Glyph Signal Layout
+
+- **Pseudonym:** Henry
+- **Model:** Copilot SDK assistant
+- **Status:** `COMPLETED`
+- **Branch / Base Commit:** `feature/glyph-signal-background` (`273b101`)
+
+### Goal
+Fix Glyph Signal paths appearing clustered in the top-left by deriving grid coordinates from the actual rendered background canvas size on each screen.
+
+### Planned Steps
+- [x] Measure the canvas element for initial path generation and responsive updates.
+- [x] Verify the production build and diff, then record results.
+
+### Changes Made
+- `src/components/BackgroundParticles.tsx` — Generate paths using the rendered background canvas bounds instead of assuming `window.innerWidth` and `window.innerHeight`; observe the canvas size and regenerate paths when it changes.
+
+### Remaining / Handoff Notes
+- None.
+
+### Verification
+- `npm run build` — passed.
+- `git diff --check` — passed.
+- Restored the build-generated `next-env.d.ts` change.
+
+---
+
+## 2026-12-01 — Align Glyph Signal LEDs to the Dot Matrix
+
+- **Pseudonym:** Henry
+- **Model:** Copilot SDK assistant
+- **Status:** `COMPLETED`
+- **Branch / Base Commit:** `feature/glyph-signal-background` (`273b101`)
+
+### Goal
+Ensure Glyph Signal LED paths align exactly with the background dot matrix, only connect adjacent dots, and make diagonal steps half as likely as cardinal steps.
+
+### Planned Steps
+- [x] Generate paths using adjacent cells on the 13px dot-grid with weighted cardinal and diagonal steps.
+- [x] Render ambient and celebration paths at viewport-aligned pixel positions and refresh them on resize.
+- [x] Verify the production build and diff, then record results.
+
+### Changes Made
+- `src/components/BackgroundParticles.tsx` — Generate non-repeating paths between adjacent grid cells, position links and nodes in aligned viewport pixels, weight each cardinal direction 2:1 over each diagonal direction, and regenerate on resize.
+- `src/styles/globals.css` — Use a 13px dot-grid size and full-viewport signal overlays.
+
+### Remaining / Handoff Notes
+- None.
+
+### Verification
+- `npm run build` — passed.
+- `git diff --check` — passed.
+- Restored the build-generated `next-env.d.ts` change.
+
+---
+
+## 2026-12-01 — Randomize Multi-Node Glyph Signal Formations
+
+- **Pseudonym:** Henry
+- **Model:** Copilot SDK assistant
+- **Status:** `COMPLETED`
+- **Branch / Base Commit:** `feature/glyph-signal-background` (`273b101`)
+
+### Goal
+Replace static-looking independent LED bars with randomized multi-node routes that light each dot in sequence before drawing the connecting segments.
+
+### Planned Steps
+- [x] Generate varied 3-6 node paths with horizontal, vertical, diagonal, and orthogonal routes.
+- [x] Animate nodes before connectors and reroll ambient formations at random positions periodically.
+- [x] Use the same multi-node formation model in the level-up celebration and verify the build.
+
+### Changes Made
+- `src/components/BackgroundParticles.tsx` — Generate randomized multi-node LED paths, reroll ambient positions/formations at irregular intervals, and reuse path data for level-up effects.
+- `src/styles/globals.css` — Sequence node ignition before connector animation and retain a static path for reduced-motion preferences.
+
+### Remaining / Handoff Notes
+- None.
+
+### Verification
+- `npm run build` — passed.
+- `git diff --check` — passed.
+
+---
+
+## 2026-12-01 — Add Vertical and Diagonal Glyph Signal Traces
+
+- **Pseudonym:** Henry
+- **Model:** Copilot SDK assistant
+- **Status:** `COMPLETED`
+- **Branch / Base Commit:** `feature/glyph-signal-background` (`273b101`)
+
+### Goal
+Improve the Glyph Signal ambient and celebration effects with connected-looking LED traces in horizontal, vertical, and 45-degree directions.
+
+### Planned Steps
+- [x] Vary ambient and level-up signal trace angles between horizontal, vertical, and diagonal.
+- [x] Add LED-style endpoints and preserve the subdued dot-matrix layer.
+- [x] Run the production build and check the final diff.
+
+### Changes Made
+- `src/components/BackgroundParticles.tsx` — Varied ambient traces and celebration links across 0°, 45°, 90°, and −45°; added bright endpoints to ambient and level-up signals.
+- `src/styles/globals.css` — Rotated LED pulses while preserving the original dot-matrix texture and restrained signal colors.
+
+### Remaining / Handoff Notes
+- None.
+
+### Verification
+- `npm run build` — passed.
+- `git diff --check` — passed.
+
+---
+
+## 2026-12-01 — Restore Glyph Signal Dot-Matrix Texture
+
+- **Pseudonym:** Henry
+- **Model:** Copilot SDK assistant
+- **Status:** `COMPLETED`
+- **Branch / Base Commit:** `feature/glyph-signal-background` (`273b101`)
+
+### Goal
+Restore the subtle dot-matrix background texture the owner liked while preserving the dedicated Glyph Signal trace effect.
+
+### Planned Steps
+- [x] Layer the dot-matrix texture into Glyph Signal's atmospheric overlay alongside the signal scan line and vignette.
+- [x] Run the production build and check the final diff.
+
+### Changes Made
+- `src/styles/globals.css` — Restored the subtle 13px monochrome dot-matrix texture as a distinct overlay layer while retaining the scan line and vignette.
+
+### Remaining / Handoff Notes
+- None.
+
+### Verification
+- `npm run build` — passed.
+- `git diff --check` — passed.
+
+---
+
+## 2026-12-01 — Make Glyph Signal Background Effect Distinctive
+
+- **Pseudonym:** Henry
+- **Model:** Copilot SDK assistant
+- **Status:** `COMPLETED`
+- **Branch / Base Commit:** `develop` (`273b101`)
+
+### Goal
+Replace Glyph Signal's reused star background effect with a dedicated, minimalist signal-inspired ambient effect that fits its monochrome and red-accent theme.
+
+### Planned Steps
+- [x] Add a streak-gated Glyph Signal background option and make it the theme's default.
+- [x] Implement a unique ambient signal visual and matching level-up celebration treatment.
+- [x] Build and inspect the resulting diff, then complete this entry.
+
+### Changes Made
+- `src/hooks/useTheme.ts` — Made Glyph Signal's auto-selected background a dedicated streak-gated reward.
+- `src/components/ThemeSelector.tsx` and `src/components/KanaInputTrainer.tsx` — Added streak-aware background selection and re-lock handling.
+- `src/components/BackgroundParticles.tsx` and `src/styles/globals.css` — Added ambient LED signal traces and a matching restrained signal-sweep level-up shower.
+- `src/utils/gamification.ts` — Prevented the streak-only background from appearing as a level-up reward.
+
+### Remaining / Handoff Notes
+- None.
+
+### Verification
+- `npm run build` — passed.
+- `git diff --check` — passed.
+
+---
+
 ## 2026-12-01 — Document Cleanup of Unneeded Branches
 
 - **Pseudonym:** Henry

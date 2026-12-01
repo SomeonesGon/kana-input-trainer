@@ -588,9 +588,13 @@ html[data-font="glyph"]:not([data-classic="true"]) body {
 }
 
 html[data-theme="glyph"]::before {
-  opacity: 0.28;
-  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.16) 1px, transparent 1.4px);
-  background-size: 15px 15px;
+  --glyph-grid-size: 13px;
+  opacity: 0.45;
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.11) 0.8px, transparent 1px),
+    linear-gradient(90deg, transparent 49.95%, rgba(255, 255, 255, 0.018) 50%, transparent 50.05%),
+    radial-gradient(ellipse at 50% 45%, transparent 35%, rgba(0, 0, 0, 0.62) 100%);
+  background-size: var(--glyph-grid-size) var(--glyph-grid-size), 100% 100%, 100% 100%;
 }
 
 /* =============================================================================
@@ -1103,6 +1107,80 @@ html[data-theme="glyph"]::before {
   animation-name: drift-bloodmoon;
 }
 
+/* ---- Glyph Signal LED telemetry ---- */
+.bg-particle--glyph-path,
+.shower-star--signal {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 1;
+  overflow: visible;
+  animation: none;
+}
+
+.glyph-led-segment {
+  position: absolute;
+  height: 1px;
+  border-radius: 2px;
+  background: var(--led-color, #d4d4d4);
+  box-shadow: 0 0 4px color-mix(in srgb, var(--led-color, #d4d4d4) 45%, transparent);
+  opacity: 0;
+  transform: rotate(var(--led-angle, 0deg)) scaleX(0);
+  transform-origin: left center;
+  animation: glyph-led-connect 3.4s ease-out infinite;
+  animation-delay: calc(var(--path-delay, 0s) + var(--led-delay, 0s));
+}
+
+.glyph-led-node {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--led-color, #f5f5f5);
+  box-shadow:
+    0 0 3px 1px color-mix(in srgb, var(--led-color, #f5f5f5) 65%, transparent),
+    0 0 8px color-mix(in srgb, var(--led-color, #f5f5f5) 35%, transparent);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.35);
+  animation: glyph-led-ignite 3.4s steps(1, end) infinite;
+  animation-delay: calc(var(--path-delay, 0s) + var(--led-delay, 0s));
+}
+
+@keyframes glyph-led-ignite {
+  0%, 4% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.35);
+  }
+  6%, 20% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  25%, 86% {
+    opacity: 0.22;
+    transform: translate(-50%, -50%) scale(0.8);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes glyph-led-connect {
+  0%, 8% {
+    opacity: 0;
+    transform: rotate(var(--led-angle, 0deg)) scaleX(0);
+  }
+  13%, 22% {
+    opacity: 0.82;
+    transform: rotate(var(--led-angle, 0deg)) scaleX(1);
+  }
+  32%, 84% {
+    opacity: 0.2;
+    transform: rotate(var(--led-angle, 0deg)) scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--led-angle, 0deg)) scaleX(0);
+  }
+}
+
 @keyframes drift-bloodmoon {
   0% {
     transform: translateY(0) translateX(0) rotate(0deg) scale(0.9);
@@ -1129,6 +1207,7 @@ html[data-theme="glyph"]::before {
      rise    — symbols float upward           (hearts, sakura, embers, emerald, bloodmoon, clouds)
      fall    — glyphs cascade downward fast   (matrix)
      burst   — radial starburst from centre   (gold, nebula, synthwave, arcade)
+     signal  — discrete LED links across a dot matrix (Glyph Signal)
    ============================================================================= */
 
 .shower-container {
@@ -1151,6 +1230,7 @@ html[data-theme="glyph"]::before {
 .shower-sky-glow--rise    { animation-name: shower-sky-pulse-rise; }
 .shower-sky-glow--fall    { animation-name: shower-sky-pulse-fall; }
 .shower-sky-glow--burst   { animation-name: shower-sky-pulse-burst; }
+.shower-sky-glow--signal  { animation-name: shower-sky-pulse-signal; }
 
 @keyframes shower-sky-pulse-streak {
   0%   { background-color: transparent; }
@@ -1175,6 +1255,12 @@ html[data-theme="glyph"]::before {
   8%   { background-color: rgba(192, 132, 252, 0.08); }
   40%  { background-color: rgba(255, 255, 255, 0.03); }
   100% { background-color: transparent; }
+}
+@keyframes shower-sky-pulse-signal {
+  0%, 100% { background-color: transparent; }
+  12% { background-color: rgba(255, 255, 255, 0.035); }
+  25% { background-color: rgba(239, 68, 68, 0.045); }
+  44% { background-color: rgba(255, 255, 255, 0.018); }
 }
 /* Legacy alias kept for safety */
 @keyframes shower-sky-pulse {
@@ -1208,6 +1294,20 @@ html[data-theme="glyph"]::before {
   );
   animation: shower-streak var(--shower-duration, 0.85s) cubic-bezier(0.22, 0.1, 0.25, 1) forwards;
   animation-delay: var(--shower-delay, 0s);
+}
+
+.shower-star--signal {
+  pointer-events: none;
+}
+
+.glyph-led-node--shower {
+  animation: glyph-led-ignite 0.42s steps(1, end) both;
+  animation-delay: var(--led-delay, 0s);
+}
+
+.glyph-led-segment--shower {
+  animation: glyph-led-connect 0.48s ease-out both;
+  animation-delay: var(--led-delay, 0s);
 }
 /* Radiant meteor nucleus */
 .shower-star--streak::before {
@@ -2144,8 +2244,21 @@ html[data-classic="true"] .font-sweep-char {
   .bg-streak-aura,
   .bg-streak-break-flash,
   .bg-particle--streak-spark,
+  .glyph-led-node,
+  .glyph-led-segment,
+  .shower-sky-glow--signal,
   .gamification-bar.is-streak-broken,
   .kana-input-card.is-streak-broken {
     animation: none !important;
+  }
+
+  .glyph-led-node {
+    opacity: 0.75;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  .glyph-led-segment {
+    opacity: 0.28;
+    transform: rotate(var(--led-angle, 0deg)) scaleX(1);
   }
 }

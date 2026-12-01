@@ -52,7 +52,8 @@ export type BackgroundId =
   | 'arcade'
   | 'nebula'
   | 'emerald'
-  | 'bloodmoon';
+  | 'bloodmoon'
+  | 'glyph';
 
 export const THEMES: Theme[] = [
   'light',
@@ -212,7 +213,7 @@ export const THEME_CONFIGS: ThemeConfig[] = [
     minStreak: TOP_STREAK_TIER_UNLOCK_STREAK,
     description: 'Minimal monochrome dot-matrix style inspired by Nothing hardware',
     defaultFont: 'glyph',
-    defaultBackground: 'stars',
+    defaultBackground: 'glyph',
   },
 ];
 
@@ -326,6 +327,7 @@ export interface BackgroundConfig {
   id: BackgroundId;
   label: string;
   minLevel: number;
+  minStreak?: number;
   description: string;
 }
 
@@ -407,6 +409,13 @@ export const BACKGROUND_CONFIGS: BackgroundConfig[] = [
     label: 'Bloodmoon Maple Leaves',
     minLevel: 10,
     description: 'Deep crimson Japanese autumn maple leaves and dark embers',
+  },
+  {
+    id: 'glyph',
+    label: 'Glyph Signal LED Telemetry',
+    minLevel: 1,
+    minStreak: TOP_STREAK_TIER_UNLOCK_STREAK,
+    description: 'Sparse monochrome signal traces with restrained red status pulses',
   },
 ];
 

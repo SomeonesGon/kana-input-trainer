@@ -82,7 +82,7 @@ export function FontSelector({ userLevel = 1, highestStreak = 0 }: SelectorProps
 /**
  * Background Particle Effect Selector Dropdown
  */
-export function BackgroundSelector({ userLevel = 1 }: SelectorProps) {
+export function BackgroundSelector({ userLevel = 1, highestStreak = 0 }: SelectorProps) {
   const { background, setBackground, effectiveBackground } = useTheme();
 
   // Find effective background label for auto mode hint
@@ -103,12 +103,16 @@ export function BackgroundSelector({ userLevel = 1 }: SelectorProps) {
             </option>
           );
         }
-        const isUnlocked = userLevel >= cfg.minLevel;
+        const isUnlocked =
+          userLevel >= cfg.minLevel &&
+          (cfg.minStreak === undefined || highestStreak >= cfg.minStreak);
+        const lockReason =
+          cfg.minStreak !== undefined && highestStreak < cfg.minStreak
+            ? `Locked - ${cfg.minStreak} correct streak`
+            : `Locked - Level ${cfg.minLevel}`;
         return (
           <option key={cfg.id} value={cfg.id} disabled={!isUnlocked}>
-            {isUnlocked
-              ? cfg.label
-              : `${cfg.label} (Locked - Level ${cfg.minLevel})`}
+            {isUnlocked ? cfg.label : `${cfg.label} (${lockReason})`}
           </option>
         );
       })}
@@ -175,7 +179,7 @@ export function AppearanceCustomizer({ userLevel = 1, highestStreak = 0 }: Selec
             <SweepText>{`${background === 'theme' ? 'Auto: ' : ''}${bgObj?.label ?? ''}`}</SweepText>
           </span>
         </div>
-        <BackgroundSelector userLevel={userLevel} />
+        <BackgroundSelector userLevel={userLevel} highestStreak={highestStreak} />
         <small className="text-muted d-block mt-1" style={{ fontSize: '0.76rem' }}>
           <SweepText>
             {background === 'theme'

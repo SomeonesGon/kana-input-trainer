@@ -76,7 +76,9 @@ export function getUnlockedRewardsForLevel(level: number): LevelRewards {
   const fonts = FONT_CONFIGS.filter(
     (f) => f.minLevel === level && f.minStreak === undefined && f.id !== 'theme'
   );
-  const backgrounds = BACKGROUND_CONFIGS.filter((b) => b.minLevel === level && b.id !== 'theme');
+  const backgrounds = BACKGROUND_CONFIGS.filter(
+    (b) => b.minLevel === level && b.minStreak === undefined && b.id !== 'theme'
+  );
   return { themes, fonts, backgrounds };
 }
 

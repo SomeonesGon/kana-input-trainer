@@ -373,7 +373,12 @@ export default function KanaInputTrainer({
 
     if (background !== 'theme') {
       const currentBgConfig = BACKGROUND_CONFIGS.find((b) => b.id === background);
-      if (currentBgConfig && currentBgConfig.minLevel > gamificationStats.level) {
+      if (
+        currentBgConfig &&
+        (currentBgConfig.minLevel > gamificationStats.level ||
+          (currentBgConfig.minStreak !== undefined &&
+            (state.highestStreak ?? 0) < currentBgConfig.minStreak))
+      ) {
         setBackground('theme');
       }
     }
