@@ -1,5 +1,40 @@
 # Agent Log — Henry
 
+## 2026-12-01 — Fix Capacitor Node Runtime in Release Workflow
+
+- **Pseudonym:** Henry
+- **Model:** Copilot SDK assistant
+- **Status:** `COMPLETED`
+- **Branch / Base Commit:** `develop` (`56fbff6`)
+
+### Goal
+Fix the latest Android release workflow failure and ensure the CI Node runtime meets the installed Capacitor CLI engine requirement.
+
+### Planned Steps
+- [x] Update CI Node runtime to a supported version for Capacitor CLI 9.
+- [x] Update GitHub Actions to current upstream major releases.
+- [x] Remediate all npm audit findings without changing direct dependency versions.
+- [x] Validate YAML, runtime requirements, and project checks.
+- [x] Review security-review findings and address related actionable workflow risks.
+
+### Changes Made
+- `.github/workflows/android-release.yml` — Use Node 24 as required by Capacitor CLI 9; update checkout/setup-node/setup-java/release-upload actions to current major releases and Android SDK setup to v4.0.4.
+- `package-lock.json` — Update vulnerable transitive development dependencies (`cross-spawn`, `tar`) to non-vulnerable compatible versions.
+- `README.md` — Document that Android Capacitor commands require Node 24 or newer.
+
+### Remaining / Handoff Notes
+- Latest run failed at `npx cap sync android` because CI used Node 22. Android SDK and package setup had already passed in that run.
+
+### Verification
+- Latest workflow run `46750770527` passed SDK installation and web export, then failed at Capacitor sync because CI used Node 22.
+- Security review found no issues in the release workflow/signing configuration.
+- `npm audit` — zero vulnerabilities after remediation; `npm ci` passed. The compatible lockfile fixes use `cross-spawn@7.1.2` and safe `tar@7.5.21`.
+- `npm run android:sync` and `npm run build` passed.
+- Workflow YAML, SDK packages, and current upstream action versions validated; `git diff --check` passed.
+- Full Gradle APK build cannot be run here because Android SDK is not installed.
+
+---
+
 ## 2026-12-01 — Fix Android Release SDK Setup on Develop
 
 - **Pseudonym:** Henry

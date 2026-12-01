@@ -105,7 +105,7 @@ kana-input-trainer/
 
 ### Prerequisites
 
-- Node.js (v18+ recommended; note Next.js 16 production builds require Node.js 20+)
+- Node.js 20.9+ for the web app; Node.js 24+ for Android Capacitor scripts.
 - npm
 
 ### Installation
