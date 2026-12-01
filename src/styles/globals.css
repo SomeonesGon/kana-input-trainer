@@ -2602,6 +2602,7 @@ html[data-classic="true"] .font-sweep-char {
     align-items: center;
     gap: 0;
     margin-bottom: 0;
+    transition: top 160ms ease-out, bottom 160ms ease-out;
   }
 
   .kana-input-trainer.is-android-input-focused .kana-stage-center {
@@ -2609,6 +2610,31 @@ html[data-classic="true"] .font-sweep-char {
     min-height: 0;
     flex: 0 0 auto;
     transform: translateY(-0.75rem);
+  }
+
+  .kana-input-trainer.is-android-input-focused .kana-prompt {
+    height: 8rem;
+  }
+
+  .kana-input-trainer.is-android-input-focused .kana-next-question {
+    min-height: 7.7rem;
+    font-size: 7rem;
+  }
+
+  .kana-input-trainer.is-android-input-focused .kana-next-question.is-small-kana {
+    font-size: 5rem;
+  }
+
+  .kana-input-trainer.is-android-input-focused .kana-questions-after {
+    font-size: 4.25rem;
+  }
+
+  .kana-input-trainer.is-android-input-focused .kana-questions-after.is-small-preview {
+    font-size: 3.5rem;
+  }
+
+  .kana-input-trainer.is-android-input-focused .kana-input-card {
+    height: 108px;
   }
 }
 

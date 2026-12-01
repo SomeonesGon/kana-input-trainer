@@ -1,5 +1,26 @@
 # Agent Log — Henry
 
+## 2026-12-01 — Enlarge Android Keyboard Play Area
+
+- **Pseudonym:** Henry
+- **Model:** Copilot SDK assistant
+- **Status:** `COMPLETED`
+- **Branch / Base Commit:** `develop` (`75126df`)
+
+### Goal
+Make the active and preview kana substantially larger and increase input height in the Android keyboard-focused layout, while smoothing viewport movement as the keyboard opens.
+
+### Changes Made
+- `src/styles/globals.css` — In focused Android portrait mode, increase the active kana to 7rem, preview kana to 4.25rem, prompt height to 8rem, and input height to 108px. Add a short easing transition to the fixed play-area insets.
+
+### Verification
+- `DEVELOPER_MODE=false npm run android:sync` — production build and Capacitor sync passed.
+- Browser checks at 390×844, 390×420, 360×360, and 320×320 showed the centered prompt/input group remained fully within the play area; the input was 108px tall and the active kana rendered at 112px.
+- `git diff --check` — passed.
+- Physical keyboard animation remains unverified without a local Android device.
+
+---
+
 ## 2026-12-01 — Restore Android Layout After Keyboard Dismissal
 
 - **Pseudonym:** Henry
