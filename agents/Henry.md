@@ -1,5 +1,36 @@
 # Agent Log — Henry
 
+## 2026-12-01 — Align AndroidX Core With Installed API
+
+- **Pseudonym:** Henry
+- **Model:** Copilot SDK assistant
+- **Status:** `COMPLETED`
+- **Branch / Base Commit:** `develop` (`8fcd2c4`)
+
+### Goal
+Fix the latest APK build failure and replace direct use of the deprecated SDK Manager CLI for package installation.
+
+### Planned Steps
+- [x] Use a current Android CLI SDK install command for API 36 packages.
+- [x] Pin AndroidX Core to the newest verified release compatible with compile SDK 36.
+- [x] Validate configuration and rerun available checks.
+
+### Changes Made
+- `.github/workflows/android-release.yml` — Use `android sdk install` rather than the deprecated direct `sdkmanager` command for package installation.
+- `android/variables.gradle` — Use AndroidX Core 1.18.0, whose published AAR metadata supports compile SDK 36; retain API 36 rather than requiring an unavailable API 37 platform.
+
+### Remaining / Handoff Notes
+- Commit the verified fix on `develop`; the user will push it and publish the next release. Latest run `46751748504` reached signing and Gradle but failed because AndroidX Core 1.19.1 requires compile SDK 37. The deprecation warning is emitted by `android-actions/setup-android` itself while it accepts SDK licenses; it is not the build failure. Package installation now uses Android CLI, but the setup action's internal license acceptance still emits the warning.
+
+### Verification
+- Run `46751748504` failed at `:app:checkReleaseAarMetadata`; its exact error says AndroidX Core/Core-KTX 1.19.1 requires compile SDK 37.
+- Verified the published AAR metadata for Core/Core-KTX 1.18.0 requires compile SDK 36; Activity 1.13.0 also depends on Core-KTX 1.18.0.
+- Android CLI package install syntax checked against official Android CLI docs; API 36 packages are available.
+- `npm audit` reports zero vulnerabilities; `npm run android:sync`, `npm run build`, workflow YAML parsing, and `git diff --check` passed.
+- Gradle APK build still needs a GitHub Actions run; local Android SDK is unavailable.
+
+---
+
 ## 2026-12-01 — Fix Capacitor Node Runtime in Release Workflow
 
 - **Pseudonym:** Henry
