@@ -1,5 +1,32 @@
 # Agent Log — Henry
 
+## 2026-12-01 — Fix Android SDK Package in Release Workflow
+
+- **Pseudonym:** Henry
+- **Model:** Copilot SDK assistant
+- **Status:** `COMPLETED`
+- **Branch / Base Commit:** `feature/android-stable-sdk` (`d7f0029`)
+
+### Goal
+Fix the published Android release workflow, which failed because Android SDK API 37 was unavailable from the runner's SDK package repository.
+
+### Planned Steps
+- [x] Use a stable Android SDK version in project and workflow configuration.
+- [x] Validate configuration and explain how to trigger a corrected release build.
+
+### Changes Made
+- `.github/workflows/android-release.yml`, `android/variables.gradle` — Switch SDK package, compile SDK, and target SDK from unavailable API 37 to stable API 36.
+
+### Remaining / Handoff Notes
+- The existing `v0.0.1` release points at the failing commit. Merge this fix, then publish a new release (for example `v0.0.2`) to run the corrected workflow. The failing run stopped before signing secrets were used, so their configuration remains unverified.
+
+### Verification
+- GitHub Actions run `46748530032` failed in Android SDK setup because API 37 packages were not found.
+- Workflow YAML parses successfully with `js-yaml`; `git diff --check` passes.
+- No local Gradle build: Android SDK is not installed in this environment.
+
+---
+
 ## 2026-12-01 — Generate Android Signing Setup
 
 - **Pseudonym:** Henry
