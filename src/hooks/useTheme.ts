@@ -446,6 +446,15 @@ export function isThemeUnlocked(
   userLevel: number,
   highestStreak = 0
 ): boolean {
+  return isRewardUnlocked(config, userLevel, highestStreak);
+}
+
+/** Returns whether a level- or streak-based appearance reward is available. */
+export function isRewardUnlocked(
+  config: { minLevel: number; minStreak?: number },
+  userLevel: number,
+  highestStreak = 0
+): boolean {
   return (
     userLevel >= config.minLevel &&
     (config.minStreak === undefined || highestStreak >= config.minStreak)

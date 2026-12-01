@@ -9,6 +9,7 @@ import {
   FontId,
   BackgroundId,
   isThemeUnlocked,
+  isRewardUnlocked,
 } from '@/hooks/useTheme';
 
 interface SelectorProps {
@@ -54,27 +55,13 @@ export function FontSelector({ userLevel = 1, highestStreak = 0 }: SelectorProps
       onChange={(e) => setFont(e.target.value as FontId)}
       aria-label="Font reward selector"
     >
-      {FONT_CONFIGS.map((cfg) => {
-        if (cfg.id === 'theme') {
-          return (
-            <option key={cfg.id} value={cfg.id}>
-              {`Theme Default (${effConfig?.label ?? 'Auto'})`}
-            </option>
-          );
-        }
-        const isUnlocked =
-          userLevel >= cfg.minLevel &&
-          (cfg.minStreak === undefined || highestStreak >= cfg.minStreak);
-        const lockReason =
-          cfg.minStreak !== undefined && highestStreak < cfg.minStreak
-            ? `Locked - ${cfg.minStreak} correct streak`
-            : `Locked - Level ${cfg.minLevel}`;
-        return (
-          <option key={cfg.id} value={cfg.id} disabled={!isUnlocked}>
-            {isUnlocked ? cfg.label : `${cfg.label} (${lockReason})`}
-          </option>
-        );
-      })}
+      {FONT_CONFIGS.filter(
+        (cfg) => cfg.id === 'theme' || isRewardUnlocked(cfg, userLevel, highestStreak)
+      ).map((cfg) => (
+        <option key={cfg.id} value={cfg.id}>
+          {cfg.id === 'theme' ? `Theme Default (${effConfig?.label ?? 'Auto'})` : cfg.label}
+        </option>
+      ))}
     </select>
   );
 }
@@ -95,27 +82,13 @@ export function BackgroundSelector({ userLevel = 1, highestStreak = 0 }: Selecto
       onChange={(e) => setBackground(e.target.value as BackgroundId)}
       aria-label="Background effect selector"
     >
-      {BACKGROUND_CONFIGS.map((cfg) => {
-        if (cfg.id === 'theme') {
-          return (
-            <option key={cfg.id} value={cfg.id}>
-              {`Theme Default (${effBgConfig?.label ?? 'Auto'})`}
-            </option>
-          );
-        }
-        const isUnlocked =
-          userLevel >= cfg.minLevel &&
-          (cfg.minStreak === undefined || highestStreak >= cfg.minStreak);
-        const lockReason =
-          cfg.minStreak !== undefined && highestStreak < cfg.minStreak
-            ? `Locked - ${cfg.minStreak} correct streak`
-            : `Locked - Level ${cfg.minLevel}`;
-        return (
-          <option key={cfg.id} value={cfg.id} disabled={!isUnlocked}>
-            {isUnlocked ? cfg.label : `${cfg.label} (${lockReason})`}
-          </option>
-        );
-      })}
+      {BACKGROUND_CONFIGS.filter(
+        (cfg) => cfg.id === 'theme' || isRewardUnlocked(cfg, userLevel, highestStreak)
+      ).map((cfg) => (
+        <option key={cfg.id} value={cfg.id}>
+          {cfg.id === 'theme' ? `Theme Default (${effBgConfig?.label ?? 'Auto'})` : cfg.label}
+        </option>
+      ))}
     </select>
   );
 }

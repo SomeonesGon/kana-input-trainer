@@ -1,5 +1,25 @@
 # Agent Log — Henry
 
+## 2026-12-01 — Hide Locked Font and Background Rewards
+
+- **Pseudonym:** Henry
+- **Model:** Copilot SDK assistant
+- **Status:** `COMPLETED`
+- **Branch / Base Commit:** `develop` (`ab7bd7c`)
+
+### Goal
+Keep locked font and background-effect rewards hidden from their selectors, matching locked theme behavior.
+
+### Changes Made
+- `src/hooks/useTheme.ts` — Add a shared level/streak reward-unlock check and use it for themes.
+- `src/components/ThemeSelector.tsx` — Filter locked font and background options out; keep the theme-default automatic option available.
+
+### Verification
+- `DEVELOPER_MODE=false npm run android:sync` — production build and Capacitor sync passed.
+- `git diff --check` — passed.
+
+---
+
 ## 2026-12-01 — Center Android Input With the Keyboard Open
 
 - **Pseudonym:** Henry
