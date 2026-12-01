@@ -598,7 +598,11 @@ export default function KanaInputTrainer({
   }
 
   return (
-    <div className={`kana-input-trainer w-100${isInputFocused ? ' is-input-focused' : ''}`}>
+    <div
+      className={`kana-input-trainer w-100${isInputFocused ? ' is-input-focused' : ''}${
+        isInputFocused && Capacitor.getPlatform() === 'android' ? ' is-android-input-focused' : ''
+      }`}
+    >
       {/* Top Header Row: title on the left, utility controls on the right — no preceding element so this sits at the absolute top */}
       <div
         className={`trainer-header d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom w-100 ${
@@ -1082,9 +1086,10 @@ export default function KanaInputTrainer({
                   placeholder={pastInput ? '' : inputMode === 'romaji' ? 'roma' : 'かな'}
                   onFocus={() => {
                     setIsInputFocused(true);
-                    if (window.matchMedia('(max-width: 575px) and (orientation: portrait)').matches) {
-                      setIsHeaderCollapsed(true);
-                      setAreCategoriesCollapsed(true);
+                    setIsHeaderCollapsed(true);
+                    setAreCategoriesCollapsed(true);
+                    if (Capacitor.getPlatform() === 'android') {
+                      window.scrollTo(0, 0);
                     }
                   }}
                   onBlur={() => setIsInputFocused(false)}

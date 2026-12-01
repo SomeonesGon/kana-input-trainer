@@ -1,5 +1,27 @@
 # Agent Log — Henry
 
+## 2026-12-01 — Center Android Play Area Above Keyboard
+
+- **Pseudonym:** Henry
+- **Model:** Copilot SDK assistant
+- **Status:** `COMPLETED`
+- **Branch / Base Commit:** `develop` (`c98ee64`)
+
+### Goal
+Use the available Android screen space for the kana prompt and input while the keyboard is open, avoiding the large unused area and secondary panels.
+
+### Changes Made
+- `src/components/KanaInputTrainer.tsx` — Collapse controls and categories immediately on input focus; enter a dedicated Android-focused state and return the view to the top.
+- `src/styles/globals.css` — On portrait Android focus, hide the header, level bar, and category panel and center the prompt/input group in a padded, viewport-fixed play area above the keyboard.
+
+### Verification
+- `DEVELOPER_MODE=false npm run android:sync` — production build and Capacitor sync passed.
+- Simulated focused keyboard-sized viewports from 320×320 through 390×420 centered the prompt/input group at viewport center and hid secondary panels.
+- `git diff --check` — passed.
+- Physical Android keyboard positioning remains unverified without a local device.
+
+---
+
 ## 2026-12-01 — Write v0.1.2 Changelog
 
 - **Pseudonym:** Henry

@@ -2580,12 +2580,35 @@ html[data-classic="true"] .font-sweep-char {
     font-size: 2.5rem;
   }
 
-  .kana-input-trainer.is-input-focused .kana-stage-center {
-    min-height: max(14rem, calc(100dvh - 8rem));
+  .kana-input-trainer.is-android-input-focused .kana-stage-left,
+  .kana-input-trainer.is-android-input-focused .kana-stage-right {
+    display: none !important;
   }
 
-  .kana-input-trainer.is-input-focused .kana-stage-grid.mobile-level-bar-top .kana-stage-center {
-    min-height: max(11.5rem, calc(100dvh - 14.5rem));
+  .kana-input-trainer.is-android-input-focused .trainer-header {
+    display: none !important;
+  }
+
+  .kana-input-trainer.is-android-input-focused .kana-stage-grid {
+    position: fixed;
+    top: max(0.5rem, env(safe-area-inset-top));
+    right: max(0.625rem, env(safe-area-inset-right));
+    bottom: max(0.5rem, env(safe-area-inset-bottom));
+    left: max(0.625rem, env(safe-area-inset-left));
+    z-index: 2;
+    width: auto;
+    min-height: 0;
+    justify-content: center;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 0;
+  }
+
+  .kana-input-trainer.is-android-input-focused .kana-stage-center {
+    width: 100%;
+    min-height: 0;
+    flex: 0 0 auto;
+    transform: translateY(-0.75rem);
   }
 }
 
