@@ -1,5 +1,27 @@
 # Agent Log — Paul
 
+## 2026-12-23 — Fix AppUpdaterPlugin Build Error
+
+- **Pseudonym:** Paul
+- **Model:** Freebuff
+- **Status:** `COMPLETED`
+- **Branch / Base Commit:** `main` (`167e214`)
+
+### Goal
+Fix the Android release workflow build failure and push the fix.
+
+### Changes Made
+- `android/app/src/main/java/com/someonesgon/kanainputtrainer/AppUpdaterPlugin.java` — Moved `long downloadedBytes = 0;` out of the inner try-with-resources block so the empty-file check after the block can read it.
+
+### Remaining / Handoff Notes
+- Run `51460777874` failed at `:app:compileReleaseJavaWithJavac` with `cannot find symbol: variable downloadedBytes` on line 99. That was the only compiler error.
+
+### Verification
+- Java scope fix reviewed; local Android SDK is not installed, so the Gradle build is verified by the next GitHub Actions run.
+- `npx tsc --noEmit` — not affected (Java-only change).
+
+---
+
 ## 2026-12-23 — Add Android In-App Update Check
 
 - **Pseudonym:** Paul

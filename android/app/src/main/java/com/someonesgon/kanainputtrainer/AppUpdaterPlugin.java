@@ -75,12 +75,12 @@ public class AppUpdaterPlugin extends Plugin {
                 }
 
                 long totalBytes = connection.getContentLengthLong();
+                long downloadedBytes = 0;
                 try (
                     InputStream input = connection.getInputStream();
                     FileOutputStream output = new FileOutputStream(tempFile)
                 ) {
                     byte[] buffer = new byte[16384];
-                    long downloadedBytes = 0;
                     int lastPercent = -1;
                     int read;
                     while ((read = input.read(buffer)) != -1) {
