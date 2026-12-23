@@ -1,5 +1,25 @@
 # Agent Log — Paul
 
+## 2026-12-23 — Slow Glyph Signal Movement
+
+- **Pseudonym:** Paul
+- **Model:** Freebuff
+- **Status:** `COMPLETED`
+- **Branch / Base Commit:** `main` (`021f4c3`)
+
+### Goal
+Make the Glyph Signal path movement a little slower and push.
+
+### Changes Made
+- `src/components/BackgroundParticles.tsx` — Changed the glyph path move delay from `rand(650, 1150)` ms to `rand(800, 1350)` ms, about 23% slower.
+
+### Verification
+- `npx tsc --noEmit` — passed.
+- `git diff --check` — passed.
+- Movement speed was not timed in a browser; check it on the device.
+
+---
+
 ## 2026-12-23 — More Glyph Signal Paths Without Extra Background Renders
 
 - **Pseudonym:** Paul

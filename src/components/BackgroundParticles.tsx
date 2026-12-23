@@ -835,7 +835,7 @@ const GlyphPathParticle = memo(function GlyphPathParticle({
         setFormation((current) =>
           current ? advanceSignalSnake(current, width, height) : current
         );
-        scheduleMove(rand(650, 1150));
+        scheduleMove(rand(800, 1350));
       }, delay);
     };
 
