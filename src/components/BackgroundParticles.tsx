@@ -43,8 +43,8 @@ interface SignalFormation {
 }
 
 const GLYPH_GRID_SIZE = 13;
-const GLYPH_MIN_SIGNAL_COUNT = 4;
-const GLYPH_MAX_SIGNAL_COUNT = 32;
+const GLYPH_MIN_SIGNAL_COUNT = 8;
+const GLYPH_MAX_SIGNAL_COUNT = 72;
 let signalNodeSequence = 0;
 const GLYPH_DIRECTIONS = [
   { step: [1, 0] as const, weight: 2 },
@@ -364,7 +364,7 @@ function makeBloodmoon(): Particle[] {
 function getGlyphSignalCount(width: number, height: number): number {
   return Math.min(
     GLYPH_MAX_SIGNAL_COUNT,
-    Math.max(GLYPH_MIN_SIGNAL_COUNT, Math.ceil((width * height) / 70_000))
+    Math.max(GLYPH_MIN_SIGNAL_COUNT, Math.ceil((width * height) / 32_000))
   );
 }
 
@@ -470,7 +470,7 @@ function makeSignalFormation(width: number, height: number): SignalFormation {
   const gridOrigin = GLYPH_GRID_SIZE / 2;
   const maxColumn = Math.max(0, Math.floor((width - gridOrigin) / GLYPH_GRID_SIZE));
   const maxRow = Math.max(0, Math.floor((height - gridOrigin) / GLYPH_GRID_SIZE));
-  const segmentCount = Math.floor(rand(3, 8));
+  const segmentCount = Math.floor(rand(4, 10));
   const nodes: SignalNode[] = [];
   let column = Math.floor(rand(0, maxColumn + 1));
   let row = Math.floor(rand(0, maxRow + 1));
@@ -703,6 +703,8 @@ interface ParticleLayer {
   bg: BackgroundId;
   particles: Particle[];
   key: number;
+  width: number;
+  height: number;
 }
 
 interface CelebrationBatch {
@@ -764,56 +766,6 @@ const LayerParticle = memo(function LayerParticle({ bg, p }: { bg: BackgroundId;
           );
         }
 
-        if (bg === 'glyph') {
-          return (
-            <div
-              key={p.id}
-              className="bg-particle bg-particle--glyph-path"
-              style={
-                {
-                  left: '0',
-                  top: '0',
-                  '--path-opacity': p.opacity,
-                  '--path-delay': `${p.delay}s`,
-                } as React.CSSProperties
-              }
-            >
-              {p.signalFormation?.segments.map((segment) => (
-                <span
-                  key={segment.key}
-                  className="glyph-led-segment"
-                  style={
-                    {
-                      left: `${segment.x}px`,
-                      top: `${segment.y}px`,
-                      width: `${segment.length}px`,
-                      '--led-angle': `${segment.angle}deg`,
-                      '--led-delay': `${segment.delay + 0.12}s`,
-                      '--led-color': segment.color,
-                    } as React.CSSProperties
-                  }
-                />
-              ))}
-              {p.signalFormation?.nodes.map((node) => (
-                <span
-                  key={node.id}
-                  className="glyph-led-node"
-                  style={
-                    {
-                      left: `${node.x}px`,
-                      top: `${node.y}px`,
-                      width: `${node.size}px`,
-                      height: `${node.size}px`,
-                      '--led-delay': `${node.delay}s`,
-                      '--led-color': node.color,
-                    } as React.CSSProperties
-                  }
-                />
-              ))}
-            </div>
-          );
-        }
-
         let particleClass = 'bg-particle--cloud';
         if (bg === 'hearts') {
           particleClass = `bg-particle--heart bg-particle--heart-${p.subType ?? 'twinkle'}`;
@@ -855,13 +807,102 @@ const LayerParticle = memo(function LayerParticle({ bg, p }: { bg: BackgroundId;
   );
 });
 
+/**
+ * One Glyph Signal path. It owns its own move timer and formation state, so a
+ * move re-renders only this path instead of the whole background layer.
+ */
+const GlyphPathParticle = memo(function GlyphPathParticle({
+  particle,
+  width,
+  height,
+}: {
+  particle: Particle;
+  width: number;
+  height: number;
+}) {
+  const [formation, setFormation] = useState<SignalFormation | undefined>(
+    particle.signalFormation
+  );
+
+  useEffect(() => {
+    if (!particle.signalFormation) return;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout>;
+
+    const scheduleMove = (delay: number) => {
+      timer = setTimeout(() => {
+        if (cancelled) return;
+        setFormation((current) =>
+          current ? advanceSignalSnake(current, width, height) : current
+        );
+        scheduleMove(rand(650, 1150));
+      }, delay);
+    };
+
+    scheduleMove(rand(0, 5000));
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [particle, width, height]);
+
+  return (
+    <div
+      className="bg-particle bg-particle--glyph-path"
+      style={
+        {
+          left: '0',
+          top: '0',
+          '--path-opacity': particle.opacity,
+          '--path-delay': `${particle.delay}s`,
+        } as React.CSSProperties
+      }
+    >
+      {formation?.segments.map((segment) => (
+        <span
+          key={segment.key}
+          className="glyph-led-segment"
+          style={
+            {
+              left: `${segment.x}px`,
+              top: `${segment.y}px`,
+              width: `${segment.length}px`,
+              '--led-angle': `${segment.angle}deg`,
+              '--led-delay': `${segment.delay + 0.12}s`,
+              '--led-color': segment.color,
+            } as React.CSSProperties
+          }
+        />
+      ))}
+      {formation?.nodes.map((node) => (
+        <span
+          key={node.id}
+          className="glyph-led-node"
+          style={
+            {
+              left: `${node.x}px`,
+              top: `${node.y}px`,
+              width: `${node.size}px`,
+              height: `${node.size}px`,
+              '--led-delay': `${node.delay}s`,
+              '--led-color': node.color,
+            } as React.CSSProperties
+          }
+        />
+      ))}
+    </div>
+  );
+});
+
 function renderLayerParticles(layer: ParticleLayer, animClass: string) {
-  const { bg, particles, key } = layer;
+  const { bg, particles, key, width, height } = layer;
   return (
     <div key={key} className={`bg-particles-layer ${animClass}`}>
-      {particles.map((p) => (
-        <LayerParticle key={p.id} bg={bg} p={p} />
-      ))}
+      {bg === 'glyph'
+        ? particles.map((p) => (
+            <GlyphPathParticle key={p.id} particle={p} width={width} height={height} />
+          ))
+        : particles.map((p) => <LayerParticle key={p.id} bg={bg} p={p} />)}
 
       {/* Occasional shooting stars in ambient star background */}
       {bg === 'stars' && (
@@ -937,6 +978,8 @@ export default function BackgroundParticles() {
       bg: effectiveBackground,
       particles: buildParticlesForBackground(effectiveBackground, width, height),
       key: ++layerSeqRef.current,
+      width,
+      height,
     };
     activeLayerRef.current = nextLayer;
 
@@ -958,79 +1001,35 @@ export default function BackgroundParticles() {
     }
   }, [effectiveBackground, mounted]);
 
+  // Rebuild glyph signal paths when the canvas size changes. Each path manages its
+  // own move timer, so no shared timers or parent re-renders are needed here.
   useEffect(() => {
     if (!mounted || effectiveBackground !== 'glyph') return;
 
-    const movementTimers = new Map<number, ReturnType<typeof setTimeout>>();
     let resizeTimer: ReturnType<typeof setTimeout>;
-    let isCancelled = false;
     let canvasSize = getCanvasSize(backgroundCanvasRef.current);
-    const scheduleSnakeMove = (particleIndex: number, delay: number) => {
-      const timer = setTimeout(() => {
-        movementTimers.delete(particleIndex);
-        if (isCancelled) return;
-
-        const currentLayer = activeLayerRef.current;
-        const particle = currentLayer?.particles[particleIndex];
-        if (currentLayer?.bg === 'glyph' && particle?.signalFormation) {
-          const signalFormation = advanceSignalSnake(
-            particle.signalFormation,
-            canvasSize.width,
-            canvasSize.height
-          );
-          const particles = currentLayer.particles.map((item, index) =>
-            index === particleIndex ? { ...item, signalFormation } : item
-          );
-          const nextLayer = { ...currentLayer, particles };
-          activeLayerRef.current = nextLayer;
-          setActiveLayer(nextLayer);
-        }
-
-        scheduleSnakeMove(particleIndex, rand(650, 1150));
-      }, delay);
-      movementTimers.set(particleIndex, timer);
-    };
-    const syncMovementTimers = (count: number) => {
-      for (const [particleIndex, timer] of movementTimers) {
-        if (particleIndex >= count) {
-          clearTimeout(timer);
-          movementTimers.delete(particleIndex);
-        }
-      }
-      for (let i = 0; i < count; i++) {
-        if (!movementTimers.has(i)) scheduleSnakeMove(i, rand(0, 5000));
-      }
-    };
-
-    const refreshFormation = (width: number, height: number) => {
-      if (isCancelled) return;
-      const nextLayer: ParticleLayer = {
-        bg: 'glyph',
-        particles: makeGlyphSignals(width, height),
-        key: ++layerSeqRef.current,
-      };
-      activeLayerRef.current = nextLayer;
-      setActiveLayer(nextLayer);
-      syncMovementTimers(nextLayer.particles.length);
-    };
     const handleResize = () => {
-      if (isCancelled) return;
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
         const nextSize = getCanvasSize(backgroundCanvasRef.current);
         if (nextSize.width === canvasSize.width && nextSize.height === canvasSize.height) return;
         canvasSize = nextSize;
-        refreshFormation(nextSize.width, nextSize.height);
+        const nextLayer: ParticleLayer = {
+          bg: 'glyph',
+          particles: makeGlyphSignals(nextSize.width, nextSize.height),
+          key: ++layerSeqRef.current,
+          width: nextSize.width,
+          height: nextSize.height,
+        };
+        activeLayerRef.current = nextLayer;
+        setActiveLayer(nextLayer);
       }, 120);
     };
 
     const resizeObserver = new ResizeObserver(handleResize);
     if (backgroundCanvasRef.current) resizeObserver.observe(backgroundCanvasRef.current);
     window.addEventListener('resize', handleResize);
-    syncMovementTimers(activeLayerRef.current?.particles.length ?? 0);
     return () => {
-      isCancelled = true;
-      movementTimers.forEach((timer) => clearTimeout(timer));
       clearTimeout(resizeTimer);
       resizeObserver.disconnect();
       window.removeEventListener('resize', handleResize);

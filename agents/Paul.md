@@ -1,5 +1,29 @@
 # Agent Log — Paul
 
+## 2026-12-23 — More Glyph Signal Paths Without Extra Background Renders
+
+- **Pseudonym:** Paul
+- **Model:** Freebuff
+- **Status:** `COMPLETED`
+- **Branch / Base Commit:** `main` (`c93dd50`)
+
+### Goal
+Raise the number of Glyph Signal background items and push, so the auto updater can be tested with a new release.
+
+### Changes Made
+- `src/components/BackgroundParticles.tsx` — Increased glyph path density from one per 70,000 px² to one per 32,000 px², raised limits from 4–32 to 8–72 paths, and raised segments per path from 3–7 to 4–9. Each path now owns its move timer and formation state in a memoized `GlyphPathParticle`, so a move re-renders only that path; the layer no longer re-renders or copies all particles on each move. Resize still rebuilds the glyph layer.
+
+### Remaining / Handoff Notes
+- Pushing to `main` should create release `v0.1.5` with the APK for the auto update test.
+
+### Verification
+- `npx tsc --noEmit` — passed.
+- `npm run build` — passed (with Node v26.13.1).
+- `git diff --check` — passed.
+- Glyph background was not visually timed in a browser; check it on the Android device when testing the update.
+
+---
+
 ## 2026-12-23 — Fix AppUpdaterPlugin Build Error
 
 - **Pseudonym:** Paul
