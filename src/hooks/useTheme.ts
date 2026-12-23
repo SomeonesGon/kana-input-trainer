@@ -322,6 +322,22 @@ export const FONT_CONFIGS: FontConfig[] = [
   },
 ];
 
+/** Google Fonts CSS query for each font that needs a webfont file. */
+export const FONT_LOAD_QUERIES: Partial<Record<FontId, string>> = {
+  default: 'Inter:wght@400;500;600;700',
+  rounded: 'Zen+Maru+Gothic:wght@500;700',
+  terminal: 'VT323',
+  matrix: 'Share+Tech+Mono',
+  synthwave: 'Orbitron:wght@600;800',
+  gold: 'Cinzel:wght@600;700',
+  sakura: 'Shippori+Mincho:wght@600;800',
+  arcade: 'Press+Start+2P&family=DotGothic16',
+  nebula: 'Cinzel+Decorative:wght@700',
+  emerald: 'Zen+Maru+Gothic:wght@500;700',
+  bloodmoon: 'Yuji+Boku&family=Shippori+Mincho:wght@600;800',
+  glyph: 'DotGothic16&family=Share+Tech+Mono',
+};
+
 /** Metadata and level requirements for each background reward. */
 export interface BackgroundConfig {
   id: BackgroundId;

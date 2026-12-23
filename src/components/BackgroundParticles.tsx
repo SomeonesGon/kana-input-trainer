@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useEffect, useState, useCallback, useRef, memo } from 'react';
 import { useTheme, BackgroundId } from '@/hooks/useTheme';
 
 /** Data describing a single ambient background particle. */
@@ -743,12 +743,8 @@ function buildParticlesForBackground(bg: BackgroundId, width: number, height: nu
   }
 }
 
-function renderLayerParticles(layer: ParticleLayer, animClass: string) {
-  const { bg, particles, key } = layer;
-  return (
-    <div key={key} className={`bg-particles-layer ${animClass}`}>
-      {particles.map((p) => {
-        if (bg === 'matrix') {
+const LayerParticle = memo(function LayerParticle({ bg, p }: { bg: BackgroundId; p: Particle }) {
+  if (bg === 'matrix') {
           return (
             <div
               key={p.id}
@@ -848,16 +844,24 @@ function renderLayerParticles(layer: ParticleLayer, animClass: string) {
           styleObj.color = p.color;
         }
 
-        return (
-          <span
-            key={p.id}
-            className={`bg-particle ${particleClass}`}
-            style={styleObj as React.CSSProperties}
-          >
-            {p.glyph}
-          </span>
-        );
-      })}
+  return (
+    <span
+      key={p.id}
+      className={`bg-particle ${particleClass}`}
+      style={styleObj as React.CSSProperties}
+    >
+      {p.glyph}
+    </span>
+  );
+});
+
+function renderLayerParticles(layer: ParticleLayer, animClass: string) {
+  const { bg, particles, key } = layer;
+  return (
+    <div key={key} className={`bg-particles-layer ${animClass}`}>
+      {particles.map((p) => (
+        <LayerParticle key={p.id} bg={bg} p={p} />
+      ))}
 
       {/* Occasional shooting stars in ambient star background */}
       {bg === 'stars' && (
@@ -969,8 +973,11 @@ export default function BackgroundParticles() {
         const currentLayer = activeLayerRef.current;
         const particle = currentLayer?.particles[particleIndex];
         if (currentLayer?.bg === 'glyph' && particle?.signalFormation) {
-          const { width, height } = getCanvasSize(backgroundCanvasRef.current);
-          const signalFormation = advanceSignalSnake(particle.signalFormation, width, height);
+          const signalFormation = advanceSignalSnake(
+            particle.signalFormation,
+            canvasSize.width,
+            canvasSize.height
+          );
           const particles = currentLayer.particles.map((item, index) =>
             index === particleIndex ? { ...item, signalFormation } : item
           );

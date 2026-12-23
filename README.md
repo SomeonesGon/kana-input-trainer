@@ -132,7 +132,9 @@ In Android Studio, build or run the `android` project. For a locally installable
 
 ### Publish a downloadable APK
 
-Publishing a GitHub Release starts `.github/workflows/android-release.yml`. It builds one universal APK and attaches `kana-input-trainer.apk` to that release. The release build requires an upload keystore; without all four signing secrets, the workflow deliberately fails rather than publishing an unsigned or debug-signed APK.
+Every push to `main` starts `.github/workflows/android-release.yml`. The workflow reads the newest `vX.Y.Z` tag, increases the patch number by one (for example `v0.1.3` becomes `v0.1.4`; `v0.1.0` is used when no such tag exists), builds one signed universal APK with that version, creates the tag, and publishes a GitHub Release with generated notes and the attached `kana-input-trainer.apk`. No tag or release is created when the build fails.
+
+Publishing a GitHub Release by hand also starts the workflow and attaches `kana-input-trainer.apk` to that release. The release build requires an upload keystore; without all four signing secrets, the workflow deliberately fails rather than publishing an unsigned or debug-signed APK.
 
 Generate the keystore and all four Actions secret values with the included setup script. It creates a private directory containing the keystore and secret-value files, generates strong passwords, and does not print the passwords or keystore contents:
 
@@ -153,7 +155,19 @@ Otherwise, manually create the secrets in the GitHub repository's **Settings →
 - `ANDROID_KEY_ALIAS` — the contents of the `ANDROID_KEY_ALIAS` file.
 - `ANDROID_KEY_PASSWORD` — the key password.
 
-Keep the `.jks` file and passwords private, and retain a secure backup: future app updates must use the same signing key. Create and publish releases from tags (for example `v1.0.0`) after configuring these secrets. The workflow uses the release tag as the Android version name and the GitHub Actions run number as its version code.
+Keep the `.jks` file and passwords private, and retain a secure backup: future app updates must use the same signing key. Configure these secrets before the next push to `main`. The workflow uses the release tag as the Android version name and the GitHub Actions run number as its version code. The workflow does not change `package.json`; the version lives in the tag and Release.
+
+### In-app updates (Android)
+
+When the Android app starts, it reads the latest GitHub Release from `SomeonesGon/kana-input-trainer` and compares that tag with its own installed version. If a newer release has `kana-input-trainer.apk`, the app shows an update prompt. Nothing installs without the user's choice.
+
+- **Update now** downloads the APK into the app cache folder and opens the Android installer. The user must confirm the install in the system installer, which keeps all saved progress.
+- **Not now** hides the prompt for this session. The app checks again on the next start.
+- The first update needs the "Install unknown apps" permission for Kana Input Trainer. The app opens the matching Android settings screen if the permission is off, and the user can tap **Update now** again after allowing it.
+- A new APK must be signed with the same upload keystore as the installed app. Android rejects the install if the signing key differs.
+- The web version does not check for updates. The update check needs internet access; if the request fails, the app starts normally.
+
+The native helper lives in `android/app/src/main/java/com/someonesgon/kanainputtrainer/AppUpdaterPlugin.java`, and the prompt lives in `src/components/UpdatePrompt.tsx`.
 
 ### Development Server
 

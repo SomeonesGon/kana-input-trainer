@@ -24,7 +24,6 @@ export function useFileBackup<T>({ onLoad, fileNamePrefix = 'kanaState' }: UseFi
    * Serializes data to JSON, creates an Object URL, and schedules a file download.
    */
   function saveState(data: unknown) {
-    console.log('saveState');
     const output = JSON.stringify(data);
     const blob = new Blob([output], { type: 'text/plain' });
     const url = URL.createObjectURL(blob);
@@ -52,7 +51,6 @@ export function useFileBackup<T>({ onLoad, fileNamePrefix = 'kanaState' }: UseFi
       try {
         const fileContents = ev.target?.result as string;
         const loadedState = JSON.parse(fileContents) as T;
-        console.log({ fileContents });
         onLoad(loadedState);
       } catch (err) {
         console.error('Failed to parse state file:', err);

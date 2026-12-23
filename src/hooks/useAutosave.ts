@@ -7,6 +7,9 @@ export const AUTOSAVE_STORAGE_KEY = 'kana_input_trainer_save_v1';
 
 export type AutosaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 
+/** Time to wait after the last state change before writing to localStorage. */
+const AUTOSAVE_DEBOUNCE_MS = 400;
+
 interface UseAutosaveOptions<T> {
   /** Current state to persist */
   state: T;
@@ -29,10 +32,10 @@ interface UseAutosaveOptions<T> {
  *    An `isHydratedRef` flag ensures that the initial default state never overwrites an existing
  *    saved game before the save file can be read and restored.
  *
- * 3. Reactive State Synchronization:
+ * 3. Debounced State Synchronization:
  *    Every time the user answers a question or changes a category switch, `state` changes.
- *    The hook automatically serializes the new state to localStorage and updates `autosaveStatus`
- *    to give immediate visual confirmation ('saved').
+ *    The write is debounced, then the state is serialized to localStorage. Pending writes
+ *    flush on page hide and on unmount so progress is not lost.
  */
 export function useAutosave<T>({
   state,
@@ -44,7 +47,9 @@ export function useAutosave<T>({
 
   // Guards against saving before initial load from localStorage completes
   const isHydratedRef = useRef(false);
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const idleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingStateRef = useRef<T | null>(null);
 
   // 1. Initial Mount: Load saved progress from browser localStorage
   useEffect(() => {
@@ -67,38 +72,81 @@ export function useAutosave<T>({
     }
   }, [storageKey]);
 
-  // 2. State Change: Automatically serialize and persist to localStorage
+  // 2. State Change: schedule a debounced write to localStorage
   useEffect(() => {
     // Skip saving until the initial restore from localStorage has occurred
     if (!isHydratedRef.current || typeof window === 'undefined') return;
 
-    try {
-      setAutosaveStatus('saving');
-      localStorage.setItem(storageKey, JSON.stringify(state));
+    pendingStateRef.current = state;
+    setAutosaveStatus('saving');
 
-      // Clear any pending timer
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-      }
-
-      setAutosaveStatus('saved');
-      setLastSavedTimestamp(Date.now());
-
-      // Return to 'idle' after 3 seconds of inactivity
-      timerRef.current = setTimeout(() => {
-        setAutosaveStatus('idle');
-      }, 3000);
-    } catch (err) {
-      console.error('[Autosave] Failed to persist state to localStorage:', err);
-      setAutosaveStatus('error');
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
     }
 
-    return () => {
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
+    debounceTimerRef.current = setTimeout(() => {
+      debounceTimerRef.current = null;
+      const pending = pendingStateRef.current;
+      if (pending === null) return;
+      pendingStateRef.current = null;
+
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(pending));
+        setAutosaveStatus('saved');
+        setLastSavedTimestamp(Date.now());
+
+        // Return to 'idle' after 3 seconds of inactivity
+        if (idleTimerRef.current) {
+          clearTimeout(idleTimerRef.current);
+        }
+        idleTimerRef.current = setTimeout(() => {
+          idleTimerRef.current = null;
+          setAutosaveStatus('idle');
+        }, 3000);
+      } catch (err) {
+        console.error('[Autosave] Failed to persist state to localStorage:', err);
+        setAutosaveStatus('error');
+      }
+    }, AUTOSAVE_DEBOUNCE_MS);
+  }, [state, storageKey]);
+
+  // 3. Flush a pending write when the page is hidden, closed, or the hook unmounts
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const flushPending = () => {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+        debounceTimerRef.current = null;
+      }
+      const pending = pendingStateRef.current;
+      if (pending === null) return;
+      pendingStateRef.current = null;
+
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(pending));
+      } catch (err) {
+        console.error('[Autosave] Failed to persist state to localStorage:', err);
       }
     };
-  }, [state, storageKey]);
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        flushPending();
+      }
+    };
+
+    window.addEventListener('pagehide', flushPending);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      window.removeEventListener('pagehide', flushPending);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      flushPending();
+      if (idleTimerRef.current) {
+        clearTimeout(idleTimerRef.current);
+      }
+    };
+  }, [storageKey]);
 
   return {
     autosaveStatus,

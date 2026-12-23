@@ -12,8 +12,12 @@ import {
   resolveEffectiveFont,
   resolveEffectiveBackground,
   FONT_CONFIGS,
+  FONT_LOAD_QUERIES,
   BACKGROUND_CONFIGS,
 } from '@/hooks/useTheme';
+
+/** Font stylesheet queries that were already requested in this session. */
+const loadedFontQueries = new Set<string>();
 
 interface ThemeProviderProps {
   children: ReactNode;
@@ -70,6 +74,19 @@ export default function ThemeProvider({ children }: ThemeProviderProps) {
     },
     []
   );
+
+  // Load the Google Fonts stylesheet for the active font only, on demand.
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const query = FONT_LOAD_QUERIES[effectiveFont];
+    if (!query || loadedFontQueries.has(query)) return;
+    loadedFontQueries.add(query);
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = `https://fonts.googleapis.com/css2?family=${query}&display=swap`;
+    link.setAttribute('data-font-load', query);
+    document.head.appendChild(link);
+  }, [effectiveFont]);
 
   useEffect(() => {
     // Read stored preferences from localStorage

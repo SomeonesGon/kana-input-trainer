@@ -575,7 +575,6 @@ export default function KanaInputTrainer({
         : evaluateKanaInput(val, targetKana, inputMode);
 
     if (result === 'correct') {
-      console.log('dispatch correct');
       // Update typing speed metrics
       const now = Date.now();
       keystrokeTimestampsRef.current.push(now);
@@ -603,13 +602,11 @@ export default function KanaInputTrainer({
       setInputValue('');
     } else if (result === 'intermediate') {
       // User typed base character (e.g. 'か' for 'が') and is awaiting modifier '゛'
-      console.log('intermediate keystroke for compound kana:', val[val.length - 1]);
       setWasCorrect(true);
       setIsShaking(false);
       setInputValue(val);
     } else if (result === 'wrong') {
       const ans = val.length > 0 ? val[val.length - 1] : undefined;
-      console.log('dispatch wrong');
       const lostStreak = streak;
       dispatch({ type: 'wrong', ans });
       setWasCorrect(false);

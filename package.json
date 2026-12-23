@@ -9,7 +9,8 @@
     "start": "next start",
     "android:sync": "npm run build:android && cap sync android",
     "android:open": "cap open android",
-    "lint": "next lint"
+    "lint": "next lint",
+    "trim:bootstrap": "node scripts/trim-bootstrap-css.js"
   },
   "dependencies": {
     "@capacitor/android": "^9.0.0",
@@ -18,15 +19,14 @@
     "bootstrap": "^5.2.3",
     "next": "^16.4.6",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "use-local-storage-state": "^18.1.2"
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@capacitor/cli": "^9.0.0",
-    "cross-env": "^10.1.0",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "cross-env": "^10.1.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.4.6",
     "typescript": "^7.0.2"
