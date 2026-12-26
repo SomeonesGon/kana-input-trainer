@@ -1,5 +1,28 @@
 # Agent Log — Henry
 
+## 2026-12-26 — Add Hiragana Intermediate States for Fullwidth Romaji (F9 Conversion)
+
+- **Pseudonym:** Henry
+- **Model:** Gemini 4 Hydrogen
+- **Status:** `COMPLETED`
+- **Branch / Base Commit:** `feature/katakana-conversion` (`84915a3`)
+
+### Goal
+Ensure fullwidth romaji targets (`ａ`–`ｚ`) recognize their pre-conversion hiragana states (JIS Kana keystrokes and romaji-IME vowel/n hiragana) as valid `'intermediate'` inputs before `F9` is pressed.
+
+### Planned Steps
+- [x] Add JIS Kana and vowel/n hiragana intermediates to `ROMAJI_FULLWIDTH_INTERMEDIATE_MAP` in `src/constants/kanas.ts`.
+- [x] Verify with `npx tsc --noEmit` and `npm run build`, update `agents/Henry.md` to `COMPLETED`, and commit minimally with `Co-authored-by: Henry <Henry@users.noreply.github.com>`.
+
+### Changes Made
+- `src/constants/kanas.ts` — Added `JIS_KEY_TO_HIRAGANA` (`a`–`z` → `ち`–`つ`) and `ROMAJI_VOWEL_TO_HIRAGANA` (`a, e, i, n, o, u` → `あ, え, い, ん, お, う`) to `ROMAJI_FULLWIDTH_INTERMEDIATE_MAP` so pre-`F9` hiragana inputs are treated as `'intermediate'` instead of wrong.
+
+### Verification
+- `npx tsc --noEmit` — passed (exit code `0`).
+- `npm run build` — passed (exit code `0`, Node `v26.13.1`).
+
+---
+
 ## 2026-12-26 — Group Category Subdividers, Katakana Extras, & Romaji Categories
 
 - **Pseudonym:** Henry

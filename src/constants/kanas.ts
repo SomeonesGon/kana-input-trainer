@@ -403,9 +403,25 @@ export const ROMAJI_FULLWIDTH_CHARACTERS = 'ａｂｃｄｅｆｇｈｉｊｋｌ
 export const ROMAJI_FULLWIDTH_SET: Set<string> = new Set(ROMAJI_FULLWIDTH_CHARACTERS.split(''));
 
 /**
- * Intermediate mappings between normal ASCII romaji and fullwidth romaji:
+ * JIS Kana physical key mapping (a-z -> hiragana) plus Romaji-IME vowel/n hiragana,
+ * representing the intermediate hiragana state produced before pressing F9 to convert
+ * to fullwidth romaji (ａ-ｚ).
+ */
+const JIS_KEY_TO_HIRAGANA: Record<string, string> = {
+  a: 'ち', b: 'こ', c: 'そ', d: 'し', e: 'い', f: 'は', g: 'き',
+  h: 'く', i: 'に', j: 'ま', k: 'の', l: 'り', m: 'も', n: 'み',
+  o: 'ら', p: 'せ', q: 'た', r: 'す', s: 'と', t: 'か', u: 'な',
+  v: 'ひ', w: 'て', x: 'さ', y: 'ん', z: 'つ',
+};
+
+const ROMAJI_VOWEL_TO_HIRAGANA: Record<string, string> = {
+  a: 'あ', e: 'え', i: 'い', n: 'ん', o: 'お', u: 'う',
+};
+
+/**
+ * Intermediate mappings between normal ASCII romaji, pre-F9 hiragana, and fullwidth romaji:
  * - Typing 'ｋ' on an IME before converting back to 'k' is an intermediate for 'k'.
- * - Typing 'k' on an IME before converting to 'ｋ' is an intermediate for 'ｋ'.
+ * - Typing 'k' or its hiragana key ('の') before pressing F9 to convert to 'ｋ' is an intermediate for 'ｋ'.
  */
 export const ROMAJI_ASCII_INTERMEDIATE_MAP: Record<string, string[]> = {};
 export const ROMAJI_FULLWIDTH_INTERMEDIATE_MAP: Record<string, string[]> = {};
@@ -415,7 +431,12 @@ for (let i = 0; i < ROMAJI_ASCII_CHARACTERS.length; i++) {
   const fw = ROMAJI_FULLWIDTH_CHARACTERS[i];
   if (ascii && fw) {
     ROMAJI_ASCII_INTERMEDIATE_MAP[ascii] = [fw];
-    ROMAJI_FULLWIDTH_INTERMEDIATE_MAP[fw] = [ascii];
+    const fwIntermediates = new Set<string>([ascii]);
+    const jisHiragana = JIS_KEY_TO_HIRAGANA[ascii];
+    if (jisHiragana) fwIntermediates.add(jisHiragana);
+    const romajiHiragana = ROMAJI_VOWEL_TO_HIRAGANA[ascii];
+    if (romajiHiragana) fwIntermediates.add(romajiHiragana);
+    ROMAJI_FULLWIDTH_INTERMEDIATE_MAP[fw] = Array.from(fwIntermediates);
     KANA_ROMAJI_MAP[ascii] = [ascii];
     KANA_ROMAJI_MAP[fw] = [ascii];
   }
