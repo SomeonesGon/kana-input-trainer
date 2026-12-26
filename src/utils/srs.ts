@@ -99,7 +99,7 @@ export function evaluateKanaInput(
   const isConversionTarget = Boolean(conversionIntermediates);
 
   if (inputMode === 'romaji-ime') {
-    const asciiMatch = inputValue.match(/[a-z',.\-\/\[\]]+$/i);
+    const asciiMatch = inputValue.match(/[\x21-\x7e]+$/);
     const romajiBuf = asciiMatch ? asciiMatch[0].toLowerCase() : '';
     const validRomaji = KANA_ROMAJI_MAP[targetKana];
     if (romajiBuf && validRomaji) {

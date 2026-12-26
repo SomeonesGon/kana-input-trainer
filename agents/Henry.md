@@ -1,5 +1,30 @@
 # Agent Log — Henry
 
+## 2026-12-26 — Add Numbers & Symbols to Romaji and Fullwidth Romaji Categories
+
+- **Pseudonym:** Henry
+- **Model:** Gemini 4 Hydrogen
+- **Status:** `COMPLETED`
+- **Branch / Base Commit:** `feature/katakana-conversion` (`e2aec7f`)
+
+### Goal
+Include numbers (`0`–`9` / `０`–`９`) and standard keyboard symbols (`!`–`~` / `！`–`～`) in the `romajiAscii` and `romajiFullwidth` categories, including their JIS Kana hiragana intermediates before `F9` conversion.
+
+### Planned Steps
+- [x] Extend `ROMAJI_ASCII_CHARACTERS` and `ROMAJI_FULLWIDTH_CHARACTERS` in `src/constants/kanas.ts` with `0`–`9` (`０`–`９`) and standard ASCII symbols (`！`–`～`), plus JIS number/symbol hiragana intermediates.
+- [x] Update `evaluateKanaInput` in `src/utils/srs.ts` so `romaji-ime` matches trailing printable ASCII (`[\x21-\x7e]+$`) for numbers and symbols.
+- [x] Verify with `npx tsc --noEmit` and `npm run build`, update `agents/Henry.md` to `COMPLETED`, and commit minimally with `Co-authored-by: Henry <Henry@users.noreply.github.com>`.
+
+### Changes Made
+- `src/constants/kanas.ts` — Expanded `ROMAJI_ASCII_CHARACTERS` and `ROMAJI_FULLWIDTH_CHARACTERS` from 26 letters to 68 characters (`a`–`z`, `0`–`9`, and 32 standard symbols / `ａ`–`ｚ`, `０`–`９`, `！`–`～`), added JIS Kana number/symbol hiragana keys and romaji punctuation hiragana to `ROMAJI_FULLWIDTH_INTERMEDIATE_MAP`, and updated category labels (`Romaji (a-z, 0-9, ...)` and `Fullwidth (ａ-ｚ, ０-９, ...)`).
+- `src/utils/srs.ts` — Updated `asciiMatch` in `evaluateKanaInput` for `romaji-ime` to `/[\x21-\x7e]+$/` so numbers and symbols are recognized as intermediates before `F9` conversion.
+
+### Verification
+- `npx tsc --noEmit` — passed (exit code `0`).
+- `npm run build` — passed (exit code `0`, Node `v26.13.1`).
+
+---
+
 ## 2026-12-26 — Add Hiragana Intermediate States for Fullwidth Romaji (F9 Conversion)
 
 - **Pseudonym:** Henry

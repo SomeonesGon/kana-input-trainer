@@ -390,32 +390,40 @@ for (const h of KATAKANA_SOURCE_HIRAGANA) {
 }
 
 /**
- * Standard lowercase English-keyboard Romaji characters (a-z, 26 characters).
+ * Standard English-keyboard Romaji characters: letters (a-z), numbers (0-9), and symbols (68 chars).
  */
-export const ROMAJI_ASCII_CHARACTERS = 'abcdefghijklmnopqrstuvwxyz';
+export const ROMAJI_ASCII_CHARACTERS =
+  'abcdefghijklmnopqrstuvwxyz0123456789!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~';
 export const ROMAJI_ASCII_SET: Set<string> = new Set(ROMAJI_ASCII_CHARACTERS.split(''));
 
 /**
- * Fullwidth Romaji characters (ａ-ｚ, 26 characters, e.g. ｋ) produced by Japanese IME
+ * Fullwidth Romaji characters (ａ-ｚ, ０-９, ！-～, 68 chars, e.g. ｋ) produced by Japanese IME
  * fullwidth alphanumeric mode or prior to converting back to normal ASCII characters.
  */
-export const ROMAJI_FULLWIDTH_CHARACTERS = 'ａｂｃｄｅｆｇｈｉｊｋｌｍｎｏｐｑｒｓｔｕｖｗｘｙｚ';
+export const ROMAJI_FULLWIDTH_CHARACTERS =
+  'ａｂｃｄｅｆｇｈｉｊｋｌｍｎｏｐｑｒｓｔｕｖｗｘｙｚ０１２３４５６７８９！＂＃＄％＆＇（）＊＋，－．／：；＜＝＞？＠［＼］＾＿｀｛｜｝～';
 export const ROMAJI_FULLWIDTH_SET: Set<string> = new Set(ROMAJI_FULLWIDTH_CHARACTERS.split(''));
 
 /**
- * JIS Kana physical key mapping (a-z -> hiragana) plus Romaji-IME vowel/n hiragana,
- * representing the intermediate hiragana state produced before pressing F9 to convert
- * to fullwidth romaji (ａ-ｚ).
+ * JIS Kana physical key mapping (letters, digits, symbols -> hiragana) plus Romaji-IME
+ * vowel/n/punctuation hiragana, representing the intermediate hiragana state produced before
+ * pressing F9 to convert to fullwidth romaji (ａ-ｚ, ０-９, ！-～).
  */
 const JIS_KEY_TO_HIRAGANA: Record<string, string> = {
   a: 'ち', b: 'こ', c: 'そ', d: 'し', e: 'い', f: 'は', g: 'き',
   h: 'く', i: 'に', j: 'ま', k: 'の', l: 'り', m: 'も', n: 'み',
   o: 'ら', p: 'せ', q: 'た', r: 'す', s: 'と', t: 'か', u: 'な',
   v: 'ひ', w: 'て', x: 'さ', y: 'ん', z: 'つ',
+  '0': 'わ', '1': 'ぬ', '2': 'ふ', '3': 'あ', '4': 'う',
+  '5': 'え', '6': 'お', '7': 'や', '8': 'ゆ', '9': 'よ',
+  ',': 'ね', '.': 'る', '/': 'め', '-': 'ほ', '=': 'ほ',
+  ';': 'れ', ':': 'け', '[': '゛', ']': '゜', '\\': 'ろ',
+  '^': 'へ', '@': '゛',
 };
 
 const ROMAJI_VOWEL_TO_HIRAGANA: Record<string, string> = {
   a: 'あ', e: 'え', i: 'い', n: 'ん', o: 'お', u: 'う',
+  ',': '、', '.': '。', '-': 'ー', '/': '・', '[': '「', ']': '」',
 };
 
 /**
@@ -466,15 +474,15 @@ export const KANA_CATEGORY_GROUPS: KanaCategoryGroupConfig[] = [
 const ROMAJI_EXTRA_CATEGORIES: KanaCategoryConfig[] = [
   {
     id: 'romajiAscii',
-    label: 'Romaji (a-z)',
+    label: 'Romaji (a-z, 0-9, ...)',
     characters: ROMAJI_ASCII_CHARACTERS,
-    sample: 'abc...',
+    sample: 'a1!...',
   },
   {
     id: 'romajiFullwidth',
-    label: 'Fullwidth (ａ-ｚ)',
+    label: 'Fullwidth (ａ-ｚ, ０-９, ...)',
     characters: ROMAJI_FULLWIDTH_CHARACTERS,
-    sample: 'ａｂｋ...',
+    sample: 'ａ１！...',
   },
 ];
 
