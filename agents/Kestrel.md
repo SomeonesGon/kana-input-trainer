@@ -1,5 +1,34 @@
 # Agent Log — Kestrel
 
+## 2026-12-26 — Add Halfwidth Katakana Conversion Characters (Off by Default)
+
+- **Pseudonym:** Kestrel
+- **Model:** Gemini 4 Hydrogen
+- **Status:** `COMPLETED`
+- **Branch / Base Commit:** `feature/katakana-conversion` (`2f4e4c8`)
+
+### Goal
+Add **Halfwidth Katakana** (`halfwidthKatakana`, 81 characters including 2-code-point dakuten/handakuten like `ｶﾞ` and `ﾊﾟ`) using the same desktop-oriented conversion pattern as fullwidth Katakana: turned **off by default** (`halfwidthKatakana: false`), toggleable on/off via Categories, and supporting multi-step IME intermediates (`F8` / `Space` / `Katakana` conversion).
+
+### Planned Steps
+- [x] Extend `KanaCategoryId` and `KanaCategoryConfig` (optional `count`) in `src/types/kana.ts`.
+- [x] Add `HALFWIDTH_KATAKANA_LIST`, `HALFWIDTH_KATAKANA_CHARACTERS`, `HALFWIDTH_KATAKANA_SET`, `HALFWIDTH_KATAKANA_INTERMEDIATE_MAP`, small halfwidth entries in `SMALL_KANA_MAP`, romaji entries in `KANA_ROMAJI_MAP`, `halfwidthKatakana` category configs, and `halfwidthKatakana: false` in `DEFAULT_ENABLED_CATEGORIES` in `src/constants/kanas.ts` (avoiding `.split('')` on multi-code-unit `ｶﾞ`/`ﾊﾟ` characters).
+- [x] Update `evaluateKanaInput` in `src/utils/srs.ts` to handle halfwidth katakana intermediates in `kana`, `romaji-ime`, `12-key`, and `gojuon` modes (and direct romaji in `romaji` mode).
+- [x] Update `calculateCoverage` / `computeGamificationStats` in `src/utils/gamification.ts`, `src/components/KanaCategorySwitches.tsx`, and `src/components/KanaInputTrainer.tsx`.
+- [x] Verify with `npx tsc --noEmit`, update `agents/Kestrel.md` to `COMPLETED`, and commit minimally with `Co-authored-by: Kestrel <Kestrel@users.noreply.github.com>`.
+
+### Changes Made
+- `src/types/kana.ts` — Added `'halfwidthKatakana'` to `KanaCategoryId` and optional `count?: number` to `KanaCategoryConfig`.
+- `src/constants/kanas.ts` — Added `HALFWIDTH_KATAKANA_LIST` (81 entries, preserving 2-code-unit `ｶﾞ`..`ﾊﾟ`), `HALFWIDTH_KATAKANA_CHARACTERS`, `HALFWIDTH_KATAKANA_SET`, `HALFWIDTH_KATAKANA_INTERMEDIATE_MAP`, small halfwidth entries (`ｧ`..`ｮ`) in `SMALL_KANA_MAP`, mirrored romaji mappings in `KANA_ROMAJI_MAP`, `halfwidthKatakana` category entries in `KANA_CATEGORIES` and `getKanaCategoriesForMode`, `halfwidthKatakana: false` in `DEFAULT_ENABLED_CATEGORIES`, and updated `CHARACTER_CATEGORY_MAP` + `allInputCharactersArray` to preserve multi-code-unit halfwidth strings.
+- `src/utils/srs.ts` — Unified Katakana and Halfwidth Katakana intermediate evaluation in `evaluateKanaInput`.
+- `src/utils/gamification.ts` & `src/components/KanaInputTrainer.tsx` — Scoped `calculateCoverage` to exclude Halfwidth Katakana unless `enabledCategories.halfwidthKatakana` is enabled.
+- `src/components/KanaCategorySwitches.tsx` — Used `cat.count ?? cat.characters.length` so `Halfwidth (ｶﾅ)` displays `(81)` and defaults to `false`.
+
+### Verification
+- `npx tsc --noEmit` — passed (exit code `0`).
+
+---
+
 ## 2026-12-26 — Add Katakana Conversion Characters (Desktop-Oriented, Off by Default)
 
 - **Pseudonym:** Kestrel

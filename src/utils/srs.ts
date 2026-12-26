@@ -5,6 +5,8 @@ import {
   MOBILE_INTERMEDIATE_MAP,
   KATAKANA_INTERMEDIATE_MAP,
   KATAKANA_CHARACTER_SET,
+  HALFWIDTH_KATAKANA_INTERMEDIATE_MAP,
+  HALFWIDTH_KATAKANA_SET,
   MOBILE_UNAVAILABLE_CHARACTERS,
   ROMAJI_UNAVAILABLE_CHARACTERS,
   ROMAJI_IME_UNAVAILABLE_CHARACTERS,
@@ -79,45 +81,45 @@ export function evaluateKanaInput(
 
   // 3. QWERTY Japanese IME (mobile & PC): auto-converts romaji sequences to kana.
   // While mid-sequence (e.g. 'k', 'sh', 'ts', 'n'), the trailing ASCII buffer is a valid prefix.
-  // For Katakana targets, both the ASCII buffer and the pre-conversion hiragana remain intermediate
-  // until the IME converts the character into Katakana (e.g. via F7 / Katakana / Space).
+  // For Katakana / Halfwidth Katakana targets, both the ASCII buffer and pre-conversion hiragana
+  // remain intermediate until the IME converts the character (e.g. via F7 / F8 / Katakana / Space).
+  const conversionIntermediates = KATAKANA_CHARACTER_SET.has(targetKana)
+    ? KATAKANA_INTERMEDIATE_MAP[targetKana]
+    : HALFWIDTH_KATAKANA_SET.has(targetKana)
+      ? HALFWIDTH_KATAKANA_INTERMEDIATE_MAP[targetKana]
+      : undefined;
+  const isConversionTarget = Boolean(conversionIntermediates);
+
   if (inputMode === 'romaji-ime') {
-    const isKatakanaTarget = KATAKANA_CHARACTER_SET.has(targetKana);
     const asciiMatch = inputValue.match(/[a-z',.\-\/\[\]]+$/i);
     const romajiBuf = asciiMatch ? asciiMatch[0].toLowerCase() : '';
     const validRomaji = KANA_ROMAJI_MAP[targetKana];
     if (romajiBuf && validRomaji) {
-      if (!isKatakanaTarget && validRomaji.includes(romajiBuf)) {
+      if (!isConversionTarget && validRomaji.includes(romajiBuf)) {
         return 'correct';
       }
       if (
-        (isKatakanaTarget && validRomaji.includes(romajiBuf)) ||
+        (isConversionTarget && validRomaji.includes(romajiBuf)) ||
         validRomaji.some((r) => r.startsWith(romajiBuf))
       ) {
         return 'intermediate';
       }
     }
-    if (isKatakanaTarget) {
-      const katakanaIntermediates = KATAKANA_INTERMEDIATE_MAP[targetKana];
-      if (
-        katakanaIntermediates &&
-        (katakanaIntermediates.includes(lastChar) || katakanaIntermediates.includes(normalizedTwo))
-      ) {
-        return 'intermediate';
-      }
+    if (
+      conversionIntermediates &&
+      (conversionIntermediates.includes(lastChar) || conversionIntermediates.includes(normalizedTwo))
+    ) {
+      return 'intermediate';
     }
     return 'wrong';
   }
 
   // 4. Check intermediate states for kana-based keyboards
-  if (KATAKANA_CHARACTER_SET.has(targetKana)) {
-    const katakanaIntermediates = KATAKANA_INTERMEDIATE_MAP[targetKana];
-    if (
-      katakanaIntermediates &&
-      (katakanaIntermediates.includes(lastChar) || katakanaIntermediates.includes(normalizedTwo))
-    ) {
-      return 'intermediate';
-    }
+  if (
+    conversionIntermediates &&
+    (conversionIntermediates.includes(lastChar) || conversionIntermediates.includes(normalizedTwo))
+  ) {
+    return 'intermediate';
   } else if (inputMode === '12-key' || inputMode === 'gojuon') {
     // 12-key flick & 50-sounds grid: base kana and cycling/modifier intermediates
     // (e.g. 'つ' -> 'っ' -> 'づ', 'は' -> 'ば' -> 'ぱ', 'あ' -> 'ぁ')

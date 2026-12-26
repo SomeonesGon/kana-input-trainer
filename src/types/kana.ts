@@ -26,7 +26,14 @@ export const INPUT_MODES: readonly InputMode[] = [
 /**
  * Valid category identifiers for grouping characters on a Kana keyboard.
  */
-export type KanaCategoryId = 'basic' | 'shift' | 'dakuten' | 'handakuten' | 'punctuation' | 'katakana';
+export type KanaCategoryId =
+  | 'basic'
+  | 'shift'
+  | 'dakuten'
+  | 'handakuten'
+  | 'punctuation'
+  | 'katakana'
+  | 'halfwidthKatakana';
 
 /**
  * Configuration schema for a kana character category switch.
@@ -38,6 +45,8 @@ export interface KanaCategoryConfig {
   label: string;
   /** String containing all characters in this category */
   characters: string;
+  /** Optional explicit character count when characters contain multi-code-unit sequences (e.g. ｶﾞ) */
+  count?: number;
   /** Short example string for tooltip or reference (e.g. 'ち, と...') */
   sample: string;
 }

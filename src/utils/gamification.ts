@@ -1,4 +1,8 @@
-import { allInputCharactersArray, KATAKANA_CHARACTER_SET } from '@/constants/kanas';
+import {
+  allInputCharactersArray,
+  KATAKANA_CHARACTER_SET,
+  HALFWIDTH_KATAKANA_SET,
+} from '@/constants/kanas';
 import {
   THEME_CONFIGS,
   FONT_CONFIGS,
@@ -84,19 +88,22 @@ export function getUnlockedRewardsForLevel(level: number): LevelRewards {
 
 /**
  * Calculates keyboard coverage statistics based on mastery stages.
- * Excludes Katakana conversion characters unless Katakana is enabled.
+ * Excludes Katakana & Halfwidth Katakana conversion characters unless enabled.
  */
 export function calculateCoverage(
   stages: Record<string, number>,
-  includeKatakana: boolean = false
+  includeKatakana: boolean = false,
+  includeHalfwidthKatakana: boolean = false
 ): {
   count: number;
   total: number;
   percent: number;
 } {
-  const activePool = includeKatakana
-    ? allInputCharactersArray
-    : allInputCharactersArray.filter((ch) => !KATAKANA_CHARACTER_SET.has(ch));
+  const activePool = allInputCharactersArray.filter((ch) => {
+    if (!includeKatakana && KATAKANA_CHARACTER_SET.has(ch)) return false;
+    if (!includeHalfwidthKatakana && HALFWIDTH_KATAKANA_SET.has(ch)) return false;
+    return true;
+  });
   const total = activePool.length;
   // Characters practiced and advanced at least to stage 1
   const count = activePool.filter((ch) => (stages[ch] ?? 0) > 0).length;
@@ -125,9 +132,10 @@ export function computeGamificationStats(
   stages: Record<string, number>,
   mistakes: Record<string, number>,
   speedCPM: number = 0,
-  includeKatakana: boolean = false
+  includeKatakana: boolean = false,
+  includeHalfwidthKatakana: boolean = false
 ): GamificationStats {
-  const coverage = calculateCoverage(stages, includeKatakana);
+  const coverage = calculateCoverage(stages, includeKatakana, includeHalfwidthKatakana);
   const accuracy = calculateAccuracy(charsAnswered, mistakes);
   const totalMistakes = Object.values(mistakes).reduce((sum, val) => sum + val, 0);
   const totalStages = Object.values(stages).reduce((sum, val) => sum + val, 0);

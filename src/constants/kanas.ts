@@ -82,6 +82,15 @@ export const SMALL_KANA_MAP: Record<string, { regular: string; label: string }> 
   'ャ': { regular: 'ヤ', label: 'small ャ (vs ヤ)' },
   'ュ': { regular: 'ユ', label: 'small ュ (vs ユ)' },
   'ョ': { regular: 'ヨ', label: 'small ョ (vs ヨ)' },
+  'ｧ': { regular: 'ｱ', label: 'small ｧ (vs ｱ)' },
+  'ｨ': { regular: 'ｲ', label: 'small ｨ (vs ｲ)' },
+  'ｩ': { regular: 'ｳ', label: 'small ｩ (vs ｳ)' },
+  'ｪ': { regular: 'ｴ', label: 'small ｪ (vs ｴ)' },
+  'ｫ': { regular: 'ｵ', label: 'small ｫ (vs ｵ)' },
+  'ｯ': { regular: 'ﾂ', label: 'small ｯ (sokuon, vs ﾂ)' },
+  'ｬ': { regular: 'ﾔ', label: 'small ｬ (vs ﾔ)' },
+  'ｭ': { regular: 'ﾕ', label: 'small ｭ (vs ﾕ)' },
+  'ｮ': { regular: 'ﾖ', label: 'small ｮ (vs ﾖ)' },
 };
 
 /**
@@ -315,6 +324,65 @@ for (const h of KATAKANA_SOURCE_HIRAGANA) {
   }
 }
 
+const HIRAGANA_TO_HALFWIDTH_BASE: Record<string, string> = {
+  'あ': 'ｱ', 'い': 'ｲ', 'う': 'ｳ', 'え': 'ｴ', 'お': 'ｵ',
+  'か': 'ｶ', 'き': 'ｷ', 'く': 'ｸ', 'け': 'ｹ', 'こ': 'ｺ',
+  'さ': 'ｻ', 'し': 'ｼ', 'す': 'ｽ', 'せ': 'ｾ', 'そ': 'ｿ',
+  'た': 'ﾀ', 'ち': 'ﾁ', 'つ': 'ﾂ', 'て': 'ﾃ', 'と': 'ﾄ',
+  'な': 'ﾅ', 'に': 'ﾆ', 'ぬ': 'ﾇ', 'ね': 'ﾈ', 'の': 'ﾉ',
+  'は': 'ﾊ', 'ひ': 'ﾋ', 'ふ': 'ﾌ', 'へ': 'ﾍ', 'ほ': 'ﾎ',
+  'ま': 'ﾏ', 'み': 'ﾐ', 'む': 'ﾑ', 'め': 'ﾒ', 'も': 'ﾓ',
+  'や': 'ﾔ', 'ゆ': 'ﾕ', 'よ': 'ﾖ',
+  'ら': 'ﾗ', 'り': 'ﾘ', 'る': 'ﾙ', 'れ': 'ﾚ', 'ろ': 'ﾛ',
+  'わ': 'ﾜ', 'を': 'ｦ', 'ん': 'ﾝ',
+  'ぁ': 'ｧ', 'ぃ': 'ｨ', 'ぅ': 'ｩ', 'ぇ': 'ｪ', 'ぉ': 'ｫ',
+  'っ': 'ｯ', 'ゃ': 'ｬ', 'ゅ': 'ｭ', 'ょ': 'ｮ',
+};
+
+function hiraganaToHalfwidthKatakana(h: string): string {
+  const direct = HIRAGANA_TO_HALFWIDTH_BASE[h];
+  if (direct) return direct;
+  const base = COMPOUND_KANA_BASE_MAP[h];
+  if (base) {
+    const hwBase = HIRAGANA_TO_HALFWIDTH_BASE[base] ?? base;
+    const mark = HANDAKUTEN_CHARACTERS.includes(h) ? 'ﾟ' : 'ﾞ';
+    return hwBase + mark;
+  }
+  return h;
+}
+
+/**
+ * Ordered list of all 81 Halfwidth Katakana characters (multi-code-unit strings for ｶﾞ..ﾊﾟ).
+ * Kept as an array so voiced/semi-voiced marks stay bound to their base character.
+ */
+export const HALFWIDTH_KATAKANA_LIST: string[] =
+  KATAKANA_SOURCE_HIRAGANA.split('').map(hiraganaToHalfwidthKatakana);
+
+export const HALFWIDTH_KATAKANA_CHARACTERS: string = HALFWIDTH_KATAKANA_LIST.join('');
+
+export const HALFWIDTH_KATAKANA_SET: Set<string> = new Set(HALFWIDTH_KATAKANA_LIST);
+
+/**
+ * Intermediate characters produced while typing a Halfwidth Katakana character prior
+ * to pressing the IME conversion key (e.g. F8 / Katakana / Space):
+ * includes hiragana intermediates, fullwidth katakana intermediates, and halfwidth unvoiced base.
+ */
+export const HALFWIDTH_KATAKANA_INTERMEDIATE_MAP: Record<string, string[]> = {};
+for (const h of KATAKANA_SOURCE_HIRAGANA) {
+  const k = hiraganaToKatakanaChar(h);
+  const hw = hiraganaToHalfwidthKatakana(h);
+  const intermediates = new Set<string>([k, ...(KATAKANA_INTERMEDIATE_MAP[k] ?? [])]);
+  if (hw.length > 1 && hw[0]) {
+    intermediates.add(hw[0]);
+  }
+  HALFWIDTH_KATAKANA_INTERMEDIATE_MAP[hw] = Array.from(intermediates);
+
+  const hiraganaRomaji = KANA_ROMAJI_MAP[h];
+  if (hiraganaRomaji) {
+    KANA_ROMAJI_MAP[hw] = hiraganaRomaji;
+  }
+}
+
 /**
  * Metadata configuration for each selectable quiz category switch.
  */
@@ -354,6 +422,13 @@ export const KANA_CATEGORIES: KanaCategoryConfig[] = [
     label: 'Katakana (カナ)',
     characters: KATAKANA_CHARACTERS,
     sample: 'アイウ...',
+  },
+  {
+    id: 'halfwidthKatakana',
+    label: 'Halfwidth (ｶﾅ)',
+    characters: HALFWIDTH_KATAKANA_CHARACTERS,
+    count: HALFWIDTH_KATAKANA_LIST.length,
+    sample: 'ｱｲｳ...',
   },
 ];
 
@@ -402,6 +477,13 @@ export function getKanaCategoriesForMode(inputMode: InputMode): KanaCategoryConf
         characters: KATAKANA_CHARACTERS,
         sample: 'アイウ...',
       },
+      {
+        id: 'halfwidthKatakana',
+        label: 'Halfwidth (ｶﾅ)',
+        characters: HALFWIDTH_KATAKANA_CHARACTERS,
+        count: HALFWIDTH_KATAKANA_LIST.length,
+        sample: 'ｱｲｳ...',
+      },
     ];
   }
 
@@ -442,6 +524,13 @@ export function getKanaCategoriesForMode(inputMode: InputMode): KanaCategoryConf
         label: 'Katakana (カナ)',
         characters: KATAKANA_CHARACTERS,
         sample: 'アイウ...',
+      },
+      {
+        id: 'halfwidthKatakana',
+        label: 'Halfwidth (ｶﾅ)',
+        characters: HALFWIDTH_KATAKANA_CHARACTERS,
+        count: HALFWIDTH_KATAKANA_LIST.length,
+        sample: 'ｱｲｳ...',
       },
     ];
   }
@@ -484,6 +573,13 @@ export function getKanaCategoriesForMode(inputMode: InputMode): KanaCategoryConf
         characters: KATAKANA_CHARACTERS,
         sample: 'アイウ...',
       },
+      {
+        id: 'halfwidthKatakana',
+        label: 'Halfwidth (ｶﾅ)',
+        characters: HALFWIDTH_KATAKANA_CHARACTERS,
+        count: HALFWIDTH_KATAKANA_LIST.length,
+        sample: 'ｱｲｳ...',
+      },
     ];
   }
 
@@ -524,6 +620,13 @@ export function getKanaCategoriesForMode(inputMode: InputMode): KanaCategoryConf
         label: 'Katakana (カナ)',
         characters: KATAKANA_CHARACTERS,
         sample: 'アイウ...',
+      },
+      {
+        id: 'halfwidthKatakana',
+        label: 'Halfwidth (ｶﾅ)',
+        characters: HALFWIDTH_KATAKANA_CHARACTERS,
+        count: HALFWIDTH_KATAKANA_LIST.length,
+        sample: 'ｱｲｳ...',
       },
     ];
   }
@@ -566,11 +669,18 @@ export function getKanaCategoriesForMode(inputMode: InputMode): KanaCategoryConf
       characters: KATAKANA_CHARACTERS,
       sample: 'アイウ...',
     },
+    {
+      id: 'halfwidthKatakana',
+      label: 'Halfwidth (ｶﾅ)',
+      characters: HALFWIDTH_KATAKANA_CHARACTERS,
+      count: HALFWIDTH_KATAKANA_LIST.length,
+      sample: 'ｱｲｳ...',
+    },
   ];
 }
 /**
  * Default category switch states: Hiragana & punctuation enabled by default;
- * Katakana conversion turned off by default (desktop-oriented, can be toggled on).
+ * Katakana & Halfwidth Katakana turned off by default (desktop-oriented, can be toggled on).
  */
 export const DEFAULT_ENABLED_CATEGORIES: Record<KanaCategoryId, boolean> = {
   basic: true,
@@ -579,6 +689,7 @@ export const DEFAULT_ENABLED_CATEGORIES: Record<KanaCategoryId, boolean> = {
   shift: true,
   punctuation: true,
   katakana: false,
+  halfwidthKatakana: false,
 };
 
 /**
@@ -586,15 +697,21 @@ export const DEFAULT_ENABLED_CATEGORIES: Record<KanaCategoryId, boolean> = {
  */
 export const CHARACTER_CATEGORY_MAP: Record<string, KanaCategoryId> = {};
 for (const category of KANA_CATEGORIES) {
-  for (const char of category.characters) {
-    CHARACTER_CATEGORY_MAP[char] = category.id;
+  if (category.id === 'halfwidthKatakana') {
+    for (const char of HALFWIDTH_KATAKANA_LIST) {
+      CHARACTER_CATEGORY_MAP[char] = 'halfwidthKatakana';
+    }
+  } else {
+    for (const char of category.characters) {
+      CHARACTER_CATEGORY_MAP[char] = category.id;
+    }
   }
 }
 
 /**
  * Complete ordered string of all characters that can be input on a Kana keyboard layout.
- * Includes basic kana, shift-modified kana, voiced (dakuten), semi-voiced (handakuten), and punctuation/symbols.
- * Total: 92 unique characters.
+ * Includes basic kana, shift-modified kana, voiced (dakuten), semi-voiced (handakuten),
+ * punctuation/symbols, fullwidth katakana, and halfwidth katakana.
  */
 export const ALL_KANA_INPUT_CHARACTERS_IN_ORDER =
   BASIC_KANA_CHARACTERS +
@@ -602,7 +719,8 @@ export const ALL_KANA_INPUT_CHARACTERS_IN_ORDER =
   DAKUTEN_CHARACTERS +
   HANDAKUTEN_CHARACTERS +
   PUNCTUATION_AND_SYMBOL_CHARACTERS +
-  KATAKANA_CHARACTERS;
+  KATAKANA_CHARACTERS +
+  HALFWIDTH_KATAKANA_CHARACTERS;
 
 /**
  * Backward-compatibility alias for ALL_KANA_INPUT_CHARACTERS_IN_ORDER.
@@ -610,9 +728,17 @@ export const ALL_KANA_INPUT_CHARACTERS_IN_ORDER =
 export const ALL_KANAS_IN_ORDER = ALL_KANA_INPUT_CHARACTERS_IN_ORDER;
 
 /**
- * Array of all input characters derived from ALL_KANA_INPUT_CHARACTERS_IN_ORDER.
+ * Array of all input characters (preserving multi-code-unit halfwidth katakana like ｶﾞ, ﾊﾟ).
  */
-export const allInputCharactersArray: string[] = ALL_KANA_INPUT_CHARACTERS_IN_ORDER.split('');
+export const allInputCharactersArray: string[] = [
+  ...BASIC_KANA_CHARACTERS.split(''),
+  ...SHIFT_MODIFIER_CHARACTERS.split(''),
+  ...DAKUTEN_CHARACTERS.split(''),
+  ...HANDAKUTEN_CHARACTERS.split(''),
+  ...PUNCTUATION_AND_SYMBOL_CHARACTERS.split(''),
+  ...KATAKANA_CHARACTERS.split(''),
+  ...HALFWIDTH_KATAKANA_LIST,
+];
 
 /**
  * Backward-compatibility alias for allInputCharactersArray.

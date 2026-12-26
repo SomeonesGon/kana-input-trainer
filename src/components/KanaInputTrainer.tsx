@@ -147,9 +147,17 @@ export default function KanaInputTrainer({
         state.stages,
         state.mistakes,
         speedCPM,
-        Boolean(state.enabledCategories.katakana)
+        Boolean(state.enabledCategories.katakana),
+        Boolean(state.enabledCategories.halfwidthKatakana)
       ),
-    [state.charsAnswered, state.stages, state.mistakes, speedCPM, state.enabledCategories.katakana]
+    [
+      state.charsAnswered,
+      state.stages,
+      state.mistakes,
+      speedCPM,
+      state.enabledCategories.katakana,
+      state.enabledCategories.halfwidthKatakana,
+    ]
   );
 
   const gamificationStats = useMemo(

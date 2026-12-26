@@ -66,7 +66,10 @@ export default function KanaCategorySwitches({
         hidden={isCollapsed}
       >
         {categories.map((cat) => {
-          const isEnabled = enabledCategories[cat.id] ?? (cat.id !== 'katakana');
+          const isEnabled =
+            enabledCategories[cat.id] ??
+            (cat.id !== 'katakana' && cat.id !== 'halfwidthKatakana');
+          const charCount = cat.count ?? cat.characters.length;
           // Prevent turning off the last remaining active category
           const isOnlyActive = isEnabled && enabledCount <= 1;
 
@@ -74,7 +77,7 @@ export default function KanaCategorySwitches({
             <div
               key={cat.id}
               className="form-check form-switch d-flex align-items-center justify-content-between ps-0 py-1"
-              title={`${cat.label} (${cat.characters.length} characters: ${cat.sample})`}
+              title={`${cat.label} (${charCount} characters: ${cat.sample})`}
             >
               <label
                 className={`form-check-label small user-select-none mb-0 ${isOnlyActive ? 'text-muted' : ''}`}
@@ -83,7 +86,7 @@ export default function KanaCategorySwitches({
               >
                 <span className="fw-medium text-dark"><SweepText>{cat.label}</SweepText></span>{' '}
                 <span className="text-muted" style={{ fontSize: '0.75rem' }}>
-                  <SweepText>{`(${cat.characters.length})`}</SweepText>
+                  <SweepText>{`(${charCount})`}</SweepText>
                 </span>
               </label>
               <input
