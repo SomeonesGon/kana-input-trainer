@@ -56,9 +56,12 @@ export function evaluateKanaInput(
     return 'none';
   }
 
+  const isCaseSensitiveRomajiTarget =
+    ROMAJI_ASCII_SET.has(targetKana) || ROMAJI_FULLWIDTH_SET.has(targetKana);
+
   // 1. Pure Romaji (ASCII input, no IME)
   if (inputMode === 'romaji') {
-    const normalized = inputValue.toLowerCase();
+    const normalized = isCaseSensitiveRomajiTarget ? inputValue : inputValue.toLowerCase();
     const validRomaji = KANA_ROMAJI_MAP[targetKana];
     if (validRomaji) {
       if (validRomaji.includes(normalized)) {
@@ -101,7 +104,11 @@ export function evaluateKanaInput(
 
   if (inputMode === 'romaji-ime') {
     const asciiMatch = inputValue.match(/[\x21-\x7e]+$/);
-    const romajiBuf = asciiMatch ? asciiMatch[0].toLowerCase() : '';
+    const romajiBuf = asciiMatch
+      ? isCaseSensitiveRomajiTarget
+        ? asciiMatch[0]
+        : asciiMatch[0].toLowerCase()
+      : '';
     const validRomaji = KANA_ROMAJI_MAP[targetKana];
     if (romajiBuf && validRomaji) {
       if (!isConversionTarget && validRomaji.includes(romajiBuf)) {
@@ -451,7 +458,7 @@ export function migrateLoadedState(
     if (typeof charDue === 'number') {
       // Repair stale global-index dueSteps on unseen (stage 0) characters from older saves
       dueSteps[char] =
-        (stages[char] ?? 0) === 0 && charDue > charsAnswered + 85
+        (stages[char] ?? 0) === 0 && charDue > charsAnswered + 95
           ? charsAnswered + localIdx
           : charDue;
     } else if (typeof charPrio === 'number') {

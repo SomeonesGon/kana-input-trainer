@@ -390,18 +390,19 @@ for (const h of KATAKANA_SOURCE_HIRAGANA) {
 }
 
 /**
- * Standard English-keyboard Romaji characters: letters (a-z), numbers (0-9), and symbols (68 chars).
+ * Standard English-keyboard Romaji characters: lowercase (a-z), uppercase (A-Z),
+ * numbers (0-9), and symbols (94 chars).
  */
 export const ROMAJI_ASCII_CHARACTERS =
-  'abcdefghijklmnopqrstuvwxyz0123456789!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~';
+  'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~';
 export const ROMAJI_ASCII_SET: Set<string> = new Set(ROMAJI_ASCII_CHARACTERS.split(''));
 
 /**
- * Fullwidth Romaji characters (ａ-ｚ, ０-９, ！-～, 68 chars, e.g. ｋ) produced by Japanese IME
+ * Fullwidth Romaji characters (ａ-ｚ, Ａ-Ｚ, ０-９, ！-～, 94 chars, e.g. ｋ) produced by Japanese IME
  * fullwidth alphanumeric mode or prior to converting back to normal ASCII characters.
  */
 export const ROMAJI_FULLWIDTH_CHARACTERS =
-  'ａｂｃｄｅｆｇｈｉｊｋｌｍｎｏｐｑｒｓｔｕｖｗｘｙｚ０１２３４５６７８９！＂＃＄％＆＇（）＊＋，－．／：；＜＝＞？＠［＼］＾＿｀｛｜｝～';
+  'ａｂｃｄｅｆｇｈｉｊｋｌｍｎｏｐｑｒｓｔｕｖｗｘｙｚＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯＰＱＲＳＴＵＶＷＸＹＺ０１２３４５６７８９！＂＃＄％＆＇（）＊＋，－．／：；＜＝＞？＠［＼］＾＿｀｛｜｝～';
 export const ROMAJI_FULLWIDTH_SET: Set<string> = new Set(ROMAJI_FULLWIDTH_CHARACTERS.split(''));
 
 /**
@@ -440,9 +441,11 @@ for (let i = 0; i < ROMAJI_ASCII_CHARACTERS.length; i++) {
   if (ascii && fw) {
     ROMAJI_ASCII_INTERMEDIATE_MAP[ascii] = [fw];
     const fwIntermediates = new Set<string>([ascii]);
-    const jisHiragana = JIS_KEY_TO_HIRAGANA[ascii];
+    const jisHiragana =
+      JIS_KEY_TO_HIRAGANA[ascii] ?? JIS_KEY_TO_HIRAGANA[ascii.toLowerCase()];
     if (jisHiragana) fwIntermediates.add(jisHiragana);
-    const romajiHiragana = ROMAJI_VOWEL_TO_HIRAGANA[ascii];
+    const romajiHiragana =
+      ROMAJI_VOWEL_TO_HIRAGANA[ascii] ?? ROMAJI_VOWEL_TO_HIRAGANA[ascii.toLowerCase()];
     if (romajiHiragana) fwIntermediates.add(romajiHiragana);
     ROMAJI_FULLWIDTH_INTERMEDIATE_MAP[fw] = Array.from(fwIntermediates);
     KANA_ROMAJI_MAP[ascii] = [ascii];
@@ -474,15 +477,15 @@ export const KANA_CATEGORY_GROUPS: KanaCategoryGroupConfig[] = [
 const ROMAJI_EXTRA_CATEGORIES: KanaCategoryConfig[] = [
   {
     id: 'romajiAscii',
-    label: 'Romaji (a-z, 0-9, ...)',
+    label: 'Romaji (a-z, A-Z, ...)',
     characters: ROMAJI_ASCII_CHARACTERS,
-    sample: 'a1!...',
+    sample: 'aA1!...',
   },
   {
     id: 'romajiFullwidth',
-    label: 'Fullwidth (ａ-ｚ, ０-９, ...)',
+    label: 'Fullwidth (ａ-ｚ, Ａ-Ｚ, ...)',
     characters: ROMAJI_FULLWIDTH_CHARACTERS,
-    sample: 'ａ１！...',
+    sample: 'ａＡ１！...',
   },
 ];
 
