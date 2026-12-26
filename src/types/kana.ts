@@ -26,7 +26,7 @@ export const INPUT_MODES: readonly InputMode[] = [
 /**
  * Valid category identifiers for grouping characters on a Kana keyboard.
  */
-export type KanaCategoryId = 'basic' | 'shift' | 'dakuten' | 'handakuten' | 'punctuation';
+export type KanaCategoryId = 'basic' | 'shift' | 'dakuten' | 'handakuten' | 'punctuation' | 'katakana';
 
 /**
  * Configuration schema for a kana character category switch.

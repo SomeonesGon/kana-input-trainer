@@ -1,4 +1,4 @@
-import { allInputCharactersArray } from '@/constants/kanas';
+import { allInputCharactersArray, KATAKANA_CHARACTER_SET } from '@/constants/kanas';
 import {
   THEME_CONFIGS,
   FONT_CONFIGS,
@@ -84,15 +84,22 @@ export function getUnlockedRewardsForLevel(level: number): LevelRewards {
 
 /**
  * Calculates keyboard coverage statistics based on mastery stages.
+ * Excludes Katakana conversion characters unless Katakana is enabled.
  */
-export function calculateCoverage(stages: Record<string, number>): {
+export function calculateCoverage(
+  stages: Record<string, number>,
+  includeKatakana: boolean = false
+): {
   count: number;
   total: number;
   percent: number;
 } {
-  const total = allInputCharactersArray.length;
+  const activePool = includeKatakana
+    ? allInputCharactersArray
+    : allInputCharactersArray.filter((ch) => !KATAKANA_CHARACTER_SET.has(ch));
+  const total = activePool.length;
   // Characters practiced and advanced at least to stage 1
-  const count = Object.values(stages).filter((stage) => stage > 0).length;
+  const count = activePool.filter((ch) => (stages[ch] ?? 0) > 0).length;
   const percent = total > 0 ? Math.round((count / total) * 100) : 0;
   return { count, total, percent };
 }
@@ -117,9 +124,10 @@ export function computeGamificationStats(
   charsAnswered: number,
   stages: Record<string, number>,
   mistakes: Record<string, number>,
-  speedCPM: number = 0
+  speedCPM: number = 0,
+  includeKatakana: boolean = false
 ): GamificationStats {
-  const coverage = calculateCoverage(stages);
+  const coverage = calculateCoverage(stages, includeKatakana);
   const accuracy = calculateAccuracy(charsAnswered, mistakes);
   const totalMistakes = Object.values(mistakes).reduce((sum, val) => sum + val, 0);
   const totalStages = Object.values(stages).reduce((sum, val) => sum + val, 0);

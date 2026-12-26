@@ -66,7 +66,7 @@ export default function KanaCategorySwitches({
         hidden={isCollapsed}
       >
         {categories.map((cat) => {
-          const isEnabled = enabledCategories[cat.id] ?? true;
+          const isEnabled = enabledCategories[cat.id] ?? (cat.id !== 'katakana');
           // Prevent turning off the last remaining active category
           const isOnlyActive = isEnabled && enabledCount <= 1;
 

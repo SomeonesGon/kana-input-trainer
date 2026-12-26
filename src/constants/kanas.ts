@@ -73,6 +73,15 @@ export const SMALL_KANA_MAP: Record<string, { regular: string; label: string }> 
   'ゃ': { regular: 'や', label: 'small ゃ (vs や)' },
   'ゅ': { regular: 'ゆ', label: 'small ゅ (vs ゆ)' },
   'ょ': { regular: 'よ', label: 'small ょ (vs よ)' },
+  'ァ': { regular: 'ア', label: 'small ァ (vs ア)' },
+  'ィ': { regular: 'イ', label: 'small ィ (vs イ)' },
+  'ゥ': { regular: 'ウ', label: 'small ゥ (vs ウ)' },
+  'ェ': { regular: 'エ', label: 'small ェ (vs エ)' },
+  'ォ': { regular: 'オ', label: 'small ォ (vs オ)' },
+  'ッ': { regular: 'ツ', label: 'small ッ (sokuon, vs ツ)' },
+  'ャ': { regular: 'ヤ', label: 'small ャ (vs ヤ)' },
+  'ュ': { regular: 'ユ', label: 'small ュ (vs ユ)' },
+  'ョ': { regular: 'ヨ', label: 'small ョ (vs ヨ)' },
 };
 
 /**
@@ -247,6 +256,66 @@ export const MOBILE_INTERMEDIATE_MAP: Record<string, string[]> = {
 };
 
 /**
+ * Converts a hiragana character (U+3041..U+3094) to its katakana counterpart.
+ */
+function hiraganaToKatakanaChar(ch: string): string {
+  const code = ch.charCodeAt(0);
+  if (code >= 0x3041 && code <= 0x3094) {
+    return String.fromCharCode(code + 0x60);
+  }
+  return ch;
+}
+
+const KATAKANA_SOURCE_HIRAGANA =
+  BASIC_KANA_CHARACTERS +
+  SHIFT_MODIFIER_CHARACTERS +
+  DAKUTEN_CHARACTERS +
+  HANDAKUTEN_CHARACTERS;
+
+/**
+ * Katakana conversion characters (81 characters: basic, small, voiced, semi-voiced).
+ * Designed for desktop IME conversion (typing hiragana then pressing a conversion key
+ * such as F7 / Space / Katakana); disabled by default so phones can keep it off.
+ */
+export const KATAKANA_CHARACTERS: string = KATAKANA_SOURCE_HIRAGANA.split('')
+  .map(hiraganaToKatakanaChar)
+  .join('');
+
+export const KATAKANA_CHARACTER_SET: Set<string> = new Set(KATAKANA_CHARACTERS.split(''));
+
+/**
+ * Intermediate characters produced while typing a Katakana character prior to
+ * pressing the IME Katakana conversion key (e.g. F7 / Katakana / Space):
+ * - Direct hiragana equivalent (e.g. 'あ' for 'ア', 'が' for 'ガ')
+ * - Any unvoiced/dakuten hiragana base (e.g. 'か' for 'ガ', 'は'/'ば' for 'パ')
+ * - Katakana unvoiced base in case the user converts before adding ゛/゜ (e.g. 'カ' for 'ガ')
+ */
+export const KATAKANA_INTERMEDIATE_MAP: Record<string, string[]> = {};
+for (const h of KATAKANA_SOURCE_HIRAGANA) {
+  const k = hiraganaToKatakanaChar(h);
+  const intermediates = new Set<string>([h]);
+  const compoundBase = COMPOUND_KANA_BASE_MAP[h];
+  if (compoundBase) {
+    intermediates.add(compoundBase);
+    intermediates.add(hiraganaToKatakanaChar(compoundBase));
+  }
+  const mobileIntermediates = MOBILE_INTERMEDIATE_MAP[h];
+  if (mobileIntermediates) {
+    for (const m of mobileIntermediates) {
+      intermediates.add(m);
+      intermediates.add(hiraganaToKatakanaChar(m));
+    }
+  }
+  KATAKANA_INTERMEDIATE_MAP[k] = Array.from(intermediates);
+
+  // Mirror romaji mappings so Pure Romaji & Romaji IME also recognize Katakana targets
+  const hiraganaRomaji = KANA_ROMAJI_MAP[h];
+  if (hiraganaRomaji) {
+    KANA_ROMAJI_MAP[k] = hiraganaRomaji;
+  }
+}
+
+/**
  * Metadata configuration for each selectable quiz category switch.
  */
 export const KANA_CATEGORIES: KanaCategoryConfig[] = [
@@ -279,6 +348,12 @@ export const KANA_CATEGORIES: KanaCategoryConfig[] = [
     label: 'Punctuation',
     characters: PUNCTUATION_AND_SYMBOL_CHARACTERS,
     sample: 'ー、。...',
+  },
+  {
+    id: 'katakana',
+    label: 'Katakana (カナ)',
+    characters: KATAKANA_CHARACTERS,
+    sample: 'アイウ...',
   },
 ];
 
@@ -321,6 +396,12 @@ export function getKanaCategoriesForMode(inputMode: InputMode): KanaCategoryConf
         characters: 'ー、。？…！〜',
         sample: 'ー、。...',
       },
+      {
+        id: 'katakana',
+        label: 'Katakana (カナ)',
+        characters: KATAKANA_CHARACTERS,
+        sample: 'アイウ...',
+      },
     ];
   }
 
@@ -355,6 +436,12 @@ export function getKanaCategoriesForMode(inputMode: InputMode): KanaCategoryConf
         label: 'Punctuation',
         characters: 'ー、。！',
         sample: 'ー、。！',
+      },
+      {
+        id: 'katakana',
+        label: 'Katakana (カナ)',
+        characters: KATAKANA_CHARACTERS,
+        sample: 'アイウ...',
       },
     ];
   }
@@ -391,6 +478,12 @@ export function getKanaCategoriesForMode(inputMode: InputMode): KanaCategoryConf
         characters: '',
         sample: 'N/A',
       },
+      {
+        id: 'katakana',
+        label: 'Katakana (カナ)',
+        characters: KATAKANA_CHARACTERS,
+        sample: 'アイウ...',
+      },
     ];
   }
 
@@ -425,6 +518,12 @@ export function getKanaCategoriesForMode(inputMode: InputMode): KanaCategoryConf
         label: 'Punctuation',
         characters: '',
         sample: 'N/A',
+      },
+      {
+        id: 'katakana',
+        label: 'Katakana (カナ)',
+        characters: KATAKANA_CHARACTERS,
+        sample: 'アイウ...',
       },
     ];
   }
@@ -461,10 +560,17 @@ export function getKanaCategoriesForMode(inputMode: InputMode): KanaCategoryConf
       characters: 'ー、。・「」゛゜',
       sample: 'ー、。...',
     },
+    {
+      id: 'katakana',
+      label: 'Katakana (カナ)',
+      characters: KATAKANA_CHARACTERS,
+      sample: 'アイウ...',
+    },
   ];
 }
 /**
- * Default category switch states: all categories enabled by default.
+ * Default category switch states: Hiragana & punctuation enabled by default;
+ * Katakana conversion turned off by default (desktop-oriented, can be toggled on).
  */
 export const DEFAULT_ENABLED_CATEGORIES: Record<KanaCategoryId, boolean> = {
   basic: true,
@@ -472,6 +578,7 @@ export const DEFAULT_ENABLED_CATEGORIES: Record<KanaCategoryId, boolean> = {
   handakuten: true,
   shift: true,
   punctuation: true,
+  katakana: false,
 };
 
 /**
@@ -494,7 +601,8 @@ export const ALL_KANA_INPUT_CHARACTERS_IN_ORDER =
   SHIFT_MODIFIER_CHARACTERS +
   DAKUTEN_CHARACTERS +
   HANDAKUTEN_CHARACTERS +
-  PUNCTUATION_AND_SYMBOL_CHARACTERS;
+  PUNCTUATION_AND_SYMBOL_CHARACTERS +
+  KATAKANA_CHARACTERS;
 
 /**
  * Backward-compatibility alias for ALL_KANA_INPUT_CHARACTERS_IN_ORDER.
