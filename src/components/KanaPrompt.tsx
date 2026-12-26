@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { SMALL_KANA_MAP } from '@/constants/kanas';
+import { HALFWIDTH_KATAKANA_SET, SMALL_KANA_MAP } from '@/constants/kanas';
 import SweepText from '@/components/SweepText';
 
 /** localStorage key used to remember that the user has already seen the small-kana notice. */
@@ -39,10 +39,22 @@ export default function KanaPrompt({
   transitionKey = 0,
   classicMode = false,
 }: KanaPromptProps) {
-  // Check if the current prompt character is a small kana
+  // Check if the current prompt or lookahead character is a small kana or halfwidth katakana
   const smallKanaInfo = currentKana ? SMALL_KANA_MAP[currentKana] : undefined;
   const isSmall = Boolean(smallKanaInfo);
-  const isLookaheadSmall = Boolean(lookaheadKanas && SMALL_KANA_MAP[lookaheadKanas[0] ?? '']);
+  const isHalfwidth = Boolean(currentKana && HALFWIDTH_KATAKANA_SET.has(currentKana));
+
+  const lookaheadFirst = lookaheadKanas
+    ? SMALL_KANA_MAP[lookaheadKanas]
+      ? lookaheadKanas
+      : (lookaheadKanas[0] ?? '')
+    : '';
+  const isLookaheadSmall = Boolean(
+    lookaheadKanas && (SMALL_KANA_MAP[lookaheadKanas] || SMALL_KANA_MAP[lookaheadFirst])
+  );
+  const isLookaheadHalfwidth = Boolean(
+    lookaheadKanas && HALFWIDTH_KATAKANA_SET.has(lookaheadKanas)
+  );
   const initialKeyRef = useRef<number>(transitionKey);
   const shouldAnimate = !classicMode && transitionKey !== initialKeyRef.current;
 
@@ -80,7 +92,12 @@ export default function KanaPrompt({
         <div className="kana-ghost">
           {'空' /* this is a placeholder so the next-question will be centered */}
         </div>
-        <div className={`kana-next-question ${isSmall ? 'is-small-kana' : ''}`}>
+        <div
+          className={`kana-next-question ${isSmall ? 'is-small-kana' : ''} ${
+            isHalfwidth ? 'is-halfwidth' : ''
+          }`}
+          title={isHalfwidth ? 'Halfwidth Katakana (半角)' : undefined}
+        >
           <span
             key={shouldAnimate ? `q-${transitionKey}` : 'q-static'}
             className={shouldAnimate ? 'kana-enter-from-preview' : undefined}
@@ -88,7 +105,18 @@ export default function KanaPrompt({
             <SweepText>{currentKana ?? ''}</SweepText>
           </span>
         </div>
-        <div className={`kana-questions-after ${isLookaheadSmall ? 'is-small-preview' : ''}`}>
+        <div
+          className={`kana-questions-after ${isLookaheadSmall ? 'is-small-preview' : ''} ${
+            isLookaheadHalfwidth ? 'is-halfwidth-preview' : ''
+          }`}
+          title={
+            isLookaheadHalfwidth
+              ? 'Next: Halfwidth Katakana (半角)'
+              : isLookaheadSmall
+                ? 'Next: Small Kana (小文字)'
+                : undefined
+          }
+        >
           <span
             key={shouldAnimate ? `p-${transitionKey}` : 'p-static'}
             className={shouldAnimate ? 'kana-preview-enter' : undefined}

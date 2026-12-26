@@ -1725,6 +1725,7 @@ html[data-theme="glyph"]::before {
 
 /* Base style for the active question */
 .kana-next-question {
+  position: relative;
   font-size: 5rem;
   line-height: 1.1;
   min-height: 5.5rem;
@@ -1748,16 +1749,118 @@ html[data-theme="glyph"]::before {
   transform: translateY(0.22em);
 }
 
+/* Distinctive styling for halfwidth katakana characters (ｱ, ｶﾞ, ｧ, etc.) */
+.kana-next-question.is-halfwidth {
+  min-height: 0;
+  border: 2px solid var(--border-focus);
+  border-radius: 12px;
+  padding: 0.04em 12px;
+  margin: 0 4px;
+  background-color: var(--bg-card-past);
+  box-shadow: 0 2px 10px var(--shadow-focus);
+}
+
+.kana-next-question.is-small-kana.is-halfwidth {
+  border: 2px dashed var(--small-kana-border);
+  background-color: var(--small-kana-bg);
+  box-shadow: 0 2px 8px var(--small-kana-shadow);
+  padding: 0.15em 16px;
+}
+
+.kana-next-question.is-halfwidth::after {
+  content: '半角';
+  position: absolute;
+  top: -0.6rem;
+  right: -0.5rem;
+  font-size: 0.65rem;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 0.18rem 0.38rem;
+  border-radius: 999px;
+  background-color: var(--bg-card);
+  color: var(--border-focus);
+  border: 1.5px solid var(--border-focus);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+  pointer-events: none;
+}
+
 .kana-questions-after {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 0.35rem;
   color: var(--lookahead-color);
 }
 
-/* Smaller size, subtle tint, and slight downward offset when the preview lookahead character is a small kana */
+/* Notable size, dashed badge, and micro-tag when the preview lookahead character is a small kana */
 .kana-questions-after.is-small-preview {
-  font-size: 2rem;
+  font-size: 1.7rem;
+  line-height: 1.1;
   color: var(--small-kana-color);
-  opacity: 0.72;
-  transform: translateY(0.25em);
+  background-color: var(--small-kana-bg);
+  border: 1.5px dashed var(--small-kana-border);
+  border-radius: 10px;
+  padding: 0.1em 0.35em;
+  box-shadow: 0 2px 6px var(--small-kana-shadow);
+  opacity: 0.95;
+  transform: translateY(0.18em);
+}
+
+.kana-questions-after.is-small-preview::after {
+  content: '小';
+  position: absolute;
+  top: -0.5rem;
+  right: -0.4rem;
+  font-size: 0.55rem;
+  line-height: 1;
+  font-weight: 700;
+  padding: 0.14rem 0.28rem;
+  border-radius: 999px;
+  background-color: var(--small-kana-bg);
+  color: var(--small-kana-color);
+  border: 1px solid var(--small-kana-border);
+  pointer-events: none;
+}
+
+/* Notable frame and 半角 micro-tag when the preview lookahead character is halfwidth katakana */
+.kana-questions-after.is-halfwidth-preview {
+  line-height: 1.1;
+  color: var(--text-primary);
+  background-color: var(--bg-card-past);
+  border: 1.5px solid var(--border-focus);
+  border-radius: 8px;
+  padding: 0.04em 0.3em;
+  box-shadow: 0 2px 6px var(--shadow-focus);
+  opacity: 0.95;
+}
+
+.kana-questions-after.is-halfwidth-preview::after {
+  content: '半角';
+  position: absolute;
+  top: -0.52rem;
+  right: -0.45rem;
+  font-size: 0.55rem;
+  line-height: 1;
+  font-weight: 700;
+  padding: 0.14rem 0.28rem;
+  border-radius: 999px;
+  background-color: var(--bg-card);
+  color: var(--border-focus);
+  border: 1px solid var(--border-focus);
+  pointer-events: none;
+}
+
+.kana-questions-after.is-small-preview.is-halfwidth-preview {
+  border: 1.5px dashed var(--small-kana-border);
+  background-color: var(--small-kana-bg);
+  color: var(--small-kana-color);
+  box-shadow: 0 2px 6px var(--small-kana-shadow);
+}
+
+.kana-questions-after.is-small-preview.is-halfwidth-preview::after {
+  content: '半小';
 }
 
 /* Snappy non-blocking transition when preview character advances into active prompt */
@@ -2577,7 +2680,7 @@ html[data-classic="true"] .font-sweep-char {
   }
 
   .kana-questions-after.is-small-preview {
-    font-size: 2.5rem;
+    font-size: 2rem;
   }
 
   .kana-input-trainer.is-android-input-focused .kana-stage-left,
@@ -2630,7 +2733,7 @@ html[data-classic="true"] .font-sweep-char {
   }
 
   .kana-input-trainer.is-android-input-focused .kana-questions-after.is-small-preview {
-    font-size: 3.5rem;
+    font-size: 2.5rem;
   }
 
   .kana-input-trainer.is-android-input-focused .kana-input-card {

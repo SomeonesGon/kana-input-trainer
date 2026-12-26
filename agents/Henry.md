@@ -1,5 +1,31 @@
 # Agent Log — Henry
 
+## 2026-12-26 — Highlight Halfwidth Katakana & Small Kana Preview in KanaPrompt
+
+- **Pseudonym:** Henry
+- **Model:** Gemini 4 Hydrogen
+- **Status:** `COMPLETED`
+- **Branch / Base Commit:** `feature/katakana-conversion` (`3d9fc5e`, continuing from Kestrel's `HANDOFF`)
+
+### Goal
+1. Make halfwidth katakana characters (`HALFWIDTH_KATAKANA_SET`) clearly recognizable both as the current active prompt (`.is-halfwidth`) and as the next-character preview (`.is-halfwidth-preview`), including 2-code-unit combinations (`ｶﾞ`, `ﾊﾟ`, `ｳﾞ`).
+2. Make small kana (`SMALL_KANA_MAP`) much more noticeable in the next-character preview (`.is-small-preview`).
+
+### Planned Steps
+- [x] Update `src/components/KanaPrompt.tsx` to detect `isHalfwidth`, `isLookaheadHalfwidth`, and `isLookaheadSmall` using `HALFWIDTH_KATAKANA_SET` and `SMALL_KANA_MAP`, applying `.is-halfwidth` and `.is-halfwidth-preview` classes.
+- [x] Style `.kana-next-question.is-halfwidth`, `.kana-questions-after.is-halfwidth-preview`, and enhanced `.kana-questions-after.is-small-preview` in `src/styles/globals.css` (without altering `.kana-prompt` height or causing layout shifts, and adjusting mobile / Android-focused rules cleanly).
+- [x] Verify with `npx tsc --noEmit` and `npm run build` (Node 20+), update `agents/Henry.md` to `COMPLETED`, and commit minimally with `Co-authored-by: Henry <Henry@users.noreply.github.com>`.
+
+### Changes Made
+- `src/components/KanaPrompt.tsx` — Imported `HALFWIDTH_KATAKANA_SET`, detected `isHalfwidth`, `isLookaheadHalfwidth`, and 2-code-unit-safe `isLookaheadSmall`, and applied `.is-halfwidth` / `.is-halfwidth-preview` classes + descriptive `title` attributes.
+- `src/styles/globals.css` — Added distinct solid accent-bordered frame + `半角` corner pill for `.kana-next-question.is-halfwidth` and `.kana-questions-after.is-halfwidth-preview`, combined `.is-small-kana.is-halfwidth` / `.is-small-preview.is-halfwidth-preview` (`半小`) styling, and upgraded `.kana-questions-after.is-small-preview` with a dashed amber box, `小` pill, higher opacity, and clearer mobile/Android sizing.
+
+### Verification
+- `npx tsc --noEmit` — passed (exit code `0`).
+- `npm run build` — passed (exit code `0`, Node `v26.13.1`).
+
+---
+
 ## 2026-12-01 — Hide Reference Content During Android Typing
 
 - **Pseudonym:** Henry
