@@ -1863,6 +1863,62 @@ html[data-theme="glyph"]::before {
   content: '半小';
 }
 
+/* Distinctive double-bordered frame and 全角 corner pill for fullwidth romaji (ａ-ｚ, ０-９, ！-～) */
+.kana-next-question.is-fullwidth {
+  min-height: 0;
+  border: 3px double var(--correct-border);
+  border-radius: 12px;
+  padding: 0.04em 14px;
+  margin: 0 4px;
+  background-color: var(--bg-card-past);
+  box-shadow: 0 2px 10px var(--shadow-focus);
+}
+
+.kana-next-question.is-fullwidth::after {
+  content: '全角';
+  position: absolute;
+  top: -0.6rem;
+  right: -0.5rem;
+  font-size: 0.65rem;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 0.18rem 0.38rem;
+  border-radius: 999px;
+  background-color: var(--bg-card);
+  color: var(--correct-past-text);
+  border: 1.5px solid var(--correct-border);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+  pointer-events: none;
+}
+
+.kana-questions-after.is-fullwidth-preview {
+  line-height: 1.1;
+  color: var(--text-primary);
+  background-color: var(--bg-card-past);
+  border: 3px double var(--correct-border);
+  border-radius: 8px;
+  padding: 0.04em 0.32em;
+  box-shadow: 0 2px 6px var(--shadow-focus);
+  opacity: 0.95;
+}
+
+.kana-questions-after.is-fullwidth-preview::after {
+  content: '全角';
+  position: absolute;
+  top: -0.52rem;
+  right: -0.45rem;
+  font-size: 0.55rem;
+  line-height: 1;
+  font-weight: 700;
+  padding: 0.14rem 0.28rem;
+  border-radius: 999px;
+  background-color: var(--bg-card);
+  color: var(--correct-past-text);
+  border: 1px solid var(--correct-border);
+  pointer-events: none;
+}
+
 /* Snappy non-blocking transition when preview character advances into active prompt */
 @keyframes kana-enter-from-preview {
   0% {

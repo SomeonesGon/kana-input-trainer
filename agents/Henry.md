@@ -1,5 +1,30 @@
 # Agent Log — Henry
 
+## 2026-12-26 — Highlight Fullwidth Romaji (`全角`) in Prompt and Preview
+
+- **Pseudonym:** Henry
+- **Model:** Gemini 4 Hydrogen
+- **Status:** `COMPLETED`
+- **Branch / Base Commit:** `feature/katakana-conversion` (`4b94805`)
+
+### Goal
+Make fullwidth romaji characters (`ROMAJI_FULLWIDTH_SET`: `ａ`–`ｚ`, `０`–`９`, `！`–`～`) clearly distinguishable from normal ASCII romaji both as the current active prompt (`.is-fullwidth`) and as the next-character preview (`.is-fullwidth-preview`).
+
+### Planned Steps
+- [x] Update `src/components/KanaPrompt.tsx` to detect `isFullwidthRomaji` and `isLookaheadFullwidthRomaji` via `ROMAJI_FULLWIDTH_SET` and apply `.is-fullwidth` / `.is-fullwidth-preview`.
+- [x] Style `.kana-next-question.is-fullwidth` and `.kana-questions-after.is-fullwidth-preview` (with `全角` corner pill) in `src/styles/globals.css`.
+- [x] Verify with `npx tsc --noEmit` and `npm run build`, update `agents/Henry.md` to `COMPLETED`, and commit minimally with `Co-authored-by: Henry <Henry@users.noreply.github.com>`.
+
+### Changes Made
+- `src/components/KanaPrompt.tsx` — Imported `ROMAJI_FULLWIDTH_SET`, detected `isFullwidthRomaji` and `isLookaheadFullwidthRomaji`, and applied `.is-fullwidth` / `.is-fullwidth-preview` classes + `title` tooltips.
+- `src/styles/globals.css` — Added double-bordered frame (`var(--correct-border)`) and `全角` corner pill for `.kana-next-question.is-fullwidth` and `.kana-questions-after.is-fullwidth-preview`.
+
+### Verification
+- `npx tsc --noEmit` — passed (exit code `0`).
+- `npm run build` — passed (exit code `0`, Node `v26.13.1`).
+
+---
+
 ## 2026-12-26 — Fix SRS Loop on `a, b, c` in Optional Categories
 
 - **Pseudonym:** Henry
