@@ -33,7 +33,23 @@ export type KanaCategoryId =
   | 'handakuten'
   | 'punctuation'
   | 'katakana'
-  | 'halfwidthKatakana';
+  | 'halfwidthKatakana'
+  | 'romajiAscii'
+  | 'romajiFullwidth';
+
+/**
+ * Group subdivider identifiers for organizing category switches in the UI.
+ */
+export type KanaCategoryGroupId = 'kana' | 'katakana' | 'romaji';
+
+/**
+ * Configuration schema for a category group subdivider.
+ */
+export interface KanaCategoryGroupConfig {
+  id: KanaCategoryGroupId;
+  label: string;
+  categoryIds: KanaCategoryId[];
+}
 
 /**
  * Configuration schema for a kana character category switch.
@@ -162,6 +178,8 @@ export type KanaAction =
   | { type: 'loadState'; state: Partial<KanaState> & { theme?: Theme; showKeyboard?: boolean; inputMode?: InputMode; settings?: KanaSettings } }
   /** Dispatched when toggling a category switch on or off */
   | { type: 'toggleCategory'; category: KanaCategoryId }
+  /** Dispatched when toggling an entire category group subdivider on or off */
+  | { type: 'toggleCategoryGroup'; categories: KanaCategoryId[] }
   /** Dispatched when replacing all category switch settings */
   | { type: 'setCategories'; categories: Record<KanaCategoryId, boolean> }
   /** Dispatched when updating user preferences (theme, showKeyboard) */

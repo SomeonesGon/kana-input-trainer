@@ -2007,7 +2007,7 @@ html[data-classic="true"] .kana-preview-enter {
     padding-bottom: 0.4rem !important;
   }
 
-  .kana-category-switches > .d-flex:last-child {
+  .kana-category-switches .kana-category-group-items {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.15rem 0.5rem !important;

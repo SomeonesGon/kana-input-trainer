@@ -1,5 +1,41 @@
 # Agent Log — Henry
 
+## 2026-12-26 — Group Category Subdividers, Katakana Extras, & Romaji Categories
+
+- **Pseudonym:** Henry
+- **Model:** Gemini 4 Hydrogen
+- **Status:** `COMPLETED`
+- **Branch / Base Commit:** `feature/katakana-conversion` (`a7fad7f`)
+
+### Goal
+1. Separate the category switches into 3 subdividers with whole-group enable/disable switches:
+   - **Kana Keyboard** (`basic`, `dakuten`, `handakuten`, `shift`, `punctuation`)
+   - **Katakana Extras** (`katakana`, `halfwidthKatakana`)
+   - **Romaji** (`romajiAscii` for `a`–`z`, `romajiFullwidth` for `ａ`–`ｚ` fullwidth conversion characters like `ｋ`)
+2. Keep Katakana Extras and Romaji categories off by default (including on phones / 12-key input) while allowing users to enable or disable individual categories or entire groups freely (preserving at least 1 active category).
+
+### Planned Steps
+- [x] Extend `KanaCategoryId`, `KanaCategoryGroupId`, `KanaCategoryGroupConfig`, and `KanaAction` (`toggleCategoryGroup`) in `src/types/kana.ts`.
+- [x] Add `ROMAJI_ASCII_*`, `ROMAJI_FULLWIDTH_*`, `KANA_CATEGORY_GROUPS`, `KANA_ROMAJI_MAP` entries, and `DEFAULT_ENABLED_CATEGORIES` updates in `src/constants/kanas.ts`.
+- [x] Update `evaluateKanaInput` in `src/utils/srs.ts` to support `romajiAscii` and `romajiFullwidth` (including IME intermediates like `k` <-> `ｋ`).
+- [x] Update `calculateCoverage` / `computeGamificationStats` in `src/utils/gamification.ts` and `useKanaState.ts` (`toggleCategoryGroup`).
+- [x] Update `src/components/KanaCategorySwitches.tsx`, `src/components/KanaInputTrainer.tsx`, and `src/styles/globals.css` with the 3 subdividers and group toggles.
+- [x] Verify with `npx tsc --noEmit` and `npm run build`, update `agents/Henry.md` to `COMPLETED`, and commit minimally with `Co-authored-by: Henry <Henry@users.noreply.github.com>`.
+
+### Changes Made
+- `src/types/kana.ts` — Added `'romajiAscii'` and `'romajiFullwidth'` to `KanaCategoryId`, `KanaCategoryGroupId`, `KanaCategoryGroupConfig`, and `{ type: 'toggleCategoryGroup'; categories: KanaCategoryId[] }` to `KanaAction`.
+- `src/constants/kanas.ts` — Added `ROMAJI_ASCII_CHARACTERS` (`a`–`z`), `ROMAJI_FULLWIDTH_CHARACTERS` (`ａ`–`ｚ`), `ROMAJI_ASCII_INTERMEDIATE_MAP`, `ROMAJI_FULLWIDTH_INTERMEDIATE_MAP`, `KANA_CATEGORY_GROUPS`, `ROMAJI_EXTRA_CATEGORIES`, `DEFAULT_ENABLED_CATEGORIES` (`romajiAscii: false`, `romajiFullwidth: false`), and included both in `ALL_KANA_INPUT_CHARACTERS_IN_ORDER` and `allInputCharactersArray`.
+- `src/utils/srs.ts` — Added `ROMAJI_FULLWIDTH_SET` and `ROMAJI_ASCII_SET` intermediate conversion handling in `evaluateKanaInput`.
+- `src/utils/gamification.ts` — Scoped `calculateCoverage` and `computeGamificationStats` to exclude `romajiAscii` and `romajiFullwidth` unless enabled.
+- `src/hooks/useKanaState.ts` — Added `toggleCategoryGroup` reducer action (guarding against leaving 0 active categories).
+- `src/components/KanaCategorySwitches.tsx`, `src/components/KanaInputTrainer.tsx`, & `src/styles/globals.css` — Grouped switches into **Kana Keyboard**, **Katakana Extras**, and **Romaji** subdividers with whole-group toggle switches and responsive mobile grid alignment.
+
+### Verification
+- `npx tsc --noEmit` — passed (exit code `0`).
+- `npm run build` — passed (exit code `0`, Node `v26.13.1`).
+
+---
+
 ## 2026-12-26 — Highlight Halfwidth Katakana & Small Kana Preview in KanaPrompt
 
 - **Pseudonym:** Henry

@@ -148,7 +148,9 @@ export default function KanaInputTrainer({
         state.mistakes,
         speedCPM,
         Boolean(state.enabledCategories.katakana),
-        Boolean(state.enabledCategories.halfwidthKatakana)
+        Boolean(state.enabledCategories.halfwidthKatakana),
+        Boolean(state.enabledCategories.romajiAscii),
+        Boolean(state.enabledCategories.romajiFullwidth)
       ),
     [
       state.charsAnswered,
@@ -157,6 +159,8 @@ export default function KanaInputTrainer({
       speedCPM,
       state.enabledCategories.katakana,
       state.enabledCategories.halfwidthKatakana,
+      state.enabledCategories.romajiAscii,
+      state.enabledCategories.romajiFullwidth,
     ]
   );
 
@@ -1165,6 +1169,7 @@ export default function KanaInputTrainer({
           <KanaCategorySwitches
             enabledCategories={state.enabledCategories}
             onToggle={(category) => dispatch({ type: 'toggleCategory', category })}
+            onToggleGroup={(categories) => dispatch({ type: 'toggleCategoryGroup', categories })}
             inputMode={inputMode}
             isCollapsed={areCategoriesCollapsed}
             onToggleCollapsed={() => setAreCategoriesCollapsed((collapsed) => !collapsed)}

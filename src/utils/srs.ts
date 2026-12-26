@@ -7,6 +7,10 @@ import {
   KATAKANA_CHARACTER_SET,
   HALFWIDTH_KATAKANA_INTERMEDIATE_MAP,
   HALFWIDTH_KATAKANA_SET,
+  ROMAJI_ASCII_INTERMEDIATE_MAP,
+  ROMAJI_ASCII_SET,
+  ROMAJI_FULLWIDTH_INTERMEDIATE_MAP,
+  ROMAJI_FULLWIDTH_SET,
   MOBILE_UNAVAILABLE_CHARACTERS,
   ROMAJI_UNAVAILABLE_CHARACTERS,
   ROMAJI_IME_UNAVAILABLE_CHARACTERS,
@@ -87,7 +91,11 @@ export function evaluateKanaInput(
     ? KATAKANA_INTERMEDIATE_MAP[targetKana]
     : HALFWIDTH_KATAKANA_SET.has(targetKana)
       ? HALFWIDTH_KATAKANA_INTERMEDIATE_MAP[targetKana]
-      : undefined;
+      : ROMAJI_FULLWIDTH_SET.has(targetKana)
+        ? ROMAJI_FULLWIDTH_INTERMEDIATE_MAP[targetKana]
+        : ROMAJI_ASCII_SET.has(targetKana)
+          ? ROMAJI_ASCII_INTERMEDIATE_MAP[targetKana]
+          : undefined;
   const isConversionTarget = Boolean(conversionIntermediates);
 
   if (inputMode === 'romaji-ime') {

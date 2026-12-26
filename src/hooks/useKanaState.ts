@@ -109,6 +109,31 @@ export default function useKanaState(): [KanaState, Dispatch<KanaAction>, number
         };
       }
 
+      case 'toggleCategoryGroup': {
+        const groupSet = new Set(action.categories);
+        const allEnabled = action.categories.every((id) => Boolean(state.enabledCategories[id]));
+        const nextValue = !allEnabled;
+
+        if (!nextValue) {
+          const remainingEnabled = Object.entries(state.enabledCategories).some(
+            ([id, enabled]) => enabled && !groupSet.has(id as KanaCategoryId)
+          );
+          if (!remainingEnabled) {
+            return state;
+          }
+        }
+
+        const newEnabledCategories = { ...state.enabledCategories };
+        for (const id of action.categories) {
+          newEnabledCategories[id] = nextValue;
+        }
+
+        return {
+          ...state,
+          enabledCategories: newEnabledCategories,
+        };
+      }
+
       case 'setCategories': {
         return {
           ...state,

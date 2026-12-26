@@ -1,4 +1,10 @@
-import { KanaState, KanaCategoryId, KanaCategoryConfig, InputMode } from '@/types/kana';
+import {
+  KanaState,
+  KanaCategoryId,
+  KanaCategoryConfig,
+  KanaCategoryGroupConfig,
+  InputMode,
+} from '@/types/kana';
 
 /**
  * Number of upcoming kana characters shown ahead of the current active prompt.
@@ -384,6 +390,74 @@ for (const h of KATAKANA_SOURCE_HIRAGANA) {
 }
 
 /**
+ * Standard lowercase English-keyboard Romaji characters (a-z, 26 characters).
+ */
+export const ROMAJI_ASCII_CHARACTERS = 'abcdefghijklmnopqrstuvwxyz';
+export const ROMAJI_ASCII_SET: Set<string> = new Set(ROMAJI_ASCII_CHARACTERS.split(''));
+
+/**
+ * Fullwidth Romaji characters (ａ-ｚ, 26 characters, e.g. ｋ) produced by Japanese IME
+ * fullwidth alphanumeric mode or prior to converting back to normal ASCII characters.
+ */
+export const ROMAJI_FULLWIDTH_CHARACTERS = 'ａｂｃｄｅｆｇｈｉｊｋｌｍｎｏｐｑｒｓｔｕｖｗｘｙｚ';
+export const ROMAJI_FULLWIDTH_SET: Set<string> = new Set(ROMAJI_FULLWIDTH_CHARACTERS.split(''));
+
+/**
+ * Intermediate mappings between normal ASCII romaji and fullwidth romaji:
+ * - Typing 'ｋ' on an IME before converting back to 'k' is an intermediate for 'k'.
+ * - Typing 'k' on an IME before converting to 'ｋ' is an intermediate for 'ｋ'.
+ */
+export const ROMAJI_ASCII_INTERMEDIATE_MAP: Record<string, string[]> = {};
+export const ROMAJI_FULLWIDTH_INTERMEDIATE_MAP: Record<string, string[]> = {};
+
+for (let i = 0; i < ROMAJI_ASCII_CHARACTERS.length; i++) {
+  const ascii = ROMAJI_ASCII_CHARACTERS[i];
+  const fw = ROMAJI_FULLWIDTH_CHARACTERS[i];
+  if (ascii && fw) {
+    ROMAJI_ASCII_INTERMEDIATE_MAP[ascii] = [fw];
+    ROMAJI_FULLWIDTH_INTERMEDIATE_MAP[fw] = [ascii];
+    KANA_ROMAJI_MAP[ascii] = [ascii];
+    KANA_ROMAJI_MAP[fw] = [ascii];
+  }
+}
+
+/**
+ * Group subdividers organizing category switches in the UI.
+ */
+export const KANA_CATEGORY_GROUPS: KanaCategoryGroupConfig[] = [
+  {
+    id: 'kana',
+    label: 'Kana Keyboard',
+    categoryIds: ['basic', 'dakuten', 'handakuten', 'shift', 'punctuation'],
+  },
+  {
+    id: 'katakana',
+    label: 'Katakana Extras',
+    categoryIds: ['katakana', 'halfwidthKatakana'],
+  },
+  {
+    id: 'romaji',
+    label: 'Romaji',
+    categoryIds: ['romajiAscii', 'romajiFullwidth'],
+  },
+];
+
+const ROMAJI_EXTRA_CATEGORIES: KanaCategoryConfig[] = [
+  {
+    id: 'romajiAscii',
+    label: 'Romaji (a-z)',
+    characters: ROMAJI_ASCII_CHARACTERS,
+    sample: 'abc...',
+  },
+  {
+    id: 'romajiFullwidth',
+    label: 'Fullwidth (ａ-ｚ)',
+    characters: ROMAJI_FULLWIDTH_CHARACTERS,
+    sample: 'ａｂｋ...',
+  },
+];
+
+/**
  * Metadata configuration for each selectable quiz category switch.
  */
 export const KANA_CATEGORIES: KanaCategoryConfig[] = [
@@ -430,6 +504,7 @@ export const KANA_CATEGORIES: KanaCategoryConfig[] = [
     count: HALFWIDTH_KATAKANA_LIST.length,
     sample: 'ｱｲｳ...',
   },
+  ...ROMAJI_EXTRA_CATEGORIES,
 ];
 
 /**
@@ -484,6 +559,7 @@ export function getKanaCategoriesForMode(inputMode: InputMode): KanaCategoryConf
         count: HALFWIDTH_KATAKANA_LIST.length,
         sample: 'ｱｲｳ...',
       },
+      ...ROMAJI_EXTRA_CATEGORIES,
     ];
   }
 
@@ -532,6 +608,7 @@ export function getKanaCategoriesForMode(inputMode: InputMode): KanaCategoryConf
         count: HALFWIDTH_KATAKANA_LIST.length,
         sample: 'ｱｲｳ...',
       },
+      ...ROMAJI_EXTRA_CATEGORIES,
     ];
   }
 
@@ -580,6 +657,7 @@ export function getKanaCategoriesForMode(inputMode: InputMode): KanaCategoryConf
         count: HALFWIDTH_KATAKANA_LIST.length,
         sample: 'ｱｲｳ...',
       },
+      ...ROMAJI_EXTRA_CATEGORIES,
     ];
   }
 
@@ -628,6 +706,7 @@ export function getKanaCategoriesForMode(inputMode: InputMode): KanaCategoryConf
         count: HALFWIDTH_KATAKANA_LIST.length,
         sample: 'ｱｲｳ...',
       },
+      ...ROMAJI_EXTRA_CATEGORIES,
     ];
   }
 
@@ -676,11 +755,13 @@ export function getKanaCategoriesForMode(inputMode: InputMode): KanaCategoryConf
       count: HALFWIDTH_KATAKANA_LIST.length,
       sample: 'ｱｲｳ...',
     },
+    ...ROMAJI_EXTRA_CATEGORIES,
   ];
 }
 /**
  * Default category switch states: Hiragana & punctuation enabled by default;
- * Katakana & Halfwidth Katakana turned off by default (desktop-oriented, can be toggled on).
+ * Katakana Extras and Romaji categories turned off by default (including on phones/12-key),
+ * and can be freely re-enabled individually or as a whole group.
  */
 export const DEFAULT_ENABLED_CATEGORIES: Record<KanaCategoryId, boolean> = {
   basic: true,
@@ -690,6 +771,8 @@ export const DEFAULT_ENABLED_CATEGORIES: Record<KanaCategoryId, boolean> = {
   punctuation: true,
   katakana: false,
   halfwidthKatakana: false,
+  romajiAscii: false,
+  romajiFullwidth: false,
 };
 
 /**
@@ -720,7 +803,9 @@ export const ALL_KANA_INPUT_CHARACTERS_IN_ORDER =
   HANDAKUTEN_CHARACTERS +
   PUNCTUATION_AND_SYMBOL_CHARACTERS +
   KATAKANA_CHARACTERS +
-  HALFWIDTH_KATAKANA_CHARACTERS;
+  HALFWIDTH_KATAKANA_CHARACTERS +
+  ROMAJI_ASCII_CHARACTERS +
+  ROMAJI_FULLWIDTH_CHARACTERS;
 
 /**
  * Backward-compatibility alias for ALL_KANA_INPUT_CHARACTERS_IN_ORDER.
@@ -738,6 +823,8 @@ export const allInputCharactersArray: string[] = [
   ...PUNCTUATION_AND_SYMBOL_CHARACTERS.split(''),
   ...KATAKANA_CHARACTERS.split(''),
   ...HALFWIDTH_KATAKANA_LIST,
+  ...ROMAJI_ASCII_CHARACTERS.split(''),
+  ...ROMAJI_FULLWIDTH_CHARACTERS.split(''),
 ];
 
 /**

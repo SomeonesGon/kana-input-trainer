@@ -2,6 +2,8 @@ import {
   allInputCharactersArray,
   KATAKANA_CHARACTER_SET,
   HALFWIDTH_KATAKANA_SET,
+  ROMAJI_ASCII_SET,
+  ROMAJI_FULLWIDTH_SET,
 } from '@/constants/kanas';
 import {
   THEME_CONFIGS,
@@ -88,12 +90,14 @@ export function getUnlockedRewardsForLevel(level: number): LevelRewards {
 
 /**
  * Calculates keyboard coverage statistics based on mastery stages.
- * Excludes Katakana & Halfwidth Katakana conversion characters unless enabled.
+ * Excludes optional extra categories (Katakana, Halfwidth Katakana, Romaji) unless enabled.
  */
 export function calculateCoverage(
   stages: Record<string, number>,
   includeKatakana: boolean = false,
-  includeHalfwidthKatakana: boolean = false
+  includeHalfwidthKatakana: boolean = false,
+  includeRomajiAscii: boolean = false,
+  includeRomajiFullwidth: boolean = false
 ): {
   count: number;
   total: number;
@@ -102,6 +106,8 @@ export function calculateCoverage(
   const activePool = allInputCharactersArray.filter((ch) => {
     if (!includeKatakana && KATAKANA_CHARACTER_SET.has(ch)) return false;
     if (!includeHalfwidthKatakana && HALFWIDTH_KATAKANA_SET.has(ch)) return false;
+    if (!includeRomajiAscii && ROMAJI_ASCII_SET.has(ch)) return false;
+    if (!includeRomajiFullwidth && ROMAJI_FULLWIDTH_SET.has(ch)) return false;
     return true;
   });
   const total = activePool.length;
@@ -133,9 +139,17 @@ export function computeGamificationStats(
   mistakes: Record<string, number>,
   speedCPM: number = 0,
   includeKatakana: boolean = false,
-  includeHalfwidthKatakana: boolean = false
+  includeHalfwidthKatakana: boolean = false,
+  includeRomajiAscii: boolean = false,
+  includeRomajiFullwidth: boolean = false
 ): GamificationStats {
-  const coverage = calculateCoverage(stages, includeKatakana, includeHalfwidthKatakana);
+  const coverage = calculateCoverage(
+    stages,
+    includeKatakana,
+    includeHalfwidthKatakana,
+    includeRomajiAscii,
+    includeRomajiFullwidth
+  );
   const accuracy = calculateAccuracy(charsAnswered, mistakes);
   const totalMistakes = Object.values(mistakes).reduce((sum, val) => sum + val, 0);
   const totalStages = Object.values(stages).reduce((sum, val) => sum + val, 0);
