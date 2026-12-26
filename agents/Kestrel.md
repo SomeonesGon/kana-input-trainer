@@ -1,5 +1,32 @@
 # Agent Log — Kestrel
 
+## 2026-12-26 — Handoff Summary (Katakana & Halfwidth Katakana Conversion)
+
+- **Pseudonym:** Kestrel
+- **Model:** Gemini 4 Hydrogen
+- **Status:** `HANDOFF`
+- **Branch / Base Commit:** `feature/katakana-conversion` (`7c9df14`, branched from `develop` at `6c66852`)
+
+### Goal
+Hand off `feature/katakana-conversion` cleanly so any incoming agent can verify, test in a browser/IME session, or merge into `develop` when ready.
+
+### Summary of Completed Work on This Branch
+- Fast-forwarded `develop` from `main` (`6c66852`) before branching `feature/katakana-conversion`.
+- `2f4e4c8` (`feat(kana): add katakana conversion characters (off by default)`): Added 81 fullwidth Katakana characters (`katakana` category, off by default), `KATAKANA_INTERMEDIATE_MAP`, small katakana `SMALL_KANA_MAP` entries, mirrored `KANA_ROMAJI_MAP` entries, `evaluateKanaInput` intermediate handling, and `calculateCoverage` scoping.
+- `7c9df14` (`feat(kana): add halfwidth katakana conversion characters (off by default)`): Added 81 halfwidth Katakana characters (`halfwidthKatakana` category, off by default, preserving 2-code-unit `ｶﾞ`..`ﾊﾟ` strings in `HALFWIDTH_KATAKANA_LIST` and `allInputCharactersArray`), `HALFWIDTH_KATAKANA_INTERMEDIATE_MAP`, small halfwidth `ｧ`–`ｮ` entries, `KanaCategoryConfig.count`, and unified `evaluateKanaInput` + `calculateCoverage` handling.
+
+### Remaining / Handoff Notes
+- **Runtime / IME Testing Pending**: `npm run dev` and `npm run build` could not run in the previous shell because `/usr/bin/node` was `v18.19.1` (Next.js 16 requires Node.js `>=20.9.0`). Once running under Node 20+:
+  - Verify toggling `Katakana (カナ)` and `Halfwidth (ｶﾅ)` in **Categories** (both default to `false` so mobile/phone users stay on Hiragana unless enabled).
+  - Smoke-test Japanese desktop IME conversion (`F7` for fullwidth Katakana, `F8` for halfwidth Katakana, `Space`/`Katakana` key) in both `kana` and `romaji-ime` modes, especially 2-code-unit halfwidth voiced/semi-voiced targets (`ｶﾞ`, `ﾊﾟ`, `ｳﾞ`).
+- **Branch State**: Working tree is clean on `feature/katakana-conversion`; not yet merged into `develop` or pushed to `origin`. Follow `agents/README.md` Section 5 & 6 when merging and cleaning up.
+
+### Verification
+- `npx tsc --noEmit` — passed after final code commit `7c9df14` (exit code `0`).
+- `npm run build` / `npm run dev` — blocked on Node.js `v18.19.1` in this environment (`>=20.9.0` required).
+
+---
+
 ## 2026-12-26 — Add Halfwidth Katakana Conversion Characters (Off by Default)
 
 - **Pseudonym:** Kestrel
