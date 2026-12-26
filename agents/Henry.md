@@ -1,5 +1,30 @@
 # Agent Log — Henry
 
+## 2026-12-26 — Fix SRS Loop on `a, b, c` in Optional Categories
+
+- **Pseudonym:** Henry
+- **Model:** Gemini 4 Hydrogen
+- **Status:** `COMPLETED`
+- **Branch / Base Commit:** `feature/katakana-conversion` (`f7604e0`)
+
+### Goal
+Fix the bug where enabling an optional category later in `allInputCharactersArray` (such as `romajiAscii` `a, b, c...` at indices `251+`) caused `a, b, c` to loop indefinitely because their `newDueStep` (`charsAnswered + 3`) remained lower than `d..z`'s global-index `initialDueSteps` (`254+`).
+
+### Planned Steps
+- [x] Add per-category `CATEGORY_LOCAL_INDEX` in `src/constants/kanas.ts` and initialize `initialDueSteps` using local category indices (`0, 1, 2, ...`) instead of global array indices.
+- [x] Update `migrateLoadedState` in `src/utils/srs.ts` to assign `charsAnswered + CATEGORY_LOCAL_INDEX[char]` for new characters and normalize stale high `dueSteps` on unseen (`stage === 0`) characters in existing saves.
+- [x] Verify with `npx tsc --noEmit` and `npm run build`, update `agents/Henry.md` to `COMPLETED`, and commit minimally with `Co-authored-by: Henry <Henry@users.noreply.github.com>`.
+
+### Changes Made
+- `src/constants/kanas.ts` — Added `CATEGORY_LOCAL_INDEX` (0-based per category) and updated `initialDueSteps` to use `CATEGORY_LOCAL_INDEX[key]` instead of global `allInputCharactersArray` indices.
+- `src/utils/srs.ts` — Updated `migrateLoadedState` to use `CATEGORY_LOCAL_INDEX[char]` for missing characters and reset stale high `dueSteps` (`> charsAnswered + 85`) on unseen (`stage === 0`) characters in existing saves.
+
+### Verification
+- `npx tsc --noEmit` — passed (exit code `0`).
+- `npm run build` — passed (exit code `0`, Node `v26.13.1`).
+
+---
+
 ## 2026-12-26 — Add Numbers & Symbols to Romaji and Fullwidth Romaji Categories
 
 - **Pseudonym:** Henry

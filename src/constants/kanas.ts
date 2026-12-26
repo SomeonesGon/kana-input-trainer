@@ -805,17 +805,23 @@ export const DEFAULT_ENABLED_CATEGORIES: Record<KanaCategoryId, boolean> = {
 };
 
 /**
- * Fast lookup map from any individual character to its respective KanaCategoryId.
+ * Fast lookup map from any individual character to its respective KanaCategoryId,
+ * plus its 0-based index within that category so optional categories never start
+ * with artificially inflated dueSteps.
  */
 export const CHARACTER_CATEGORY_MAP: Record<string, KanaCategoryId> = {};
+export const CATEGORY_LOCAL_INDEX: Record<string, number> = {};
 for (const category of KANA_CATEGORIES) {
+  let localIdx = 0;
   if (category.id === 'halfwidthKatakana') {
     for (const char of HALFWIDTH_KATAKANA_LIST) {
       CHARACTER_CATEGORY_MAP[char] = 'halfwidthKatakana';
+      CATEGORY_LOCAL_INDEX[char] = localIdx++;
     }
   } else {
     for (const char of category.characters) {
       CHARACTER_CATEGORY_MAP[char] = category.id;
+      CATEGORY_LOCAL_INDEX[char] = localIdx++;
     }
   }
 }
@@ -870,11 +876,11 @@ export const initialStages: Record<string, number> = allInputCharactersArray.red
 );
 
 /**
- * Initial due steps staggered across the character array so that items
- * are introduced progressively in touch-typing order.
+ * Initial due steps staggered per-category (0, 1, 2, ...) so items are introduced
+ * progressively within any enabled category without looping early characters.
  */
 export const initialDueSteps: Record<string, number> = allInputCharactersArray.reduce(
-  (acc, key, i) => ({ ...acc, [key]: i }),
+  (acc, key) => ({ ...acc, [key]: CATEGORY_LOCAL_INDEX[key] ?? 0 }),
   {}
 );
 

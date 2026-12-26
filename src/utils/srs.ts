@@ -1,6 +1,7 @@
 import {
   LOOKAHEAD,
   CHARACTER_CATEGORY_MAP,
+  CATEGORY_LOCAL_INDEX,
   COMPOUND_KANA_BASE_MAP,
   MOBILE_INTERMEDIATE_MAP,
   KATAKANA_INTERMEDIATE_MAP,
@@ -444,14 +445,19 @@ export function migrateLoadedState(
   for (let i = 0; i < allInputCharactersArray.length; i++) {
     const char = allInputCharactersArray[i];
     if (!char) continue;
+    const localIdx = CATEGORY_LOCAL_INDEX[char] ?? 0;
     const charDue = loadedDueSteps?.[char];
     const charPrio = loadedPriority[char];
     if (typeof charDue === 'number') {
-      dueSteps[char] = charDue;
+      // Repair stale global-index dueSteps on unseen (stage 0) characters from older saves
+      dueSteps[char] =
+        (stages[char] ?? 0) === 0 && charDue > charsAnswered + 85
+          ? charsAnswered + localIdx
+          : charDue;
     } else if (typeof charPrio === 'number') {
       dueSteps[char] = charsAnswered + Math.max(0, Math.floor(charPrio / 5));
     } else {
-      dueSteps[char] = charsAnswered + i;
+      dueSteps[char] = charsAnswered + localIdx;
     }
   }
 
