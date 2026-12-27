@@ -4,7 +4,13 @@ import {
   HALFWIDTH_KATAKANA_SET,
   ROMAJI_ASCII_SET,
   ROMAJI_FULLWIDTH_SET,
+  KANA_CATEGORIES,
+  HALFWIDTH_KATAKANA_LIST,
+  getKanaCategoriesForMode,
 } from '@/constants/kanas';
+import { InputMode, KanaCategoryId, PromptMode } from '@/types/kana';
+import { buildStringPools } from '@/utils/stringPrompts';
+import { isCharacterEnabled } from '@/utils/srs';
 import {
   THEME_CONFIGS,
   FONT_CONFIGS,
@@ -28,6 +34,12 @@ export interface GamificationStats {
   totalMistakes: number;
   speedCPM: number;
   speedWPM: number;
+  /** Highest level currently allowed by progression gates (null when not capped). */
+  levelCap: number | null;
+  /** Short hint shown when the level is capped by a progression gate. */
+  levelCapHint: string | null;
+  /** Coverage of the Kana Keyboard categories (stage > 0), in percent. */
+  kanaKeyboardCoveragePercent: number;
 }
 
 /**
@@ -54,31 +66,175 @@ export interface LevelRewards {
  * Level 11: 46000 - 58000 XP (Arctic Aurora)
  * Level 12: 58000 - 70000 XP (Solar Flare)
  * Level 13: 70000 - 82000 XP (Abyssal Current)
- * Level 14+: Master Ranks (xp steps of 12000 per level)
+ * Level 14: 82000 - 94000 XP (Titanium Forge)
+ * Level 15: 94000 - 106000 XP (Cobalt Storm)
+ * Level 16: 106000 - 118000 XP (Amethyst Cavern)
+ * Level 17: 118000 - 130000 XP (Obsidian Glass)
+ * Level 18: 130000 - 142000 XP (Phoenix Ember)
+ * Level 19: 142000 - 154000 XP (Celestial Throne)
+ * Level 20: 154000+ XP (Zenith Master)
  * Highest streak tier (80 correct): Glyph Signal theme
+ *
+ * Progression gates:
+ * - Level 10 requires full coverage of the Kana Keyboard categories (level is capped at 9 before that).
+ * - Levels above 10 require progress made in the Short Strings mode.
  */
 export const LEVEL_THRESHOLDS = [
-  0,      // Level 1
-  500,    // Level 2
-  1500,   // Level 3
-  3000,   // Level 4
-  5500,   // Level 5
-  9000,   // Level 6
-  13500,  // Level 7
-  19000,  // Level 8
-  26000,  // Level 9
-  35000,  // Level 10
-  46000,  // Level 11
-  58000,  // Level 12
-  70000,  // Level 13
-  82000,  // Level 14
+  0,       // Level 1
+  500,     // Level 2
+  1500,    // Level 3
+  3000,    // Level 4
+  5500,    // Level 5
+  9000,    // Level 6
+  13500,   // Level 7
+  19000,   // Level 8
+  26000,   // Level 9
+  35000,   // Level 10
+  46000,   // Level 11
+  58000,   // Level 12
+  70000,   // Level 13
+  82000,   // Level 14
+  94000,   // Level 15
+  106000,  // Level 16
+  118000,  // Level 17
+  130000,  // Level 18
+  142000,  // Level 19
+  154000,  // Level 20
 ];
+
+/** Level at which Kana Keyboard coverage stops blocking progress. */
+export const COVERAGE_GATE_LEVEL = 10;
+
+/** Category groups used for progression gates and secret theme unlocks. */
+export const KANA_KEYBOARD_CATEGORY_IDS: KanaCategoryId[] = [
+  'basic',
+  'dakuten',
+  'handakuten',
+  'shift',
+  'punctuation',
+];
+export const KATAKANA_EXTRA_CATEGORY_IDS: KanaCategoryId[] = ['katakana', 'halfwidthKatakana'];
+export const ALL_CATEGORY_IDS: KanaCategoryId[] = [
+  ...KANA_KEYBOARD_CATEGORY_IDS,
+  ...KATAKANA_EXTRA_CATEGORY_IDS,
+  'romajiAscii',
+  'romajiFullwidth',
+];
+
+/**
+ * Returns every typed character item for the given categories
+ * (halfwidth katakana keeps its 2-code-unit items like ｶﾞ).
+ */
+export function getCategoryCharacters(categoryIds: KanaCategoryId[]): string[] {
+  const chars: string[] = [];
+  for (const id of categoryIds) {
+    if (id === 'halfwidthKatakana') {
+      chars.push(...HALFWIDTH_KATAKANA_LIST);
+      continue;
+    }
+    const category = KANA_CATEGORIES.find((c) => c.id === id);
+    if (category) chars.push(...category.characters.split(''));
+  }
+  return chars;
+}
+
+/**
+ * Coverage of the Kana Keyboard categories from mastery stages (stage > 0 = covered).
+ * Only characters that can actually be answered are required: characters unavailable
+ * in the active input mode, disabled categories, and symbols that never appear in
+ * string prompts are left out.
+ */
+export function calculateKanaKeyboardCoverage(
+  stages: Record<string, number>,
+  inputMode: InputMode = 'kana',
+  enabledCategories?: Record<KanaCategoryId, boolean>,
+  promptMode: PromptMode = 'single'
+): {
+  count: number;
+  total: number;
+  percent: number;
+} {
+  const modeCategories = getKanaCategoriesForMode(inputMode);
+  const allEnabled = Object.fromEntries(
+    ALL_CATEGORY_IDS.map((id) => [id, true])
+  ) as Record<KanaCategoryId, boolean>;
+  const stringReachable =
+    promptMode === 'single'
+      ? null
+      : new Set(buildStringPools(allEnabled, inputMode).flat());
+
+  const required: string[] = [];
+  const seen = new Set<string>();
+  for (const id of KANA_KEYBOARD_CATEGORY_IDS) {
+    const category = modeCategories.find((c) => c.id === id);
+    if (!category) continue;
+    for (const ch of category.characters.split('')) {
+      if (seen.has(ch)) continue;
+      seen.add(ch);
+      // Unavailable in this input mode?
+      if (!isCharacterEnabled(ch, allEnabled, inputMode)) continue;
+      // Category turned off?
+      if (enabledCategories && !(enabledCategories[id] ?? true)) continue;
+      // Symbols never shown in string prompts?
+      if (stringReachable && !stringReachable.has(ch)) continue;
+      required.push(ch);
+    }
+  }
+
+  const total = required.length;
+  const count = required.filter((ch) => (stages[ch] ?? 0) > 0).length;
+  const percent = total > 0 ? Math.floor((count / total) * 100) : 100;
+  return { count, total, percent };
+}
+
+/**
+ * Characters of the given categories that can actually appear in string prompts
+ * (symbols and other characters never shown in strings are left out).
+ */
+export function getStringReachableCharacters(
+  categoryIds: KanaCategoryId[],
+  inputMode: InputMode = 'kana'
+): string[] {
+  const allEnabled = Object.fromEntries(
+    ALL_CATEGORY_IDS.map((id) => [id, true])
+  ) as Record<KanaCategoryId, boolean>;
+  const reachable = new Set(buildStringPools(allEnabled, inputMode).flat());
+  return getCategoryCharacters(categoryIds).filter((ch) => reachable.has(ch));
+}
+
+/**
+ * True when every string-reachable character of the given categories is covered
+ * in the provided list. Characters that never appear in string prompts are ignored.
+ */
+export function isModeCoverageComplete(
+  coveredChars: string[] | undefined,
+  categoryIds: KanaCategoryId[],
+  inputMode: InputMode = 'kana'
+): boolean {
+  const covered = new Set(coveredChars ?? []);
+  const chars = getStringReachableCharacters(categoryIds, inputMode);
+  return chars.length > 0 && chars.every((ch) => covered.has(ch));
+}
+
+/** Progression gate inputs for computeGamificationStats. */
+export interface ProgressionInfo {
+  /** All Kana Keyboard characters are covered (stage > 0). */
+  kanaKeyboardComplete: boolean;
+  /** Percent coverage of the Kana Keyboard categories. */
+  kanaKeyboardCoveragePercent: number;
+  /** Correct characters answered in Short Strings mode. */
+  shortModeAnswered: number;
+  /** Characters covered in Short Strings mode. */
+  shortModeCoveredCount: number;
+}
 
 /**
  * Helper to fetch all themes, fonts, and background elements unlocked at a given level.
  */
 export function getUnlockedRewardsForLevel(level: number): LevelRewards {
-  const themes = THEME_CONFIGS.filter((t) => t.minLevel === level && t.minStreak === undefined);
+  const themes = THEME_CONFIGS.filter(
+    (t) => !t.secret && t.minLevel === level && t.minStreak === undefined
+  );
   const fonts = FONT_CONFIGS.filter(
     (f) => f.minLevel === level && f.minStreak === undefined && f.id !== 'theme'
   );
@@ -97,17 +253,23 @@ export function calculateCoverage(
   includeKatakana: boolean = false,
   includeHalfwidthKatakana: boolean = false,
   includeRomajiAscii: boolean = false,
-  includeRomajiFullwidth: boolean = false
+  includeRomajiFullwidth: boolean = false,
+  inputMode: InputMode = 'kana'
 ): {
   count: number;
   total: number;
   percent: number;
 } {
+  const allEnabled = Object.fromEntries(
+    ALL_CATEGORY_IDS.map((id) => [id, true])
+  ) as Record<KanaCategoryId, boolean>;
   const activePool = allInputCharactersArray.filter((ch) => {
     if (!includeKatakana && KATAKANA_CHARACTER_SET.has(ch)) return false;
     if (!includeHalfwidthKatakana && HALFWIDTH_KATAKANA_SET.has(ch)) return false;
     if (!includeRomajiAscii && ROMAJI_ASCII_SET.has(ch)) return false;
     if (!includeRomajiFullwidth && ROMAJI_FULLWIDTH_SET.has(ch)) return false;
+    // Characters that cannot be typed in this input mode are not counted
+    if (!isCharacterEnabled(ch, allEnabled, inputMode)) return false;
     return true;
   });
   const total = activePool.length;
@@ -141,14 +303,17 @@ export function computeGamificationStats(
   includeKatakana: boolean = false,
   includeHalfwidthKatakana: boolean = false,
   includeRomajiAscii: boolean = false,
-  includeRomajiFullwidth: boolean = false
+  includeRomajiFullwidth: boolean = false,
+  progression?: ProgressionInfo,
+  inputMode: InputMode = 'kana'
 ): GamificationStats {
   const coverage = calculateCoverage(
     stages,
     includeKatakana,
     includeHalfwidthKatakana,
     includeRomajiAscii,
-    includeRomajiFullwidth
+    includeRomajiFullwidth,
+    inputMode
   );
   const accuracy = calculateAccuracy(charsAnswered, mistakes);
   const totalMistakes = Object.values(mistakes).reduce((sum, val) => sum + val, 0);
@@ -170,13 +335,51 @@ export function computeGamificationStats(
 
   calculatedXP = Math.max(0, calculatedXP);
 
-  // Determine Level from thresholds
-  let level = 1;
+  // Determine the raw level from XP thresholds
+  let rawLevel = 1;
   for (let i = LEVEL_THRESHOLDS.length - 1; i >= 0; i--) {
     const threshold = LEVEL_THRESHOLDS[i] ?? 0;
     if (calculatedXP >= threshold) {
-      level = i + 1;
+      rawLevel = i + 1;
       break;
+    }
+  }
+
+  // Progression gates
+  const kanaKeyboardComplete = progression?.kanaKeyboardComplete ?? true;
+  const kanaKeyboardCoveragePercent = progression?.kanaKeyboardCoveragePercent ?? 100;
+  let level = rawLevel;
+  let levelCap: number | null = null;
+  let levelCapHint: string | null = null;
+
+  // Gate 1: full Kana Keyboard coverage is required to reach Level 10
+  if (!kanaKeyboardComplete) {
+    levelCap = COVERAGE_GATE_LEVEL - 1;
+    if (rawLevel >= COVERAGE_GATE_LEVEL) {
+      levelCapHint = `Reach 100% Kana Keyboard coverage to unlock Level ${COVERAGE_GATE_LEVEL} (now ${kanaKeyboardCoveragePercent}%)`;
+    }
+    level = Math.min(level, levelCap);
+  }
+
+  // Gate 2: levels above 10 require progress made in Short Strings mode
+  if (level > COVERAGE_GATE_LEVEL) {
+    const shortAnswered = Math.max(0, progression?.shortModeAnswered ?? 0);
+    const shortCovered = Math.max(0, progression?.shortModeCoveredCount ?? 0);
+    const shortXP = Math.round((shortAnswered * 8 + shortCovered * 15) * accuracyMultiplier);
+    const baseThreshold = LEVEL_THRESHOLDS[COVERAGE_GATE_LEVEL - 1] ?? 35000;
+    let allowed = COVERAGE_GATE_LEVEL;
+    for (let l = COVERAGE_GATE_LEVEL + 1; l <= LEVEL_THRESHOLDS.length; l++) {
+      const needed = (LEVEL_THRESHOLDS[l - 1] ?? Number.POSITIVE_INFINITY) - baseThreshold;
+      if (shortXP >= needed) {
+        allowed = l;
+      } else {
+        break;
+      }
+    }
+    if (allowed < level) {
+      levelCap = levelCap === null ? allowed : Math.min(levelCap, allowed);
+      level = allowed;
+      levelCapHint = 'Play Short Strings mode to unlock higher levels';
     }
   }
 
@@ -203,6 +406,9 @@ export function computeGamificationStats(
     totalMistakes,
     speedCPM: Math.max(0, Math.round(speedCPM)),
     speedWPM: Math.max(0, Math.round(speedCPM / 5)),
+    levelCap,
+    levelCapHint,
+    kanaKeyboardCoveragePercent,
   };
 }
 
@@ -278,5 +484,7 @@ export function applyLevelOverride(
     currentXP: currentThreshold,
     nextLevelXP: nextThreshold,
     progressPercent: 0,
+    levelCap: null,
+    levelCapHint: null,
   };
 }

@@ -30,6 +30,10 @@ export default function useKanaState(): [KanaState, Dispatch<KanaAction>, number
         if (!prompt) {
           return state;
         }
+        const mode = action.mode ?? 'single';
+        const prevAnsweredByMode = state.answeredByMode ?? { single: 0, short: 0, long: 0 };
+        const prevCoveredByMode = state.coveredByMode ?? { single: [], short: [], long: [] };
+        const prevCovered = prevCoveredByMode[mode] ?? [];
 
         // Reschedule the answered character using the Leitner-interval spaced repetition algorithm
         const {
@@ -65,19 +69,28 @@ export default function useKanaState(): [KanaState, Dispatch<KanaAction>, number
           charsAnswered: state.charsAnswered + 1,
           streak: (state.streak ?? 0) + 1,
           highestStreak: Math.max(state.highestStreak ?? 0, (state.streak ?? 0) + 1),
+          answeredByMode: {
+            ...prevAnsweredByMode,
+            [mode]: (prevAnsweredByMode[mode] ?? 0) + 1,
+          },
+          coveredByMode: {
+            ...prevCoveredByMode,
+            [mode]: prevCovered.includes(prompt) ? prevCovered : [...prevCovered, prompt],
+          },
         };
         return newState;
       }
 
       case 'wrong': {
-        if (!prompt) {
+        const targetChar = action.char ?? prompt;
+        if (!targetChar) {
           return state;
         }
 
         // On mistake: flag active attempt as lapsed, record mistake count, and reset streak
         const newMistakes = {
           ...state.mistakes,
-          [prompt]: (state.mistakes[prompt] ?? 0) + 1,
+          [targetChar]: (state.mistakes[targetChar] ?? 0) + 1,
         };
 
         const newState: KanaState = {
@@ -87,6 +100,83 @@ export default function useKanaState(): [KanaState, Dispatch<KanaAction>, number
           streak: 0,
         };
         return newState;
+      }
+
+      case 'correctPrompt': {
+        const promptChars = action.chars.filter((c) => typeof c === 'string' && c.length > 0);
+        if (promptChars.length === 0) {
+          return state;
+        }
+
+        // Promote each character of the completed string in order using the same
+        // Leitner scheduler used by single-character answers.
+        let queue = state.queue;
+        let stages = state.stages;
+        let dueSteps = state.dueSteps;
+        let mistakes = state.mistakes;
+        let ease = state.ease;
+        let priority = state.priority;
+        let charsAnswered = state.charsAnswered;
+        const lapsed = Boolean(action.lapsed);
+
+        for (const char of promptChars) {
+          if (!queue.includes(char)) continue;
+          const orderedQueue = [char, ...queue.filter((c) => c !== char)];
+          const result = repositionKana({
+            queue: orderedQueue,
+            stages,
+            dueSteps,
+            mistakes,
+            hasLapsed: lapsed,
+            charsAnswered,
+            enabledCategories: state.enabledCategories,
+            inputMode,
+            ease,
+            priority,
+          });
+          queue = result.queue;
+          stages = result.stages;
+          dueSteps = result.dueSteps;
+          mistakes = result.mistakes;
+          ease = result.ease;
+          priority = result.priority;
+          charsAnswered += 1;
+        }
+
+        const answeredCount = charsAnswered - state.charsAnswered;
+        if (answeredCount === 0) {
+          return state;
+        }
+
+        const nextStreak = (state.streak ?? 0) + answeredCount;
+        const mode = action.mode ?? 'single';
+        const prevAnsweredByMode = state.answeredByMode ?? { single: 0, short: 0, long: 0 };
+        const prevCoveredByMode = state.coveredByMode ?? { single: [], short: [], long: [] };
+        const coveredSet = new Set(prevCoveredByMode[mode] ?? []);
+        for (const char of promptChars) {
+          if (queue.includes(char)) coveredSet.add(char);
+        }
+        return {
+          ...state,
+          queue,
+          stages,
+          dueSteps,
+          mistakes,
+          hasLapsed: false,
+          ease,
+          priority,
+          charsAnswered,
+          streak: nextStreak,
+          highestStreak: Math.max(state.highestStreak ?? 0, nextStreak),
+          answeredByMode: {
+            ...prevAnsweredByMode,
+            [mode]: (prevAnsweredByMode[mode] ?? 0) + answeredCount,
+          },
+          coveredByMode: {
+            ...prevCoveredByMode,
+            [mode]: Array.from(coveredSet),
+          },
+        };
       }
 
       case 'toggleCategory': {

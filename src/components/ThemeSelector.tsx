@@ -9,18 +9,25 @@ import {
   FontId,
   BackgroundId,
   isThemeUnlocked,
-  isRewardUnlocked,
+  isAppearanceUnlocked,
+  SecretUnlockState,
 } from '@/hooks/useTheme';
 
 interface SelectorProps {
   userLevel?: number;
   highestStreak?: number;
+  /** Secret theme unlock flags (Koi Pond, Bad Joke) */
+  secretUnlocks?: SecretUnlockState;
 }
 
 /**
  * Color Theme Selector Dropdown
  */
-export default function ThemeSelector({ userLevel = 1, highestStreak = 0 }: SelectorProps) {
+export default function ThemeSelector({
+  userLevel = 1,
+  highestStreak = 0,
+  secretUnlocks,
+}: SelectorProps) {
   const { theme, setTheme } = useTheme();
 
   return (
@@ -30,7 +37,9 @@ export default function ThemeSelector({ userLevel = 1, highestStreak = 0 }: Sele
       onChange={(e) => setTheme(e.target.value as Theme)}
       aria-label="Color theme selector"
     >
-      {THEME_CONFIGS.filter((cfg) => isThemeUnlocked(cfg, userLevel, highestStreak)).map((cfg) => (
+      {THEME_CONFIGS.filter((cfg) =>
+        isThemeUnlocked(cfg, userLevel, highestStreak, secretUnlocks)
+      ).map((cfg) => (
         <option key={cfg.id} value={cfg.id}>
           {cfg.label}
         </option>
@@ -42,7 +51,11 @@ export default function ThemeSelector({ userLevel = 1, highestStreak = 0 }: Sele
 /**
  * Font Style Selector Dropdown
  */
-export function FontSelector({ userLevel = 1, highestStreak = 0 }: SelectorProps) {
+export function FontSelector({
+  userLevel = 1,
+  highestStreak = 0,
+  secretUnlocks,
+}: SelectorProps) {
   const { font, setFont, effectiveFont } = useTheme();
 
   // Find effective font label for auto mode hint
@@ -56,7 +69,8 @@ export function FontSelector({ userLevel = 1, highestStreak = 0 }: SelectorProps
       aria-label="Font reward selector"
     >
       {FONT_CONFIGS.filter(
-        (cfg) => cfg.id === 'theme' || isRewardUnlocked(cfg, userLevel, highestStreak)
+        (cfg) =>
+          cfg.id === 'theme' || isAppearanceUnlocked(cfg, userLevel, highestStreak, secretUnlocks)
       ).map((cfg) => (
         <option key={cfg.id} value={cfg.id}>
           {cfg.id === 'theme' ? `Theme Default (${effConfig?.label ?? 'Auto'})` : cfg.label}
@@ -69,7 +83,11 @@ export function FontSelector({ userLevel = 1, highestStreak = 0 }: SelectorProps
 /**
  * Background Particle Effect Selector Dropdown
  */
-export function BackgroundSelector({ userLevel = 1, highestStreak = 0 }: SelectorProps) {
+export function BackgroundSelector({
+  userLevel = 1,
+  highestStreak = 0,
+  secretUnlocks,
+}: SelectorProps) {
   const { background, setBackground, effectiveBackground } = useTheme();
 
   // Find effective background label for auto mode hint
@@ -83,7 +101,8 @@ export function BackgroundSelector({ userLevel = 1, highestStreak = 0 }: Selecto
       aria-label="Background effect selector"
     >
       {BACKGROUND_CONFIGS.filter(
-        (cfg) => cfg.id === 'theme' || isRewardUnlocked(cfg, userLevel, highestStreak)
+        (cfg) =>
+          cfg.id === 'theme' || isAppearanceUnlocked(cfg, userLevel, highestStreak, secretUnlocks)
       ).map((cfg) => (
         <option key={cfg.id} value={cfg.id}>
           {cfg.id === 'theme' ? `Theme Default (${effBgConfig?.label ?? 'Auto'})` : cfg.label}
@@ -97,7 +116,11 @@ export function BackgroundSelector({ userLevel = 1, highestStreak = 0 }: Selecto
  * Comprehensive Appearance & Rewards Customizer.
  * Provides controls for Color Theme, Font Style, and Background Effect with live combination preview.
  */
-export function AppearanceCustomizer({ userLevel = 1, highestStreak = 0 }: SelectorProps) {
+export function AppearanceCustomizer({
+  userLevel = 1,
+  highestStreak = 0,
+  secretUnlocks,
+}: SelectorProps) {
   const { theme, font, background, effectiveFont, effectiveBackground } = useTheme();
 
   const themeObj = THEME_CONFIGS.find((t) => t.id === theme);
@@ -116,7 +139,11 @@ export function AppearanceCustomizer({ userLevel = 1, highestStreak = 0 }: Selec
             <SweepText>{themeObj?.label ?? ''}</SweepText>
           </span>
         </div>
-        <ThemeSelector userLevel={userLevel} highestStreak={highestStreak} />
+        <ThemeSelector
+          userLevel={userLevel}
+          highestStreak={highestStreak}
+          secretUnlocks={secretUnlocks}
+        />
         <small className="text-muted d-block mt-1" style={{ fontSize: '0.76rem' }}>
           <SweepText>{themeObj?.description ?? ''}</SweepText>
         </small>
@@ -132,7 +159,11 @@ export function AppearanceCustomizer({ userLevel = 1, highestStreak = 0 }: Selec
             <SweepText>{`${font === 'theme' ? 'Auto: ' : ''}${fontObj?.label ?? ''}`}</SweepText>
           </span>
         </div>
-        <FontSelector userLevel={userLevel} highestStreak={highestStreak} />
+        <FontSelector
+          userLevel={userLevel}
+          highestStreak={highestStreak}
+          secretUnlocks={secretUnlocks}
+        />
         <small className="text-muted d-block mt-1" style={{ fontSize: '0.76rem' }}>
           <SweepText>
             {font === 'theme'
@@ -152,7 +183,11 @@ export function AppearanceCustomizer({ userLevel = 1, highestStreak = 0 }: Selec
             <SweepText>{`${background === 'theme' ? 'Auto: ' : ''}${bgObj?.label ?? ''}`}</SweepText>
           </span>
         </div>
-        <BackgroundSelector userLevel={userLevel} highestStreak={highestStreak} />
+        <BackgroundSelector
+          userLevel={userLevel}
+          highestStreak={highestStreak}
+          secretUnlocks={secretUnlocks}
+        />
         <small className="text-muted d-block mt-1" style={{ fontSize: '0.76rem' }}>
           <SweepText>
             {background === 'theme'

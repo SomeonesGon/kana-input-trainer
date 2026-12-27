@@ -24,8 +24,9 @@ import {
   initialDueSteps,
   initialMistakes,
   DEFAULT_ENABLED_CATEGORIES,
+  PROMPT_MODE_CONFIGS,
 } from '@/constants/kanas';
-import { InputMode, INPUT_MODES, KanaCategoryId, KanaState, KanaSettings } from '@/types/kana';
+import { InputMode, INPUT_MODES, KanaCategoryId, KanaState, KanaSettings, PromptMode } from '@/types/kana';
 import { Theme } from '@/hooks/useTheme';
 
 /**
@@ -413,8 +414,12 @@ export function migrateLoadedState(
 ): KanaState {
   const charsAnswered = typeof loaded.charsAnswered === 'number' ? loaded.charsAnswered : 0;
 
-  // 1. Queue: keep loaded order, append any missing supported characters
-  const loadedQueue = Array.isArray(loaded.queue) ? loaded.queue : [];
+  // 1. Queue: keep loaded order (dropping characters that no longer exist, e.g. removed
+  // uppercase fullwidth letters), then append any missing supported characters
+  const validCharSet = new Set(allInputCharactersArray);
+  const loadedQueue = Array.isArray(loaded.queue)
+    ? loaded.queue.filter((c) => validCharSet.has(c))
+    : [];
   const missingChars = allInputCharactersArray.filter((c) => !loadedQueue.includes(c));
   const queue = [...loadedQueue, ...missingChars];
 
@@ -489,6 +494,7 @@ export function migrateLoadedState(
   const rawDisableGamification = loaded.settings?.disableGamificationEffects;
   const rawStreakBreakVibration = loaded.settings?.streakBreakVibration;
   const rawClassicMode = loaded.settings?.classicMode;
+  const rawPromptMode = loaded.settings?.promptMode;
   const settings: KanaSettings = {
     theme: loaded.settings?.theme ?? loaded.theme ?? 'light',
     showKeyboard:
@@ -504,6 +510,10 @@ export function migrateLoadedState(
     streakBreakVibration:
       typeof rawStreakBreakVibration === 'boolean' ? rawStreakBreakVibration : true,
     classicMode: typeof rawClassicMode === 'boolean' ? rawClassicMode : false,
+    promptMode:
+      rawPromptMode && PROMPT_MODE_CONFIGS.some((m) => m.id === rawPromptMode)
+        ? rawPromptMode
+        : 'single',
   };
 
   const streak =
@@ -516,6 +526,30 @@ export function migrateLoadedState(
     loaded.highestStreak >= 0
       ? Math.max(streak, Math.floor(loaded.highestStreak))
       : streak;
+
+  // 8. Per-mode progression counters (default: zero / empty)
+  const toCount = (value: unknown): number =>
+    typeof value === 'number' && Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;
+  const toCoveredList = (value: unknown): string[] => {
+    if (!Array.isArray(value)) return [];
+    const seen = new Set<string>();
+    for (const item of value) {
+      if (typeof item === 'string' && validCharSet.has(item)) seen.add(item);
+    }
+    return Array.from(seen);
+  };
+  const rawAnsweredByMode = loaded.answeredByMode;
+  const rawCoveredByMode = loaded.coveredByMode;
+  const answeredByMode: Record<PromptMode, number> = {
+    single: toCount(rawAnsweredByMode?.single),
+    short: toCount(rawAnsweredByMode?.short),
+    long: toCount(rawAnsweredByMode?.long),
+  };
+  const coveredByMode: Record<PromptMode, string[]> = {
+    single: toCoveredList(rawCoveredByMode?.single),
+    short: toCoveredList(rawCoveredByMode?.short),
+    long: toCoveredList(rawCoveredByMode?.long),
+  };
 
   return {
     stages,
@@ -530,5 +564,7 @@ export function migrateLoadedState(
     highestStreak,
     enabledCategories,
     settings,
+    answeredByMode,
+    coveredByMode,
   };
 }

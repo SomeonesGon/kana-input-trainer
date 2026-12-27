@@ -14,6 +14,14 @@ import { Theme, FontId, BackgroundId } from '@/hooks/useTheme';
  */
 export type InputMode = 'kana' | '12-key' | 'gojuon' | 'romaji-ime' | 'romaji';
 
+/**
+ * Valid prompt modes:
+ * - 'single': one character per answer (default)
+ * - 'short': 2-5 character strings per answer (unlocks at level 10)
+ * - 'long': 6-10 character strings per answer (unlocks at level 15)
+ */
+export type PromptMode = 'single' | 'short' | 'long';
+
 /** All valid InputMode values for validation and UI rendering. */
 export const INPUT_MODES: readonly InputMode[] = [
   'kana',
@@ -49,6 +57,8 @@ export interface KanaCategoryGroupConfig {
   id: KanaCategoryGroupId;
   label: string;
   categoryIds: KanaCategoryId[];
+  /** When true, the UI shows a "Not recommended (very hard)" warning symbol */
+  notRecommended?: boolean;
 }
 
 /**
@@ -91,6 +101,8 @@ export interface KanaSettings {
   streakBreakVibration?: boolean;
   /** Whether Classic minimalist mode is enabled (disables all effects, themes, and extra UI) */
   classicMode?: boolean;
+  /** Active prompt mode: single character, short strings, or long strings (default: 'single') */
+  promptMode?: PromptMode;
 }
 
 /**
@@ -164,6 +176,12 @@ export interface KanaState {
    * Auto-saved website settings (theme, hide keyboard).
    */
   settings?: KanaSettings;
+
+  /** Number of correct characters answered per prompt mode (used for progression). */
+  answeredByMode?: Record<PromptMode, number>;
+
+  /** Characters covered (answered correctly at least once) per prompt mode. */
+  coveredByMode?: Record<PromptMode, string[]>;
 }
 
 /**
@@ -171,9 +189,11 @@ export interface KanaState {
  */
 export type KanaAction =
   /** Dispatched when the user types the matching character correctly */
-  | { type: 'correct' }
-  /** Dispatched when the user inputs an incorrect character */
-  | { type: 'wrong'; ans?: string }
+  | { type: 'correct'; mode?: PromptMode }
+  /** Dispatched when the user inputs an incorrect character (optional `char` targets a string item) */
+  | { type: 'wrong'; ans?: string; char?: string }
+  /** Dispatched when the user completes a multi-character string prompt */
+  | { type: 'correctPrompt'; chars: string[]; lapsed?: boolean; mode?: PromptMode }
   /** Dispatched when loading state from a saved JSON backup file or localStorage */
   | { type: 'loadState'; state: Partial<KanaState> & { theme?: Theme; showKeyboard?: boolean; inputMode?: InputMode; settings?: KanaSettings } }
   /** Dispatched when toggling a category switch on or off */

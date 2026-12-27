@@ -5,6 +5,7 @@ import { useFileBackup } from '@/hooks/useFileBackup';
 import { useAutosave } from '@/hooks/useAutosave';
 import KanaPrompt from '@/components/KanaPrompt';
 import KanaCategorySwitches from '@/components/KanaCategorySwitches';
+import KanaModeSwitches from '@/components/KanaModeSwitches';
 import AutosaveIndicator from '@/components/AutosaveIndicator';
 import SettingsModal from '@/components/SettingsModal';
 import { AppearanceCustomizer } from '@/components/ThemeSelector';
@@ -12,8 +13,14 @@ import GamificationBar from '@/components/GamificationBar';
 import LevelUpBanner from '@/components/LevelUpBanner';
 import SweepText from '@/components/SweepText';
 import { evaluateKanaInput } from '@/utils/srs';
-import { INPUT_MODE_CONFIGS } from '@/constants/kanas';
-import { InputMode, KanaState, KanaSettings } from '@/types/kana';
+import { INPUT_MODE_CONFIGS, allInputCharactersArray, isPromptModeUnlocked } from '@/constants/kanas';
+import {
+  evaluateConversionStringInput,
+  generateStringPrompt,
+  getStringConversionKind,
+  StringConversionKind,
+} from '@/utils/stringPrompts';
+import { InputMode, KanaState, KanaSettings, PromptMode } from '@/types/kana';
 import {
   useTheme,
   THEMES,
@@ -24,8 +31,19 @@ import {
   FONT_CONFIGS,
   BACKGROUND_CONFIGS,
   isThemeUnlocked,
+  SecretUnlockState,
 } from '@/hooks/useTheme';
-import { computeGamificationStats, getStreakInfo, applyLevelOverride } from '@/utils/gamification';
+import {
+  computeGamificationStats,
+  getStreakInfo,
+  applyLevelOverride,
+  calculateKanaKeyboardCoverage,
+  getStringReachableCharacters,
+  isModeCoverageComplete,
+  KANA_KEYBOARD_CATEGORY_IDS,
+  KATAKANA_EXTRA_CATEGORY_IDS,
+  ALL_CATEGORY_IDS,
+} from '@/utils/gamification';
 
 const IS_DEVELOPER_MODE = process.env.DEVELOPER_MODE === 'true';
 
@@ -92,6 +110,11 @@ export default function KanaInputTrainer({
   const [inputValue, setInputValue] = useState<string>('');
   // 1 past character pushed to the left slot for clear visual feedback
   const [pastInput, setPastInput] = useState<PastInputRecord | null>(null);
+  // String prompt mode state (short / long string modes)
+  const [stringPrompt, setStringPrompt] = useState<string[]>([]);
+  const [stringPosition, setStringPosition] = useState<number>(0);
+  const [stringConsumed, setStringConsumed] = useState<number>(0);
+  const stringLapsedRef = useRef<boolean>(false);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const androidScrollYRef = useRef<number | null>(null);
@@ -139,6 +162,25 @@ export default function KanaInputTrainer({
   const [devToolsOpen, setDevToolsOpen] = useState<boolean>(true);
   const [devSettingsOpen, setDevSettingsOpen] = useState<boolean>(false);
 
+  // Progression gates: Kana Keyboard coverage (level 10) and Short Strings progress (levels 11-20)
+  const kanaKeyboardCoverage = useMemo(
+    () =>
+      calculateKanaKeyboardCoverage(
+        state.stages,
+        state.settings?.inputMode ?? 'kana',
+        state.enabledCategories,
+        state.settings?.promptMode ?? 'single'
+      ),
+    [
+      state.stages,
+      state.settings?.inputMode,
+      state.enabledCategories,
+      state.settings?.promptMode,
+    ]
+  );
+  const shortModeCovered = state.coveredByMode?.short ?? [];
+  const shortModeAnswered = state.answeredByMode?.short ?? 0;
+
   // Computed gamification metrics (Level, XP, Coverage, Accuracy, Speed)
   const baseGamificationStats = useMemo(
     () =>
@@ -150,7 +192,14 @@ export default function KanaInputTrainer({
         Boolean(state.enabledCategories.katakana),
         Boolean(state.enabledCategories.halfwidthKatakana),
         Boolean(state.enabledCategories.romajiAscii),
-        Boolean(state.enabledCategories.romajiFullwidth)
+        Boolean(state.enabledCategories.romajiFullwidth),
+        {
+          kanaKeyboardComplete: kanaKeyboardCoverage.percent >= 100,
+          kanaKeyboardCoveragePercent: kanaKeyboardCoverage.percent,
+          shortModeAnswered,
+          shortModeCoveredCount: shortModeCovered.length,
+        },
+        state.settings?.inputMode ?? 'kana'
       ),
     [
       state.charsAnswered,
@@ -161,6 +210,10 @@ export default function KanaInputTrainer({
       state.enabledCategories.halfwidthKatakana,
       state.enabledCategories.romajiAscii,
       state.enabledCategories.romajiFullwidth,
+      kanaKeyboardCoverage.percent,
+      shortModeAnswered,
+      shortModeCovered.length,
+      state.settings?.inputMode,
     ]
   );
 
@@ -170,6 +223,25 @@ export default function KanaInputTrainer({
         ? applyLevelOverride(baseGamificationStats, devLevelOverride)
         : baseGamificationStats,
     [baseGamificationStats, devLevelOverride]
+  );
+
+  // Secret theme unlocks (derived from per-mode coverage).
+  // Only characters that can appear in string prompts are counted, so symbols
+  // (punctuation, romaji symbols) never block an unlock.
+  const longModeCovered = state.coveredByMode?.long ?? [];
+  const secretUnlockInputMode: InputMode = state.settings?.inputMode ?? 'kana';
+  const secretUnlocks: SecretUnlockState = useMemo(
+    () => ({
+      // Koi Pond: Kana Keyboard + Katakana Extras covered in Short Strings mode
+      koi: isModeCoverageComplete(
+        shortModeCovered,
+        [...KANA_KEYBOARD_CATEGORY_IDS, ...KATAKANA_EXTRA_CATEGORY_IDS],
+        secretUnlockInputMode
+      ),
+      // Bad Joke: every category covered in Long Strings mode
+      badJoke: isModeCoverageComplete(longModeCovered, ALL_CATEGORY_IDS, secretUnlockInputMode),
+    }),
+    [shortModeCovered, longModeCovered, secretUnlockInputMode]
   );
 
   // Consecutive correct-answer streak & incremental intensity (20+ chars)
@@ -248,6 +320,52 @@ export default function KanaInputTrainer({
     }, 1400);
   }
 
+  /** Dev only: unlock every level, mode, theme, font and background at once. */
+  function handleDevUnlockEverything() {
+    if (!IS_DEVELOPER_MODE) return;
+    const inputModeForUnlock = state.settings?.inputMode ?? 'kana';
+    const stages: Record<string, number> = { ...state.stages };
+    for (const ch of allInputCharactersArray) {
+      if ((stages[ch] ?? 0) < 1) stages[ch] = 1;
+    }
+    const stringReachable = getStringReachableCharacters(ALL_CATEGORY_IDS, inputModeForUnlock);
+    const prevAnswered = state.answeredByMode ?? { single: 0, short: 0, long: 0 };
+    setDevLevelOverride(null);
+    setDevInvincibleMode(false);
+    dispatch({
+      type: 'loadState',
+      state: {
+        ...state,
+        stages,
+        charsAnswered: Math.max(state.charsAnswered, 30000),
+        highestStreak: Math.max(state.highestStreak ?? 0, 80),
+        answeredByMode: {
+          single: Math.max(prevAnswered.single ?? 0, 500),
+          // Enough Short Strings answers to pass every level gate up to 20
+          short: Math.max(prevAnswered.short ?? 0, 20000),
+          long: Math.max(prevAnswered.long ?? 0, 500),
+        },
+        coveredByMode: {
+          single: [...allInputCharactersArray],
+          short: stringReachable,
+          long: stringReachable,
+        },
+        enabledCategories: {
+          ...state.enabledCategories,
+          basic: true,
+          dakuten: true,
+          handakuten: true,
+          shift: true,
+          punctuation: true,
+          katakana: true,
+          halfwidthKatakana: true,
+          romajiAscii: true,
+          romajiFullwidth: true,
+        },
+      },
+    });
+  }
+
   function triggerDevLevelUpReplay() {
     if (!IS_DEVELOPER_MODE || classicMode || disableGamificationEffects) return;
     setLevelUpLevel(gamificationStats.level);
@@ -282,9 +400,10 @@ export default function KanaInputTrainer({
       if (autoSwitchTheme && !classicMode) {
         const unlockedThemes = THEME_CONFIGS.filter(
           (t) =>
+            !t.secret &&
             t.minLevel > prevLevel &&
             t.minLevel <= newLevel &&
-            isThemeUnlocked(t, newLevel, state.highestStreak ?? 0)
+            isThemeUnlocked(t, newLevel, state.highestStreak ?? 0, secretUnlocks)
         );
         const latestUnlocked = unlockedThemes[unlockedThemes.length - 1];
         if (latestUnlocked) {
@@ -316,6 +435,7 @@ export default function KanaInputTrainer({
     setTheme,
     triggerLevelUpAnimation,
     state.highestStreak,
+    secretUnlocks,
   ]);
 
   // Active keyboard input mode ('desktop' JIS or 'mobile' 12-key flick)
@@ -323,10 +443,17 @@ export default function KanaInputTrainer({
   const hasLoadedInputModeRef = useRef(false);
   const [isHydrated, setIsHydrated] = useState(false);
 
-  // Active prompt is the head of the enabled category queue
-  const activePrompt = activeQueue[0];
+  // Active prompt mode: single character, short strings, or long strings
+  const promptMode: PromptMode = state.settings?.promptMode ?? 'single';
+  const isStringMode = promptMode !== 'single';
+
+  // Active prompt: a generated string in string modes, otherwise the head of the enabled queue
+  const stringPromptItems = isStringMode && stringPrompt.length > 0 ? stringPrompt : null;
+  const isMultiCharPrompt = Boolean(stringPromptItems);
+  const activePrompt = stringPromptItems ? stringPromptItems.join('') : activeQueue[0];
   // Pre-calculate upcoming preview characters for lookahead from the active queue
-  const lookaheadKanas = activeQueue.slice(1, 1 + lookahead).join('');
+  // (string modes do not show a single-character preview)
+  const lookaheadKanas = isStringMode ? '' : activeQueue.slice(1, 1 + lookahead).join('');
 
   // Bundle complete SRS state together with user preferences for seamless autosaving and exporting
   const fullSavePayload = useMemo(
@@ -343,6 +470,7 @@ export default function KanaInputTrainer({
         streakBreakVibration,
         disableGamificationEffects,
         classicMode,
+        promptMode,
       },
       theme,
       font,
@@ -350,7 +478,7 @@ export default function KanaInputTrainer({
       showKeyboard,
       inputMode,
     }),
-    [state, theme, font, background, showKeyboard, inputMode, autoSwitchTheme, mobileLevelBarOnTop, streakBreakVibration, disableGamificationEffects, classicMode]
+    [state, theme, font, background, showKeyboard, inputMode, autoSwitchTheme, mobileLevelBarOnTop, streakBreakVibration, disableGamificationEffects, classicMode, promptMode]
   );
 
   // 1. Continuous Autosave hook: automatically saves to browser localStorage on every state transition
@@ -409,6 +537,34 @@ export default function KanaInputTrainer({
     }
   }, [dispatch]);
 
+  // Locked prompt mode fallback: if the saved mode is not unlocked at the current level, use Single
+  useEffect(() => {
+    if (!isHydrated) return;
+    if (!isPromptModeUnlocked(promptMode, gamificationStats.level)) {
+      dispatch({ type: 'updateSettings', settings: { promptMode: 'single' } });
+    }
+  }, [isHydrated, promptMode, gamificationStats.level, dispatch]);
+
+  // Generate a fresh string prompt for the short / long string modes.
+  // Regenerates only when the mode, categories, input mode, or prompt counter changes
+  // (not on level or speed updates during typing).
+  useEffect(() => {
+    if (!isStringMode) {
+      setStringPrompt((prev) => (prev.length === 0 ? prev : []));
+      return;
+    }
+    setStringPrompt(generateStringPrompt(state.enabledCategories, inputMode, promptMode));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [promptMode, state.charsAnswered, state.enabledCategories, inputMode]);
+
+
+  // Reset string typing progress whenever the active string prompt changes
+  useEffect(() => {
+    setStringPosition(0);
+    setStringConsumed(0);
+    stringLapsedRef.current = false;
+  }, [stringPrompt]);
+
   // Non-optional: if the player levels down and their active theme (or font/background)
   // becomes locked, switch to the previous unlocked theme.
   useEffect(() => {
@@ -417,14 +573,19 @@ export default function KanaInputTrainer({
     const currentThemeConfig = THEME_CONFIGS.find((t) => t.id === theme);
     if (
       currentThemeConfig &&
-      !isThemeUnlocked(currentThemeConfig, gamificationStats.level, state.highestStreak ?? 0)
+      !isThemeUnlocked(
+        currentThemeConfig,
+        gamificationStats.level,
+        state.highestStreak ?? 0,
+        secretUnlocks
+      )
     ) {
       if (pendingThemeTimerRef.current) {
         clearTimeout(pendingThemeTimerRef.current);
         pendingThemeTimerRef.current = null;
       }
       const unlockedThemes = THEME_CONFIGS.filter((t) =>
-        isThemeUnlocked(t, gamificationStats.level, state.highestStreak ?? 0)
+        isThemeUnlocked(t, gamificationStats.level, state.highestStreak ?? 0, secretUnlocks)
       );
       const previousUnlocked = unlockedThemes[unlockedThemes.length - 1];
       if (previousUnlocked) {
@@ -465,6 +626,7 @@ export default function KanaInputTrainer({
     background,
     setBackground,
     state.highestStreak,
+    secretUnlocks,
   ]);
 
   // 2. Manual Export / Import file backup hook
@@ -573,6 +735,222 @@ export default function KanaInputTrainer({
     setWasCorrect(true);
   }
 
+  function handleSelectPromptMode(nextMode: PromptMode) {
+    if (!isPromptModeUnlocked(nextMode, gamificationStats.level)) return;
+    dispatch({ type: 'updateSettings', settings: { promptMode: nextMode } });
+    setPastInput(null);
+    setInputValue('');
+    setWasCorrect(true);
+    setStringPosition(0);
+    setStringConsumed(0);
+    stringLapsedRef.current = false;
+  }
+
+  /** Records a completed keystroke for the live typing speed (CPM) metric. */
+  function recordKeystrokeSpeed() {
+    const now = Date.now();
+    keystrokeTimestampsRef.current.push(now);
+    const cutoff = now - 30000;
+    keystrokeTimestampsRef.current = keystrokeTimestampsRef.current.filter((t) => t > cutoff);
+    if (keystrokeTimestampsRef.current.length >= 2) {
+      const first = keystrokeTimestampsRef.current[0] ?? now;
+      const elapsedMinutes = (now - first) / 60000;
+      if (elapsedMinutes > 0) {
+        const calculatedCPM = Math.round(keystrokeTimestampsRef.current.length / elapsedMinutes);
+        setSpeedCPM(calculatedCPM);
+      }
+    }
+  }
+
+  /** Triggers the horizontal shake animation on the input card. */
+  function triggerWrongShake() {
+    if (classicMode) return;
+    setIsShaking(false);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        setIsShaking(true);
+      });
+    });
+  }
+
+  /** Completes a string prompt: promotes every character in the SRS and clears the input. */
+  function completeStringPrompt(items: string[]) {
+    recordKeystrokeSpeed();
+    const lapsed = stringLapsedRef.current;
+    stringLapsedRef.current = false;
+    dispatch({ type: 'correctPrompt', chars: items, lapsed, mode: promptMode });
+    setWasCorrect(true);
+    setIsShaking(false);
+    setBrokenStreak(null);
+    if (!classicMode && !disableGamificationEffects && streak + items.length >= 20) {
+      setStreakPulseTick((t) => t + 1);
+    }
+    setPastInput({ char: items.join(''), wasCorrect: true });
+    setInputValue('');
+    setStringPosition(0);
+    setStringConsumed(0);
+  }
+
+  /**
+   * Evaluates the whole input for a conversion-category string prompt (Katakana,
+   * Halfwidth Katakana, Fullwidth Romaji). Supports converting after every
+   * character and converting once after the last hiragana is typed.
+   */
+  function handleConversionStringInput(
+    val: string,
+    items: string[],
+    kind: StringConversionKind
+  ) {
+    if (val.length === 0) {
+      setInputValue('');
+      setWasCorrect(true);
+      return;
+    }
+
+    const evaluation =
+      IS_DEVELOPER_MODE && devInvincibleMode
+        ? { status: 'correct' as const, wrongIndex: -1 }
+        : evaluateConversionStringInput(val, items, kind);
+
+    if (evaluation.status === 'correct') {
+      completeStringPrompt(items);
+      return;
+    }
+
+    if (evaluation.status === 'intermediate') {
+      setWasCorrect(true);
+      setIsShaking(false);
+      setInputValue(val);
+      return;
+    }
+
+    // Wrong character: record a mistake for the character at the failure point
+    const wrongItem = items[evaluation.wrongIndex] ?? items[0] ?? '';
+    const ans = val.length > 0 ? val[val.length - 1] : undefined;
+    const lostStreak = streak;
+    stringLapsedRef.current = true;
+    dispatch({ type: 'wrong', ans, char: wrongItem });
+    setWasCorrect(false);
+    if (lostStreak >= 20) {
+      triggerStreakBreakEffect(lostStreak);
+    }
+    triggerWrongShake();
+    setPastInput({ char: ans ?? '?', wasCorrect: false });
+    setInputValue('');
+    setStringPosition(0);
+    setStringConsumed(0);
+  }
+
+  /**
+   * Evaluates input for a multi-character string prompt, character by character.
+   * Completes the prompt when every character of the string is typed in order.
+   * A wrong character clears the input, marks the prompt as lapsed, and restarts the string.
+   */
+  function handleStringInputChange(val: string) {
+    if (val.length > 0) {
+      setIsHeaderCollapsed(true);
+      setAreCategoriesCollapsed(true);
+    }
+
+    const items = stringPromptItems;
+    if (!items || items.length === 0) {
+      setInputValue(val);
+      return;
+    }
+
+    // Conversion categories (Katakana, Halfwidth Katakana, Fullwidth Romaji) are
+    // evaluated as a whole string so both per-character conversion and
+    // end-of-string conversion (F7 / F8 / F9) are accepted.
+    const conversionKind = getStringConversionKind(items);
+    if (conversionKind) {
+      handleConversionStringInput(val, items, conversionKind);
+      return;
+    }
+
+    // Deleting into the already-completed part restarts this string without a penalty
+    if (val.length < stringConsumed) {
+      setInputValue('');
+      setStringPosition(0);
+      setStringConsumed(0);
+      setWasCorrect(true);
+      return;
+    }
+
+    if (val.length === 0) {
+      setInputValue('');
+      setStringPosition(0);
+      setStringConsumed(0);
+      return;
+    }
+
+    // Walk through the target items in order. The loop handles both single-character
+    // keystrokes and one input event that carries several characters (e.g. IME commit).
+    let position = stringPosition;
+    let consumed = stringConsumed;
+    let wrongItem: string | null = null;
+    let wrongAns: string | undefined;
+
+    while (position < items.length) {
+      const targetItem = items[position];
+      if (!targetItem) break;
+      const segment = val.slice(consumed);
+      if (segment.length === 0) break;
+
+      // Typed text matches the target item directly (kana / halfwidth / fullwidth input)
+      if (segment.startsWith(targetItem)) {
+        consumed += targetItem.length;
+        position += 1;
+        continue;
+      }
+
+      const result =
+        IS_DEVELOPER_MODE && devInvincibleMode
+          ? 'correct'
+          : evaluateKanaInput(segment, targetItem, inputMode);
+
+      if (result === 'correct') {
+        consumed += segment.length;
+        position += 1;
+        continue;
+      }
+      if (result === 'intermediate') {
+        break;
+      }
+
+      wrongItem = targetItem;
+      wrongAns = segment.length > 0 ? segment[segment.length - 1] : undefined;
+      break;
+    }
+
+    if (wrongItem) {
+      const lostStreak = streak;
+      stringLapsedRef.current = true;
+      dispatch({ type: 'wrong', ans: wrongAns, char: wrongItem });
+      setWasCorrect(false);
+      if (lostStreak >= 20) {
+        triggerStreakBreakEffect(lostStreak);
+      }
+      triggerWrongShake();
+      setPastInput({ char: wrongAns ?? '?', wasCorrect: false });
+      setInputValue('');
+      setStringPosition(0);
+      setStringConsumed(0);
+      return;
+    }
+
+    if (position >= items.length) {
+      completeStringPrompt(items);
+      return;
+    }
+
+    // String is still in progress (correct prefix typed, or waiting on an intermediate)
+    setWasCorrect(true);
+    setIsShaking(false);
+    setStringPosition(position);
+    setStringConsumed(consumed);
+    setInputValue(val);
+  }
+
   /**
    * Evaluates user keyboard input.
    * Compares the entered character(s) with the active prompt in the enabled queue.
@@ -581,6 +959,10 @@ export default function KanaInputTrainer({
    */
   function handleInputChange(e: ChangeEvent<HTMLInputElement>) {
     const val = e.target.value;
+    if (isMultiCharPrompt) {
+      handleStringInputChange(val);
+      return;
+    }
     const targetKana = activePrompt;
 
     if (val.length > 0) {
@@ -595,20 +977,9 @@ export default function KanaInputTrainer({
 
     if (result === 'correct') {
       // Update typing speed metrics
-      const now = Date.now();
-      keystrokeTimestampsRef.current.push(now);
-      const cutoff = now - 30000;
-      keystrokeTimestampsRef.current = keystrokeTimestampsRef.current.filter((t) => t > cutoff);
-      if (keystrokeTimestampsRef.current.length >= 2) {
-        const first = keystrokeTimestampsRef.current[0] ?? now;
-        const elapsedMinutes = (now - first) / 60000;
-        if (elapsedMinutes > 0) {
-          const calculatedCPM = Math.round(keystrokeTimestampsRef.current.length / elapsedMinutes);
-          setSpeedCPM(calculatedCPM);
-        }
-      }
+      recordKeystrokeSpeed();
 
-      dispatch({ type: 'correct' });
+      dispatch({ type: 'correct', mode: promptMode });
       setWasCorrect(true);
       setIsShaking(false);
       setBrokenStreak(null);
@@ -632,15 +1003,8 @@ export default function KanaInputTrainer({
       if (lostStreak >= 20) {
         triggerStreakBreakEffect(lostStreak);
       }
-      if (!classicMode) {
-        // Trigger horizontal shake animation (resetting first to guarantee re-trigger on consecutive mistakes)
-        setIsShaking(false);
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            setIsShaking(true);
-          });
-        });
-      }
+      // Trigger horizontal shake animation (resetting first to guarantee re-trigger on consecutive mistakes)
+      triggerWrongShake();
       // Push wrong character to the past slot on the left so user has clear feedback
       setPastInput({ char: ans ?? '?', wasCorrect: false });
       // Erase active slot so the user can immediately try again with a clean box
@@ -911,7 +1275,7 @@ export default function KanaInputTrainer({
                       </div>
 
                       <div className="d-flex flex-wrap gap-1">
-                        {[1, 2, 3, 5, 7, 10, 11].map((lvl) => (
+                        {[1, 2, 3, 5, 7, 10, 11, 14, 15, 20].map((lvl) => (
                           <button
                             key={lvl}
                             type="button"
@@ -925,6 +1289,17 @@ export default function KanaInputTrainer({
                           </button>
                         ))}
                       </div>
+
+                      <button
+                        type="button"
+                        id="dev-unlock-everything"
+                        className="btn btn-outline-success btn-sm py-0 px-2 mt-2 w-100"
+                        style={{ fontSize: '0.7rem' }}
+                        onClick={handleDevUnlockEverything}
+                        title="Unlock all levels, modes, themes, fonts and backgrounds"
+                      >
+                        Unlock Everything
+                      </button>
                     </div>
 
                     {/* Developer Mode Invincible Mode Toggle */}
@@ -983,6 +1358,7 @@ export default function KanaInputTrainer({
                     <AppearanceCustomizer
                       userLevel={gamificationStats.level}
                       highestStreak={state.highestStreak ?? 0}
+                      secretUnlocks={secretUnlocks}
                     />
 
                     <div className="form-check form-switch d-flex align-items-center justify-content-between ps-0 pt-2 border-top mb-0">
@@ -1082,6 +1458,7 @@ export default function KanaInputTrainer({
             lookaheadKanas={lookaheadKanas}
             transitionKey={state.charsAnswered}
             classicMode={classicMode}
+            isString={isMultiCharPrompt}
           />
 
           {/* Dual-slot input card: Past character on left (smaller, gray), active input on right */}
@@ -1121,7 +1498,7 @@ export default function KanaInputTrainer({
               <div
                 className={`kana-past-slot ${
                   pastInput ? (pastInput.wasCorrect ? 'past-correct' : 'past-wrong') : ''
-                }`}
+                } ${pastInput && pastInput.char.length > 2 ? 'is-long' : ''}`}
                 title={
                   pastInput
                     ? `Previous input: ${pastInput.char} (${pastInput.wasCorrect ? 'correct' : 'wrong'})`
@@ -1136,7 +1513,7 @@ export default function KanaInputTrainer({
                   ref={inputRef}
                   type='text'
                   value={inputValue}
-                  className='kana-active-input'
+                  className={`kana-active-input${isStringMode ? ' is-string-input' : ''}`}
                   placeholder={pastInput ? '' : inputMode === 'romaji' ? 'roma' : 'かな'}
                   onFocus={() => {
                     setIsInputFocused(true);
@@ -1150,7 +1527,7 @@ export default function KanaInputTrainer({
                   }}
                   onBlur={() => setIsInputFocused(false)}
                   onChange={handleInputChange}
-                  maxLength={8}
+                  maxLength={isStringMode ? 40 : 8}
                   inputMode='text'
                   enterKeyHint='done'
                   autoFocus
@@ -1173,6 +1550,11 @@ export default function KanaInputTrainer({
             inputMode={inputMode}
             isCollapsed={areCategoriesCollapsed}
             onToggleCollapsed={() => setAreCategoriesCollapsed((collapsed) => !collapsed)}
+          />
+          <KanaModeSwitches
+            promptMode={promptMode}
+            userLevel={gamificationStats.level}
+            onSelect={handleSelectPromptMode}
           />
         </div>
       </div>

@@ -28,6 +28,7 @@ export default function GamificationBar({
     currentXP,
     nextLevelXP,
     progressPercent,
+    levelCapHint,
     coveragePercent,
     coverageCount,
     totalCharacters,
@@ -103,6 +104,16 @@ export default function GamificationBar({
               aria-valuemax={100}
             />
           </div>
+
+          {levelCapHint && (
+            <div
+              className="kana-level-cap-hint mt-1"
+              role="status"
+              style={{ fontSize: '0.68rem', color: 'var(--small-kana-color)', lineHeight: 1.25 }}
+            >
+              <SweepText>{levelCapHint}</SweepText>
+            </div>
+          )}
         </>
       )}
 

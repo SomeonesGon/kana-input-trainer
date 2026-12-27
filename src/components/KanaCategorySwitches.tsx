@@ -2,6 +2,8 @@ import React from 'react';
 import {
   DEFAULT_ENABLED_CATEGORIES,
   KANA_CATEGORY_GROUPS,
+  NOT_RECOMMENDED_CATEGORIES,
+  NOT_RECOMMENDED_TOOLTIP,
   getKanaCategoriesForMode,
 } from '@/constants/kanas';
 import { InputMode, KanaCategoryId } from '@/types/kana';
@@ -107,6 +109,16 @@ export default function KanaCategorySwitches({
                   }}
                 >
                   <SweepText>{group.label}</SweepText>
+                  {group.notRecommended && (
+                    <span
+                      className="kana-not-recommended"
+                      title={NOT_RECOMMENDED_TOOLTIP}
+                      role="img"
+                      aria-label={NOT_RECOMMENDED_TOOLTIP}
+                    >
+                      ⚠
+                    </span>
+                  )}
                 </label>
                 <input
                   className="form-check-input ms-2"
@@ -144,6 +156,16 @@ export default function KanaCategorySwitches({
                         style={{ cursor: isOnlyActive ? 'not-allowed' : 'pointer' }}
                       >
                         <span className="fw-medium text-dark"><SweepText>{cat.label}</SweepText></span>{' '}
+                        {NOT_RECOMMENDED_CATEGORIES.includes(cat.id) && (
+                          <span
+                            className="kana-not-recommended"
+                            title={NOT_RECOMMENDED_TOOLTIP}
+                            role="img"
+                            aria-label={NOT_RECOMMENDED_TOOLTIP}
+                          >
+                            ⚠
+                          </span>
+                        )}{' '}
                         <span className="text-muted" style={{ fontSize: '0.75rem' }}>
                           <SweepText>{`(${charCount})`}</SweepText>
                         </span>

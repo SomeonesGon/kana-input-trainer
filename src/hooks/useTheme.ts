@@ -17,7 +17,22 @@ export type Theme =
   | 'arctic'
   | 'solar'
   | 'abyss'
+  | 'titanium'
+  | 'cobalt'
+  | 'amethyst'
+  | 'obsidian'
+  | 'phoenix'
+  | 'celestial'
+  | 'zenith'
+  | 'koi'
+  | 'badjoke'
   | 'glyph';
+
+/** Secret theme identifiers with their own unlock conditions. */
+export type SecretUnlockId = 'koi' | 'badJoke';
+
+/** Whether each secret theme is unlocked for the current player. */
+export type SecretUnlockState = Partial<Record<SecretUnlockId, boolean>>;
 
 /** Streak needed to reach the highest streak tier and unlock its theme reward. */
 export const TOP_STREAK_TIER_UNLOCK_STREAK = 80;
@@ -36,6 +51,18 @@ export type FontId =
   | 'nebula'
   | 'emerald'
   | 'bloodmoon'
+  | 'arctic'
+  | 'solar'
+  | 'abyss'
+  | 'titanium'
+  | 'cobalt'
+  | 'amethyst'
+  | 'obsidian'
+  | 'phoenix'
+  | 'celestial'
+  | 'zenith'
+  | 'koi'
+  | 'badjoke'
   | 'glyph';
 
 /** Available background particle effects including unlockables and 'theme' (auto-sync). */
@@ -53,6 +80,18 @@ export type BackgroundId =
   | 'nebula'
   | 'emerald'
   | 'bloodmoon'
+  | 'arctic'
+  | 'solar'
+  | 'abyss'
+  | 'titanium'
+  | 'cobalt'
+  | 'amethyst'
+  | 'obsidian'
+  | 'phoenix'
+  | 'celestial'
+  | 'zenith'
+  | 'koi'
+  | 'badjoke'
   | 'glyph';
 
 export const THEMES: Theme[] = [
@@ -71,6 +110,15 @@ export const THEMES: Theme[] = [
   'arctic',
   'solar',
   'abyss',
+  'titanium',
+  'cobalt',
+  'amethyst',
+  'obsidian',
+  'phoenix',
+  'celestial',
+  'zenith',
+  'koi',
+  'badjoke',
   'glyph',
 ];
 
@@ -83,6 +131,10 @@ export interface ThemeConfig {
   description: string;
   defaultFont: FontId;
   defaultBackground: BackgroundId;
+  /** Secret themes stay hidden until their own condition is met. */
+  secret?: boolean;
+  /** Which secret condition unlocks this theme. */
+  requires?: SecretUnlockId;
 }
 
 export const THEME_CONFIGS: ThemeConfig[] = [
@@ -187,24 +239,100 @@ export const THEME_CONFIGS: ThemeConfig[] = [
     label: 'Arctic Aurora',
     minLevel: 11,
     description: 'Glacial blue and silver beneath a quiet polar glow',
-    defaultFont: 'default',
-    defaultBackground: 'stars',
+    defaultFont: 'arctic',
+    defaultBackground: 'arctic',
   },
   {
     id: 'solar',
     label: 'Solar Flare',
     minLevel: 12,
     description: 'Warm amber light against the dark of space',
-    defaultFont: 'synthwave',
-    defaultBackground: 'gold',
+    defaultFont: 'solar',
+    defaultBackground: 'solar',
   },
   {
     id: 'abyss',
     label: 'Abyssal Current',
     minLevel: 13,
     description: 'Deep ocean blue with luminous bioluminescent accents',
-    defaultFont: 'matrix',
-    defaultBackground: 'nebula',
+    defaultFont: 'abyss',
+    defaultBackground: 'abyss',
+  },
+  {
+    id: 'titanium',
+    label: 'Titanium Forge',
+    minLevel: 14,
+    description: 'Brushed steel and hot forge sparks at the edge of the workshop',
+    defaultFont: 'titanium',
+    defaultBackground: 'titanium',
+  },
+  {
+    id: 'cobalt',
+    label: 'Cobalt Storm',
+    minLevel: 15,
+    description: 'Deep storm blue lit by electric cyan lightning',
+    defaultFont: 'cobalt',
+    defaultBackground: 'cobalt',
+  },
+  {
+    id: 'amethyst',
+    label: 'Amethyst Cavern',
+    minLevel: 16,
+    description: 'Velvet violet crystal cave with a soft mystic glow',
+    defaultFont: 'amethyst',
+    defaultBackground: 'amethyst',
+  },
+  {
+    id: 'obsidian',
+    label: 'Obsidian Glass',
+    minLevel: 17,
+    description: 'Polished black stone with a thin teal reflection',
+    defaultFont: 'obsidian',
+    defaultBackground: 'obsidian',
+  },
+  {
+    id: 'phoenix',
+    label: 'Phoenix Ember',
+    minLevel: 18,
+    description: 'Ash and reborn flame in burnt orange and crimson',
+    defaultFont: 'phoenix',
+    defaultBackground: 'phoenix',
+  },
+  {
+    id: 'celestial',
+    label: 'Celestial Throne',
+    minLevel: 19,
+    description: 'Royal indigo night crowned with gold starlight',
+    defaultFont: 'celestial',
+    defaultBackground: 'celestial',
+  },
+  {
+    id: 'zenith',
+    label: 'Zenith Master',
+    minLevel: 20,
+    description: 'The peak of the mountain: bright gold and warm ivory light',
+    defaultFont: 'zenith',
+    defaultBackground: 'zenith',
+  },
+  {
+    id: 'koi',
+    label: 'Secret Koi Pond',
+    minLevel: 1,
+    secret: true,
+    requires: 'koi',
+    description: 'Secret theme: clear pond water with red and black koi',
+    defaultFont: 'koi',
+    defaultBackground: 'koi',
+  },
+  {
+    id: 'badjoke',
+    label: 'Bad Joke',
+    minLevel: 1,
+    secret: true,
+    requires: 'badJoke',
+    description: 'Secret theme: loud yellow and purple, a truly bad joke',
+    defaultFont: 'badjoke',
+    defaultBackground: 'badjoke',
   },
   {
     id: 'glyph',
@@ -225,6 +353,9 @@ export interface FontConfig {
   minStreak?: number;
   fontFamily: string;
   description: string;
+  /** Secret rewards stay hidden until their secret condition is met. */
+  secret?: boolean;
+  requires?: SecretUnlockId;
 }
 
 export const FONT_CONFIGS: FontConfig[] = [
@@ -313,6 +444,94 @@ export const FONT_CONFIGS: FontConfig[] = [
     description: 'Fierce ink-brush strokes of an ancient master swordsman',
   },
   {
+    id: 'arctic',
+    label: 'Glacial Exo',
+    minLevel: 11,
+    fontFamily: "'Exo 2', 'Inter', sans-serif",
+    description: 'Cool geometric sans shaped like polar ice',
+  },
+  {
+    id: 'solar',
+    label: 'Solar Audiowide',
+    minLevel: 12,
+    fontFamily: "'Audiowide', 'Orbitron', sans-serif",
+    description: 'Wide sunlit display lettering with a bright flare',
+  },
+  {
+    id: 'abyss',
+    label: 'Abyssal Syne Mono',
+    minLevel: 13,
+    fontFamily: "'Syne Mono', 'Courier New', monospace",
+    description: 'Deep-water monospace with slow, wide letterforms',
+  },
+  {
+    id: 'titanium',
+    label: 'Titanium Rajdhani',
+    minLevel: 14,
+    fontFamily: "'Rajdhani', 'Inter', sans-serif",
+    description: 'Angular machined sans built for steel and sparks',
+  },
+  {
+    id: 'cobalt',
+    label: 'Cobalt Chakra',
+    minLevel: 15,
+    fontFamily: "'Chakra Petch', 'Inter', sans-serif",
+    description: 'Sharp squared tech lettering with an electric cut',
+  },
+  {
+    id: 'amethyst',
+    label: 'Amethyst Philosopher',
+    minLevel: 16,
+    fontFamily: "'Philosopher', Georgia, serif",
+    description: 'Soft engraved serif with a mystic crystal feel',
+  },
+  {
+    id: 'obsidian',
+    label: 'Obsidian Michroma',
+    minLevel: 17,
+    fontFamily: "'Michroma', 'Inter', sans-serif",
+    description: 'Wide polished tech face with glassy strokes',
+  },
+  {
+    id: 'phoenix',
+    label: 'Phoenix Almendra',
+    minLevel: 18,
+    fontFamily: "'Almendra', Georgia, serif",
+    description: 'Old flame-worn calligraphy with sharp serifs',
+  },
+  {
+    id: 'celestial',
+    label: 'Celestial Cormorant',
+    minLevel: 19,
+    fontFamily: "'Cormorant Garamond', Georgia, serif",
+    description: 'High royal serif carved for a throne of stars',
+  },
+  {
+    id: 'zenith',
+    label: 'Zenith Italiana',
+    minLevel: 20,
+    fontFamily: "'Italiana', Georgia, serif",
+    description: 'Elegant tall serif for the top of the mountain',
+  },
+  {
+    id: 'koi',
+    label: 'Koi Zen Kurenaido',
+    minLevel: 1,
+    secret: true,
+    requires: 'koi',
+    fontFamily: "'Zen Kurenaido', 'Zen Maru Gothic', sans-serif",
+    description: 'Hand-brushed Japanese pen style from the koi pond',
+  },
+  {
+    id: 'badjoke',
+    label: 'Bad Joke Bungee',
+    minLevel: 1,
+    secret: true,
+    requires: 'badJoke',
+    fontFamily: "'Bungee', 'Comic Sans MS', cursive",
+    description: 'Loud poster comic font for a truly bad joke',
+  },
+  {
     id: 'glyph',
     label: 'Minimal Dot Matrix',
     minLevel: 1,
@@ -335,6 +554,18 @@ export const FONT_LOAD_QUERIES: Partial<Record<FontId, string>> = {
   nebula: 'Cinzel+Decorative:wght@700',
   emerald: 'Zen+Maru+Gothic:wght@500;700',
   bloodmoon: 'Yuji+Boku&family=Shippori+Mincho:wght@600;800',
+  arctic: 'Exo+2:wght@500;700',
+  solar: 'Audiowide',
+  abyss: 'Syne+Mono',
+  titanium: 'Rajdhani:wght@500;700',
+  cobalt: 'Chakra+Petch:wght@500;700',
+  amethyst: 'Philosopher:wght@400;700',
+  obsidian: 'Michroma',
+  phoenix: 'Almendra:wght@400;700',
+  celestial: 'Cormorant+Garamond:wght@600;700',
+  zenith: 'Italiana',
+  koi: 'Zen+Kurenaido',
+  badjoke: 'Bungee',
   glyph: 'DotGothic16&family=Share+Tech+Mono',
 };
 
@@ -345,6 +576,9 @@ export interface BackgroundConfig {
   minLevel: number;
   minStreak?: number;
   description: string;
+  /** Secret rewards stay hidden until their secret condition is met. */
+  secret?: boolean;
+  requires?: SecretUnlockId;
 }
 
 export const BACKGROUND_CONFIGS: BackgroundConfig[] = [
@@ -427,6 +661,82 @@ export const BACKGROUND_CONFIGS: BackgroundConfig[] = [
     description: 'Deep crimson Japanese autumn maple leaves and dark embers',
   },
   {
+    id: 'arctic',
+    label: 'Arctic Snow Crystals',
+    minLevel: 11,
+    description: 'Slow falling snow crystals with a cold cyan glow',
+  },
+  {
+    id: 'solar',
+    label: 'Solar Flare Winds',
+    minLevel: 12,
+    description: 'Hot amber flares that rise and pulse from the bottom',
+  },
+  {
+    id: 'abyss',
+    label: 'Abyssal Bubbles',
+    minLevel: 13,
+    description: 'Bioluminescent bubbles wobbling up from the deep',
+  },
+  {
+    id: 'titanium',
+    label: 'Titanium Sparks',
+    minLevel: 14,
+    description: 'Fast forge sparks that spin upward and flicker',
+  },
+  {
+    id: 'cobalt',
+    label: 'Cobalt Lightning',
+    minLevel: 15,
+    description: 'Sharp blue lightning flickers flashing in the storm',
+  },
+  {
+    id: 'amethyst',
+    label: 'Amethyst Crystals',
+    minLevel: 16,
+    description: 'Slow violet crystal shards turning as they drift down',
+  },
+  {
+    id: 'obsidian',
+    label: 'Obsidian Shards',
+    minLevel: 17,
+    description: 'Dark glass shards rising with a thin teal edge',
+  },
+  {
+    id: 'phoenix',
+    label: 'Phoenix Feathers',
+    minLevel: 18,
+    description: 'Glowing flame feathers swirling up from the ash',
+  },
+  {
+    id: 'celestial',
+    label: 'Celestial Constellations',
+    minLevel: 19,
+    description: 'Gold star marks and comets drifting across a royal sky',
+  },
+  {
+    id: 'zenith',
+    label: 'Zenith Halo Rays',
+    minLevel: 20,
+    description: 'Bright golden halo rays pulsing like a sunrise',
+  },
+  {
+    id: 'koi',
+    label: 'Koi Pond Ripples',
+    minLevel: 1,
+    secret: true,
+    requires: 'koi',
+    description: 'Secret effect: koi colours and pond ripples floating up',
+  },
+  {
+    id: 'badjoke',
+    label: 'Bad Joke Confetti',
+    minLevel: 1,
+    secret: true,
+    requires: 'badJoke',
+    description: 'Secret effect: loud confetti bouncing and spinning down',
+  },
+  {
     id: 'glyph',
     label: 'Glyph Signal LED Telemetry',
     minLevel: 1,
@@ -456,13 +766,27 @@ export function resolveEffectiveBackground(theme: Theme, background: BackgroundI
   return background;
 }
 
-/** Returns whether a theme is available at the player's level and lifetime streak. */
+/** Returns whether an appearance reward (theme, font or background) is unlocked. */
+export function isAppearanceUnlocked(
+  config: { minLevel: number; minStreak?: number; secret?: boolean; requires?: SecretUnlockId },
+  userLevel: number,
+  highestStreak = 0,
+  secretUnlocks?: SecretUnlockState
+): boolean {
+  if (config.secret) {
+    return Boolean(config.requires && secretUnlocks?.[config.requires]);
+  }
+  return isRewardUnlocked(config, userLevel, highestStreak);
+}
+
+/** Returns whether a theme is available at the player's level, lifetime streak, or secret unlock. */
 export function isThemeUnlocked(
   config: ThemeConfig,
   userLevel: number,
-  highestStreak = 0
+  highestStreak = 0,
+  secretUnlocks?: SecretUnlockState
 ): boolean {
-  return isRewardUnlocked(config, userLevel, highestStreak);
+  return isAppearanceUnlocked(config, userLevel, highestStreak, secretUnlocks);
 }
 
 /** Returns whether a level- or streak-based appearance reward is available. */

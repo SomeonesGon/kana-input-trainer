@@ -2541,7 +2541,7 @@ html[data-classic="true"] .kana-category-switches {
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    color-mix(in srgb, var(--border-focus) calc(10% + var(--streak-intensity, 0) * 22%), transparent) 0%,
+    color-mix(in srgb, var(--streak-aura-color, var(--border-focus)) calc(10% + var(--streak-intensity, 0) * 22%), transparent) 0%,
     transparent 70%
   );
   pointer-events: none;
@@ -2573,12 +2573,63 @@ html[data-classic="true"] .kana-category-switches {
   }
 }
 
+@keyframes fall-streak-spark {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.75) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: var(--particle-opacity, 0.65);
+  }
+  85% {
+    opacity: var(--particle-opacity, 0.65);
+  }
+  100% {
+    transform: translate3d(22px, 112vh, 0) scale(1.2) rotate(210deg);
+    opacity: 0;
+  }
+}
+
+@keyframes sway-streak-spark {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.7) rotate(-8deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: var(--particle-opacity, 0.65);
+  }
+  35% {
+    transform: translate3d(20px, -34vh, 0) scale(1.05) rotate(4deg);
+  }
+  65% {
+    transform: translate3d(-18px, -68vh, 0) scale(0.95) rotate(-4deg);
+  }
+  85% {
+    opacity: var(--particle-opacity, 0.65);
+  }
+  100% {
+    transform: translate3d(10px, -108vh, 0) scale(1.2) rotate(8deg);
+    opacity: 0;
+  }
+}
+
 .bg-particle--streak-spark {
   bottom: -6%;
-  color: var(--border-focus);
-  text-shadow: 0 0 8px var(--border-focus);
+  color: var(--streak-color, var(--border-focus));
+  text-shadow: 0 0 10px var(--streak-color, var(--border-focus));
   animation-name: float-streak-spark;
   animation-timing-function: linear;
+}
+
+.bg-particle--streak-spark-fall {
+  top: -8%;
+  bottom: auto;
+  animation-name: fall-streak-spark;
+}
+
+.bg-particle--streak-spark-sway {
+  animation-name: sway-streak-spark;
+  animation-timing-function: ease-in-out;
 }
 
 /* =============================================================================
@@ -2809,4 +2860,703 @@ html[data-classic="true"] .font-sweep-char {
   .kana-next-question.is-small-kana {
     font-size: 3.75rem;
   }
+}
+
+/* =============================================================================
+   PROMPT MODES (SINGLE / SHORT STRINGS / LONG STRINGS) & CATEGORY WARNINGS
+   ============================================================================= */
+
+/* "Not recommended (very hard)" warning symbol on Katakana Extras / Romaji categories */
+.kana-not-recommended {
+  color: var(--small-kana-color, #b45309);
+  font-size: 0.85rem;
+  line-height: 1;
+  margin-left: 4px;
+  cursor: help;
+}
+
+/* Modes panel displayed under the Categories switches */
+.kana-mode-switches {
+  margin-top: 0.75rem;
+}
+
+.kana-mode-option.is-locked {
+  opacity: 0.72;
+}
+
+.kana-mode-lock {
+  font-size: 0.72rem;
+  white-space: nowrap;
+  cursor: help;
+}
+
+/* Multi-character string prompt (short / long string modes) */
+.kana-next-question.is-string {
+  font-size: clamp(1.5rem, 5vw, 2.9rem);
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+  padding: 0 0.25em;
+}
+.kana-next-question.is-string > span {
+  white-space: nowrap;
+}
+
+/* String input: smaller text so 6-10 characters fit in the input card */
+.kana-active-input.is-string-input {
+  font-size: 1.8rem;
+  letter-spacing: 0.05em;
+}
+
+/* Completed string shown in the past slot: compact so it fits the 85px slot */
+.kana-past-slot.is-long {
+  font-size: 0.8rem;
+  letter-spacing: 0.01em;
+  padding: 0 4px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+@media (max-width: 575px) {
+  .kana-active-input.is-string-input {
+    font-size: 1.25rem;
+  }
+}
+
+/* Android focused play layout keeps string prompts inside the play area */
+.kana-input-trainer.is-android-input-focused .kana-next-question.is-string {
+  min-height: 6rem;
+  font-size: 2.85rem;
+}
+
+/* =============================================================================
+   LEVEL 14-20 THEMES AND SECRET THEMES
+   ============================================================================= */
+
+/* ---- Titanium Forge (Unlocked at Level 14) ---- */
+[data-theme="titanium"] {
+  --bg-page:            #0c0f12;
+  --bg-card:            #151b21;
+  --bg-card-past:       rgba(249, 115, 22, 0.07);
+  --bg-input:           transparent;
+
+  --text-primary:       #e2e8f0;
+  --text-muted:         #8c9aa8;
+  --text-past:          #4b5a68;
+
+  --border-card:        #33414f;
+  --border-past:        #1f2a34;
+  --border-focus:       #f97316;
+  --shadow-focus:       rgba(249, 115, 22, 0.32);
+
+  --correct-bg:         #0f2418;
+  --correct-border:     #4ade80;
+  --correct-past-text:  #86efac;
+  --wrong-bg:           #2b1210;
+  --wrong-border:       #ef4444;
+  --wrong-past-text:    #fca5a5;
+
+  --small-kana-color:   #fdba74;
+  --small-kana-bg:      #2a1a0c;
+  --small-kana-border:  #f97316;
+  --small-kana-shadow:  rgba(249, 115, 22, 0.22);
+
+  --lookahead-color:    #64748b;
+  --placeholder-color:  #3f4d5a;
+}
+
+/* ---- Cobalt Storm (Unlocked at Level 15) ---- */
+[data-theme="cobalt"] {
+  --bg-page:            #040a1a;
+  --bg-card:            #0a1530;
+  --bg-card-past:       rgba(56, 189, 248, 0.07);
+  --bg-input:           transparent;
+
+  --text-primary:       #dbeafe;
+  --text-muted:         #7aa2e3;
+  --text-past:          #3f5f96;
+
+  --border-card:        #1e3a8a;
+  --border-past:        #12234f;
+  --border-focus:       #38bdf8;
+  --shadow-focus:       rgba(56, 189, 248, 0.35);
+
+  --correct-bg:         #08201c;
+  --correct-border:     #2dd4bf;
+  --correct-past-text:  #5eead4;
+  --wrong-bg:           #26101f;
+  --wrong-border:       #f472b6;
+  --wrong-past-text:    #f9a8d4;
+
+  --small-kana-color:   #7dd3fc;
+  --small-kana-bg:      #0c2038;
+  --small-kana-border:  #38bdf8;
+  --small-kana-shadow:  rgba(56, 189, 248, 0.24);
+
+  --lookahead-color:    #4b6ba8;
+  --placeholder-color:  #2b4070;
+}
+
+/* ---- Amethyst Cavern (Unlocked at Level 16) ---- */
+[data-theme="amethyst"] {
+  --bg-page:            #0d0716;
+  --bg-card:            #180e28;
+  --bg-card-past:       rgba(192, 132, 252, 0.08);
+  --bg-input:           transparent;
+
+  --text-primary:       #f3e8ff;
+  --text-muted:         #b794e0;
+  --text-past:          #6d4b96;
+
+  --border-card:        #4c2a7a;
+  --border-past:        #2c1948;
+  --border-focus:       #c084fc;
+  --shadow-focus:       rgba(192, 132, 252, 0.35);
+
+  --correct-bg:         #10241f;
+  --correct-border:     #34d399;
+  --correct-past-text:  #6ee7b7;
+  --wrong-bg:           #2b1024;
+  --wrong-border:       #fb7185;
+  --wrong-past-text:    #fda4af;
+
+  --small-kana-color:   #d8b4fe;
+  --small-kana-bg:      #241338;
+  --small-kana-border:  #a855f7;
+  --small-kana-shadow:  rgba(168, 85, 247, 0.24);
+
+  --lookahead-color:    #7e5aa8;
+  --placeholder-color:  #4a3170;
+}
+
+/* ---- Obsidian Glass (Unlocked at Level 17) ---- */
+[data-theme="obsidian"] {
+  --bg-page:            #050607;
+  --bg-card:            #0e1113;
+  --bg-card-past:       rgba(45, 212, 191, 0.05);
+  --bg-input:           transparent;
+
+  --text-primary:       #e5e7eb;
+  --text-muted:         #9ca3af;
+  --text-past:          #4b5563;
+
+  --border-card:        #2a3238;
+  --border-past:        #1a2025;
+  --border-focus:       #2dd4bf;
+  --shadow-focus:       rgba(45, 212, 191, 0.28);
+
+  --correct-bg:         #0b211d;
+  --correct-border:     #2dd4bf;
+  --correct-past-text:  #5eead4;
+  --wrong-bg:           #241012;
+  --wrong-border:       #fb7185;
+  --wrong-past-text:    #fda4af;
+
+  --small-kana-color:   #5eead4;
+  --small-kana-bg:      #0c2220;
+  --small-kana-border:  #14b8a6;
+  --small-kana-shadow:  rgba(20, 184, 166, 0.2);
+
+  --lookahead-color:    #6b7280;
+  --placeholder-color:  #374151;
+}
+
+/* ---- Phoenix Ember (Unlocked at Level 18) ---- */
+[data-theme="phoenix"] {
+  --bg-page:            #150604;
+  --bg-card:            #23100a;
+  --bg-card-past:       rgba(251, 146, 60, 0.08);
+  --bg-input:           transparent;
+
+  --text-primary:       #ffe4d6;
+  --text-muted:         #e89a7a;
+  --text-past:          #8a4f3c;
+
+  --border-card:        #7c2d12;
+  --border-past:        #43190c;
+  --border-focus:       #fb923c;
+  --shadow-focus:       rgba(251, 146, 60, 0.36);
+
+  --correct-bg:         #102413;
+  --correct-border:     #84cc16;
+  --correct-past-text:  #bef264;
+  --wrong-bg:           #35100d;
+  --wrong-border:       #ef4444;
+  --wrong-past-text:    #fca5a5;
+
+  --small-kana-color:   #fdba74;
+  --small-kana-bg:      #2e160c;
+  --small-kana-border:  #f97316;
+  --small-kana-shadow:  rgba(249, 115, 22, 0.24);
+
+  --lookahead-color:    #a36145;
+  --placeholder-color:  #613420;
+}
+
+/* ---- Celestial Throne (Unlocked at Level 19) ---- */
+[data-theme="celestial"] {
+  --bg-page:            #070818;
+  --bg-card:            #101230;
+  --bg-card-past:       rgba(250, 204, 21, 0.07);
+  --bg-input:           transparent;
+
+  --text-primary:       #e0e7ff;
+  --text-muted:         #a5b4fc;
+  --text-past:          #5b63a8;
+
+  --border-card:        #312e81;
+  --border-past:        #1b1953;
+  --border-focus:       #facc15;
+  --shadow-focus:       rgba(250, 204, 21, 0.3);
+
+  --correct-bg:         #0c2020;
+  --correct-border:     #34d399;
+  --correct-past-text:  #6ee7b7;
+  --wrong-bg:           #2a1024;
+  --wrong-border:       #fb7185;
+  --wrong-past-text:    #fda4af;
+
+  --small-kana-color:   #fde047;
+  --small-kana-bg:      #23201a;
+  --small-kana-border:  #eab308;
+  --small-kana-shadow:  rgba(234, 179, 8, 0.24);
+
+  --lookahead-color:    #6f78b8;
+  --placeholder-color:  #3d4382;
+}
+
+/* ---- Zenith Master (Unlocked at Level 20) ---- */
+[data-theme="zenith"] {
+  --bg-page:            #12100a;
+  --bg-card:            #1c1810;
+  --bg-card-past:       rgba(253, 224, 71, 0.07);
+  --bg-input:           transparent;
+
+  --text-primary:       #faf5e6;
+  --text-muted:         #c9b98a;
+  --text-past:          #7d6f48;
+
+  --border-card:        #6b5a2a;
+  --border-past:        #3a3118;
+  --border-focus:       #fde047;
+  --shadow-focus:       rgba(253, 224, 71, 0.34);
+
+  --correct-bg:         #12240f;
+  --correct-border:     #a3e635;
+  --correct-past-text:  #d9f99d;
+  --wrong-bg:           #30160f;
+  --wrong-border:       #f87171;
+  --wrong-past-text:    #fecaca;
+
+  --small-kana-color:   #fde047;
+  --small-kana-bg:      #2c2410;
+  --small-kana-border:  #facc15;
+  --small-kana-shadow:  rgba(250, 204, 21, 0.24);
+
+  --lookahead-color:    #a3925f;
+  --placeholder-color:  #6b5f3c;
+}
+
+/* ---- Secret: Koi Pond (Kana Keyboard + Katakana Extras covered in Short Strings) ---- */
+[data-theme="koi"] {
+  --bg-page:            #04161f;
+  --bg-card:            #082633;
+  --bg-card-past:       rgba(8, 38, 51, 0.78);
+  --bg-input:           transparent;
+
+  --text-primary:       #e6f7fb;
+  --text-muted:         #7fb6c6;
+  --text-past:          #3f6d7c;
+
+  --border-card:        #12495b;
+  --border-past:        #0e3948;
+  --border-focus:       #fb7185;
+  --shadow-focus:       rgba(251, 113, 133, 0.32);
+
+  --correct-bg:         #0b2f28;
+  --correct-border:     #34d399;
+  --correct-past-text:  #6ee7b7;
+  --wrong-bg:           #33121e;
+  --wrong-border:       #fb7185;
+  --wrong-past-text:    #fda4af;
+
+  --small-kana-color:   #fbbf24;
+  --small-kana-bg:      #2a2110;
+  --small-kana-border:  #f59e0b;
+  --small-kana-shadow:  rgba(245, 158, 11, 0.22);
+
+  --lookahead-color:    #5b8fa0;
+  --placeholder-color:  #3a6675;
+}
+
+/* ---- Secret: Bad Joke (all categories covered in Long Strings) ---- */
+[data-theme="badjoke"] {
+  --bg-page:            #ffd600;
+  --bg-card:            #fffbe6;
+  --bg-card-past:       rgba(255, 255, 255, 0.55);
+  --bg-input:           transparent;
+
+  --text-primary:       #3b0764;
+  --text-muted:         #7e22ce;
+  --text-past:          #a855f7;
+
+  --border-card:        #d946ef;
+  --border-past:        #e879f9;
+  --border-focus:       #16a34a;
+  --shadow-focus:       rgba(22, 163, 74, 0.3);
+
+  --correct-bg:         #bbf7d0;
+  --correct-border:     #16a34a;
+  --correct-past-text:  #166534;
+  --wrong-bg:           #fecaca;
+  --wrong-border:       #dc2626;
+  --wrong-past-text:    #991b1b;
+
+  --small-kana-color:   #be185d;
+  --small-kana-bg:      #fce7f3;
+  --small-kana-border:  #ec4899;
+  --small-kana-shadow:  rgba(236, 72, 153, 0.22);
+
+  --lookahead-color:    #9333ea;
+  --placeholder-color:  #a855f7;
+}
+
+/* Small kana and small katakana inside string prompts: a little smaller with a slight color tint */
+.kana-next-question.is-string .kana-string-small {
+  display: inline-block;
+  font-size: 0.78em;
+  color: var(--small-kana-color);
+  color: color-mix(in srgb, var(--text-primary) 74%, var(--small-kana-color) 26%);
+  transform: translateY(-0.02em);
+}
+
+/* =============================================================================
+   UNIQUE AMBIENT BACKGROUNDS FOR UNLOCKABLE THEMES
+   Each unlockable theme has its own glyphs, motion and glow.
+   ============================================================================= */
+
+/* Arctic Aurora — slow falling snow crystals */
+.bg-particle--arctic {
+  top: -10%;
+  color: #a5f3fc;
+  text-shadow: 0 0 8px rgba(125, 211, 252, 0.75);
+  animation-name: crystal-fall-arctic;
+}
+@keyframes crystal-fall-arctic {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(0.85); opacity: 0; }
+  14% { opacity: var(--particle-opacity, 0.6); }
+  50% { transform: translate3d(-28px, 58vh, 0) rotate(-110deg) scale(1.05); }
+  86% { opacity: var(--particle-opacity, 0.6); }
+  100% { transform: translate3d(-50px, 118vh, 0) rotate(-210deg) scale(0.9); opacity: 0; }
+}
+
+/* Solar Flare — hot flares that rise and pulse */
+.bg-particle--solar {
+  bottom: -6%;
+  color: #fb923c;
+  text-shadow: 0 0 10px rgba(250, 204, 21, 0.8);
+  animation-name: flare-rise-solar;
+}
+@keyframes flare-rise-solar {
+  0% { transform: translateY(0) scale(0.7); opacity: 0; }
+  18% { opacity: var(--particle-opacity, 0.7); transform: translateY(-14vh) scale(1.15); }
+  45% { transform: translateY(-42vh) scale(0.95); }
+  70% { transform: translateY(-70vh) scale(1.2); }
+  100% { transform: translateY(-108vh) scale(0.8); opacity: 0; }
+}
+
+/* Abyssal Current — wobbling bioluminescent bubbles */
+.bg-particle--abyss {
+  bottom: -6%;
+  color: #22d3ee;
+  text-shadow: 0 0 8px rgba(34, 211, 238, 0.7);
+  animation-name: bubble-wobble-abyss;
+}
+@keyframes bubble-wobble-abyss {
+  0% { transform: translate3d(0, 0, 0) scale(0.7); opacity: 0; }
+  12% { opacity: var(--particle-opacity, 0.6); }
+  25% { transform: translate3d(18px, -26vh, 0) scale(1.0); }
+  40% { transform: translate3d(-16px, -42vh, 0) scale(0.92); }
+  55% { transform: translate3d(20px, -58vh, 0) scale(1.08); }
+  70% { transform: translate3d(-18px, -74vh, 0) scale(0.96); }
+  85% { opacity: var(--particle-opacity, 0.6); transform: translate3d(14px, -92vh, 0) scale(1.05); }
+  100% { transform: translate3d(0, -110vh, 0) scale(1.1); opacity: 0; }
+}
+
+/* Titanium Forge — fast spinning sparks that flicker */
+.bg-particle--titanium {
+  bottom: -5%;
+  color: #f97316;
+  text-shadow: 0 0 6px rgba(251, 146, 60, 0.9);
+  animation-name: spark-flicker-titanium;
+}
+@keyframes spark-flicker-titanium {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(0.6); opacity: 0; }
+  10% { opacity: var(--particle-opacity, 0.9); }
+  30% { transform: translate3d(-22px, -30vh, 0) rotate(140deg) scale(1.1); opacity: 0.35; }
+  45% { opacity: var(--particle-opacity, 0.9); }
+  65% { transform: translate3d(24px, -66vh, 0) rotate(300deg) scale(0.9); opacity: 0.4; }
+  80% { opacity: var(--particle-opacity, 0.9); }
+  100% { transform: translate3d(-12px, -108vh, 0) rotate(520deg) scale(0.7); opacity: 0; }
+}
+
+/* Cobalt Storm — sharp lightning flickers in place */
+.bg-particle--cobalt {
+  color: #38bdf8;
+  text-shadow: 0 0 12px rgba(56, 189, 248, 0.95), 0 0 24px rgba(96, 165, 250, 0.6);
+  animation-name: bolt-flash-cobalt;
+}
+@keyframes bolt-flash-cobalt {
+  0%, 100% { transform: scale(0.9) rotate(-4deg); opacity: 0; }
+  6% { opacity: var(--particle-opacity, 0.9); transform: scale(1.25) rotate(2deg); }
+  10% { opacity: 0.1; }
+  16% { opacity: var(--particle-opacity, 0.9); transform: scale(1.1) rotate(-2deg); }
+  22% { opacity: 0; }
+  60% { transform: scale(0.95) rotate(0deg); opacity: 0; }
+  66% { opacity: var(--particle-opacity, 0.9); transform: scale(1.3) rotate(3deg); }
+  72% { opacity: 0; }
+}
+
+/* Amethyst Cavern — slow turning crystal shards fall */
+.bg-particle--amethyst {
+  top: -10%;
+  color: #c084fc;
+  text-shadow: 0 0 10px rgba(192, 132, 252, 0.75);
+  animation-name: crystal-turn-amethyst;
+}
+@keyframes crystal-turn-amethyst {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(0.8); opacity: 0; }
+  18% { opacity: var(--particle-opacity, 0.65); }
+  40% { transform: translate3d(34px, 40vh, 0) rotate(120deg) scale(1.12); }
+  70% { transform: translate3d(-30px, 78vh, 0) rotate(260deg) scale(0.94); }
+  85% { opacity: var(--particle-opacity, 0.65); }
+  100% { transform: translate3d(18px, 118vh, 0) rotate(380deg) scale(1.02); opacity: 0; }
+}
+
+/* Obsidian Glass — thin dark shards rise and flip */
+.bg-particle--obsidian {
+  bottom: -5%;
+  color: #2dd4bf;
+  text-shadow: 0 0 8px rgba(45, 212, 191, 0.65);
+  animation-name: shard-flip-obsidian;
+}
+@keyframes shard-flip-obsidian {
+  0% { transform: translateY(0) scaleX(1) rotate(0deg); opacity: 0; }
+  15% { opacity: var(--particle-opacity, 0.6); }
+  35% { transform: translateY(-32vh) scaleX(0.25) rotate(12deg); }
+  55% { transform: translateY(-56vh) scaleX(1) rotate(-8deg); }
+  75% { transform: translateY(-80vh) scaleX(0.3) rotate(10deg); }
+  90% { opacity: var(--particle-opacity, 0.6); }
+  100% { transform: translateY(-108vh) scaleX(1) rotate(0deg); opacity: 0; }
+}
+
+/* Phoenix Ember — glowing feathers swirl upward from the ash */
+.bg-particle--phoenix {
+  bottom: -6%;
+  color: #fb923c;
+  text-shadow: 0 0 12px rgba(239, 68, 68, 0.85), 0 0 20px rgba(251, 146, 60, 0.55);
+  animation-name: feather-swirl-phoenix;
+}
+@keyframes feather-swirl-phoenix {
+  0% { transform: translate3d(0, 0, 0) rotate(-25deg) scale(0.75); opacity: 0; }
+  16% { opacity: var(--particle-opacity, 0.8); transform: translate3d(-24px, -18vh, 0) rotate(5deg) scale(1.05); }
+  38% { transform: translate3d(26px, -42vh, 0) rotate(35deg) scale(0.95); }
+  60% { transform: translate3d(-20px, -66vh, 0) rotate(-10deg) scale(1.1); }
+  82% { opacity: var(--particle-opacity, 0.8); transform: translate3d(18px, -90vh, 0) rotate(22deg) scale(0.9); }
+  100% { transform: translate3d(0, -110vh, 0) rotate(-30deg) scale(0.7); opacity: 0; }
+}
+
+/* Celestial Throne — gold stars and comets in slow orbits */
+.bg-particle--celestial {
+  color: #fde047;
+  text-shadow: 0 0 10px rgba(253, 224, 71, 0.85), 0 0 22px rgba(224, 231, 255, 0.45);
+  animation-name: orbit-twinkle-celestial;
+}
+@keyframes orbit-twinkle-celestial {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(0.8); opacity: 0.1; }
+  25% { transform: translate3d(14px, -10px, 0) rotate(45deg) scale(1.1); opacity: var(--particle-opacity, 0.85); }
+  50% { transform: translate3d(0, -18px, 0) rotate(90deg) scale(0.9); opacity: 0.25; }
+  75% { transform: translate3d(-14px, -10px, 0) rotate(135deg) scale(1.15); opacity: var(--particle-opacity, 0.85); }
+  100% { transform: translate3d(0, 0, 0) rotate(180deg) scale(0.8); opacity: 0.1; }
+}
+
+/* Zenith Master — golden halo rays breathing like a sunrise */
+.bg-particle--zenith {
+  color: #fde047;
+  text-shadow: 0 0 14px rgba(253, 224, 71, 0.9), 0 0 30px rgba(254, 249, 195, 0.6);
+  animation-name: halo-breathe-zenith;
+}
+@keyframes halo-breathe-zenith {
+  0%, 100% { transform: scale(0.6) rotate(0deg); opacity: 0.1; }
+  45% { transform: scale(1.35) rotate(18deg); opacity: var(--particle-opacity, 0.85); }
+  55% { transform: scale(1.2) rotate(24deg); opacity: var(--particle-opacity, 0.7); }
+}
+
+/* Secret Koi Pond — koi colours and ripples weave up through water */
+.bg-particle--koi {
+  bottom: -6%;
+  color: #e11d48;
+  text-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+  animation-name: ripple-weave-koi;
+}
+@keyframes ripple-weave-koi {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(0.85); opacity: 0; }
+  14% { opacity: var(--particle-opacity, 0.65); }
+  30% { transform: translate3d(30px, -24vh, 0) rotate(8deg) scale(1.05); }
+  50% { transform: translate3d(-26px, -48vh, 0) rotate(-6deg) scale(0.95); }
+  70% { transform: translate3d(24px, -72vh, 0) rotate(6deg) scale(1.08); }
+  86% { opacity: var(--particle-opacity, 0.65); }
+  100% { transform: translate3d(-10px, -108vh, 0) rotate(-4deg) scale(0.9); opacity: 0; }
+}
+
+/* Secret Bad Joke — loud bouncy confetti tumbling down */
+.bg-particle--badjoke {
+  top: -10%;
+  color: #d946ef;
+  text-shadow: 0 0 8px rgba(217, 70, 239, 0.75);
+  animation-name: confetti-bounce-badjoke;
+}
+@keyframes confetti-bounce-badjoke {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(0.8); opacity: 0; }
+  8% { opacity: var(--particle-opacity, 0.85); }
+  25% { transform: translate3d(28px, 22vh, 0) rotate(140deg) scale(1.1); }
+  42% { transform: translate3d(-22px, 46vh, 0) rotate(250deg) scale(0.9); }
+  58% { transform: translate3d(20px, 68vh, 0) rotate(380deg) scale(1.15); }
+  74% { transform: translate3d(-16px, 88vh, 0) rotate(470deg) scale(0.95); }
+  90% { opacity: var(--particle-opacity, 0.85); }
+  100% { transform: translate3d(12px, 118vh, 0) rotate(620deg) scale(1.05); opacity: 0; }
+}
+
+/* =============================================================================
+   SECRET KOI POND — FISH SYMBOLS SWIMMING IN FROM THE SIDES
+   ============================================================================= */
+
+.koi-swimmer {
+  left: 0;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.koi-swimmer--right {
+  animation-name: koi-swim-right;
+  animation-timing-function: linear;
+}
+
+.koi-swimmer--left {
+  animation-name: koi-swim-left;
+  animation-timing-function: linear;
+}
+
+.koi-swimmer-inner {
+  display: inline-block;
+  transform: scaleX(var(--koi-flip, 1));
+  transform-origin: center;
+}
+
+.koi-swimmer-symbol {
+  position: relative;
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  line-height: 1.15em;
+  text-align: center;
+  color: #fdba74;
+  text-shadow: 0 0 8px rgba(56, 189, 248, 0.35);
+  font-family: "Segoe UI Historic", "Noto Sans Egyptian Hieroglyphs", "Noto Sans Symbols2", serif;
+}
+
+.koi-fish-frame {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: koi-fish-swap 1.2s steps(1, end) infinite;
+}
+
+@keyframes koi-fish-swap {
+  0%, 33.33% {
+    opacity: 1;
+  }
+  33.34%, 100% {
+    opacity: 0;
+  }
+}
+
+@keyframes koi-swim-right {
+  0% {
+    transform: translate3d(-22vw, 0, 0) rotate(0deg);
+    opacity: 0;
+  }
+  7% {
+    opacity: var(--particle-opacity, 0.75);
+  }
+  25% {
+    transform: translate3d(14vw, -12px, 0) rotate(2deg);
+  }
+  50% {
+    transform: translate3d(50vw, 12px, 0) rotate(-2deg);
+  }
+  75% {
+    transform: translate3d(86vw, -10px, 0) rotate(2deg);
+  }
+  93% {
+    opacity: var(--particle-opacity, 0.75);
+  }
+  100% {
+    transform: translate3d(128vw, 0, 0) rotate(0deg);
+    opacity: 0;
+  }
+}
+
+@keyframes koi-swim-left {
+  0% {
+    transform: translate3d(128vw, 0, 0) rotate(0deg);
+    opacity: 0;
+  }
+  7% {
+    opacity: var(--particle-opacity, 0.75);
+  }
+  25% {
+    transform: translate3d(86vw, -12px, 0) rotate(-2deg);
+  }
+  50% {
+    transform: translate3d(50vw, 12px, 0) rotate(2deg);
+  }
+  75% {
+    transform: translate3d(14vw, -10px, 0) rotate(-2deg);
+  }
+  93% {
+    opacity: var(--particle-opacity, 0.75);
+  }
+  100% {
+    transform: translate3d(-22vw, 0, 0) rotate(0deg);
+    opacity: 0;
+  }
+}
+
+/* =============================================================================
+   BACKGROUND EFFECT COLOURS FOLLOW THE ACTIVE COLOUR PALETTE (THEME)
+   --bg-p1..4 are derived from each theme's own colours, so every background
+   effect (ambient particles, fish symbols, streak sparks and aura) recolours
+   automatically when the colour palette changes.
+   ============================================================================= */
+
+html[data-theme] {
+  /* Only palette accent colours (no green input border, no text colours) */
+  --bg-p1: var(--border-focus);
+  --bg-p2: var(--small-kana-color);
+  --bg-p3: color-mix(in srgb, var(--border-focus) 55%, white 45%);
+  --bg-p4: color-mix(in srgb, var(--small-kana-color) 60%, white 40%);
+}
+
+/* Only particles shown under a non-matching palette get recoloured; on their
+   own palette they keep their original colours, glows and shadows. */
+.bg-particles .bg-particle.bg-particle--palette {
+  color: var(--particle-color, currentColor);
+  text-shadow: 0 0 10px color-mix(in srgb, currentColor 60%, transparent);
+}
+
+.koi-swimmer.bg-particle--palette .koi-swimmer-symbol {
+  color: var(--particle-color, #fdba74);
+  text-shadow: 0 0 10px color-mix(in srgb, currentColor 55%, transparent);
 }

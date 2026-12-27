@@ -4,6 +4,7 @@ import {
   KanaCategoryConfig,
   KanaCategoryGroupConfig,
   InputMode,
+  PromptMode,
 } from '@/types/kana';
 
 /**
@@ -398,11 +399,14 @@ export const ROMAJI_ASCII_CHARACTERS =
 export const ROMAJI_ASCII_SET: Set<string> = new Set(ROMAJI_ASCII_CHARACTERS.split(''));
 
 /**
- * Fullwidth Romaji characters (ａ-ｚ, Ａ-Ｚ, ０-９, ！-～, 94 chars, e.g. ｋ) produced by Japanese IME
+ * Fullwidth Romaji characters (ａ-ｚ, ０-９, ！-～, 68 chars, e.g. ｋ) produced by Japanese IME
  * fullwidth alphanumeric mode or prior to converting back to normal ASCII characters.
+ * Uppercase fullwidth letters (Ａ-Ｚ) cannot be produced with a single IME conversion and are excluded.
  */
 export const ROMAJI_FULLWIDTH_CHARACTERS =
-  'ａｂｃｄｅｆｇｈｉｊｋｌｍｎｏｐｑｒｓｔｕｖｗｘｙｚＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯＰＱＲＳＴＵＶＷＸＹＺ０１２３４５６７８９！＂＃＄％＆＇（）＊＋，－．／：；＜＝＞？＠［＼］＾＿｀｛｜｝～';
+  'ａｂｃｄｅｆｇｈｉｊｋｌｍｎｏｐｑｒｓｔｕｖｗｘｙｚ' +
+  '０１２３４５６７８９' +
+  '！＂＃＄％＆＇（）＊＋，－．／：；＜＝＞？＠［＼］＾＿｀｛｜｝～';
 export const ROMAJI_FULLWIDTH_SET: Set<string> = new Set(ROMAJI_FULLWIDTH_CHARACTERS.split(''));
 
 /**
@@ -410,7 +414,7 @@ export const ROMAJI_FULLWIDTH_SET: Set<string> = new Set(ROMAJI_FULLWIDTH_CHARAC
  * vowel/n/punctuation hiragana, representing the intermediate hiragana state produced before
  * pressing F9 to convert to fullwidth romaji (ａ-ｚ, ０-９, ！-～).
  */
-const JIS_KEY_TO_HIRAGANA: Record<string, string> = {
+export const JIS_KEY_TO_HIRAGANA: Record<string, string> = {
   a: 'ち', b: 'こ', c: 'そ', d: 'し', e: 'い', f: 'は', g: 'き',
   h: 'く', i: 'に', j: 'ま', k: 'の', l: 'り', m: 'も', n: 'み',
   o: 'ら', p: 'せ', q: 'た', r: 'す', s: 'と', t: 'か', u: 'な',
@@ -435,22 +439,36 @@ const ROMAJI_VOWEL_TO_HIRAGANA: Record<string, string> = {
 export const ROMAJI_ASCII_INTERMEDIATE_MAP: Record<string, string[]> = {};
 export const ROMAJI_FULLWIDTH_INTERMEDIATE_MAP: Record<string, string[]> = {};
 
-for (let i = 0; i < ROMAJI_ASCII_CHARACTERS.length; i++) {
-  const ascii = ROMAJI_ASCII_CHARACTERS[i];
-  const fw = ROMAJI_FULLWIDTH_CHARACTERS[i];
-  if (ascii && fw) {
-    ROMAJI_ASCII_INTERMEDIATE_MAP[ascii] = [fw];
-    const fwIntermediates = new Set<string>([ascii]);
-    const jisHiragana =
-      JIS_KEY_TO_HIRAGANA[ascii] ?? JIS_KEY_TO_HIRAGANA[ascii.toLowerCase()];
-    if (jisHiragana) fwIntermediates.add(jisHiragana);
-    const romajiHiragana =
-      ROMAJI_VOWEL_TO_HIRAGANA[ascii] ?? ROMAJI_VOWEL_TO_HIRAGANA[ascii.toLowerCase()];
-    if (romajiHiragana) fwIntermediates.add(romajiHiragana);
-    ROMAJI_FULLWIDTH_INTERMEDIATE_MAP[fw] = Array.from(fwIntermediates);
-    KANA_ROMAJI_MAP[ascii] = [ascii];
-    KANA_ROMAJI_MAP[fw] = [ascii];
+/**
+ * Returns the fullwidth counterpart of a printable ASCII character (0x21..0x7E), or undefined.
+ */
+function asciiToFullwidth(ch: string): string | undefined {
+  const code = ch.charCodeAt(0);
+  if (code >= 0x21 && code <= 0x7e) {
+    return String.fromCharCode(code + 0xfee0);
   }
+  return undefined;
+}
+
+/** Uppercase ASCII letters have no single-conversion fullwidth counterpart. */
+function isUppercaseAscii(ch: string): boolean {
+  return ch >= 'A' && ch <= 'Z';
+}
+
+for (const ascii of ROMAJI_ASCII_CHARACTERS) {
+  KANA_ROMAJI_MAP[ascii] = [ascii];
+  const fw = isUppercaseAscii(ascii) ? undefined : asciiToFullwidth(ascii);
+  if (!fw) continue;
+  ROMAJI_ASCII_INTERMEDIATE_MAP[ascii] = [fw];
+  const fwIntermediates = new Set<string>([ascii]);
+  const jisHiragana =
+    JIS_KEY_TO_HIRAGANA[ascii] ?? JIS_KEY_TO_HIRAGANA[ascii.toLowerCase()];
+  if (jisHiragana) fwIntermediates.add(jisHiragana);
+  const romajiHiragana =
+    ROMAJI_VOWEL_TO_HIRAGANA[ascii] ?? ROMAJI_VOWEL_TO_HIRAGANA[ascii.toLowerCase()];
+  if (romajiHiragana) fwIntermediates.add(romajiHiragana);
+  ROMAJI_FULLWIDTH_INTERMEDIATE_MAP[fw] = Array.from(fwIntermediates);
+  KANA_ROMAJI_MAP[fw] = [ascii];
 }
 
 /**
@@ -466,13 +484,82 @@ export const KANA_CATEGORY_GROUPS: KanaCategoryGroupConfig[] = [
     id: 'katakana',
     label: 'Katakana Extras',
     categoryIds: ['katakana', 'halfwidthKatakana'],
+    notRecommended: true,
   },
   {
     id: 'romaji',
     label: 'Romaji',
     categoryIds: ['romajiAscii', 'romajiFullwidth'],
+    notRecommended: true,
   },
 ];
+
+/**
+ * Categories marked as "Not recommended (very hard)" in the UI.
+ */
+export const NOT_RECOMMENDED_CATEGORIES: KanaCategoryId[] = [
+  'katakana',
+  'halfwidthKatakana',
+  'romajiAscii',
+  'romajiFullwidth',
+];
+
+export const NOT_RECOMMENDED_TOOLTIP = 'Not recommended (very hard)';
+
+/**
+ * Prompt mode configuration.
+ * - single: one character per answer (always unlocked)
+ * - short: 2-5 character strings (unlocks at level 10)
+ * - long: 6-10 character strings (unlocks at level 15)
+ */
+export interface PromptModeConfig {
+  id: PromptMode;
+  label: string;
+  description: string;
+  /** Minimum player level required to select this mode */
+  minLevel: number;
+  /** Shortest prompt length in characters */
+  minChars: number;
+  /** Longest prompt length in characters */
+  maxChars: number;
+}
+
+export const PROMPT_MODE_CONFIGS: PromptModeConfig[] = [
+  {
+    id: 'single',
+    label: 'Single',
+    description: 'One character per answer',
+    minLevel: 1,
+    minChars: 1,
+    maxChars: 1,
+  },
+  {
+    id: 'short',
+    label: 'Short Strings',
+    description: '2-5 characters per answer, no symbols',
+    minLevel: 10,
+    minChars: 2,
+    maxChars: 5,
+  },
+  {
+    id: 'long',
+    label: 'Long Strings',
+    description: '6-10 characters per answer, no symbols',
+    minLevel: 15,
+    minChars: 6,
+    maxChars: 10,
+  },
+];
+
+export const PROMPT_MODE_UNLOCK_LEVELS: Record<PromptMode, number> = {
+  single: 1,
+  short: 10,
+  long: 15,
+};
+
+export function isPromptModeUnlocked(mode: PromptMode, level: number): boolean {
+  return level >= (PROMPT_MODE_UNLOCK_LEVELS[mode] ?? 1);
+}
 
 const ROMAJI_EXTRA_CATEGORIES: KanaCategoryConfig[] = [
   {
@@ -483,9 +570,9 @@ const ROMAJI_EXTRA_CATEGORIES: KanaCategoryConfig[] = [
   },
   {
     id: 'romajiFullwidth',
-    label: 'Fullwidth (ａ-ｚ, Ａ-Ｚ, ...)',
+    label: 'Fullwidth (ａ-ｚ, ０-９, ...)',
     characters: ROMAJI_FULLWIDTH_CHARACTERS,
-    sample: 'ａＡ１！...',
+    sample: 'ａｋ１！...',
   },
 ];
 
@@ -919,6 +1006,8 @@ export const initialState: KanaState = {
   streak: 0,
   highestStreak: 0,
   enabledCategories: DEFAULT_ENABLED_CATEGORIES,
+  answeredByMode: { single: 0, short: 0, long: 0 },
+  coveredByMode: { single: [], short: [], long: [] },
   settings: {
     theme: 'light',
     showKeyboard: true,
@@ -928,5 +1017,6 @@ export const initialState: KanaState = {
     disableGamificationEffects: false,
     streakBreakVibration: true,
     classicMode: false,
+    promptMode: 'single',
   },
 };

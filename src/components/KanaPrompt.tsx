@@ -10,6 +10,23 @@ import SweepText from '@/components/SweepText';
 const SMALL_KANA_SEEN_KEY = 'kana_small_seen';
 
 /**
+ * Splits a prompt string into typed character items.
+ * Halfwidth voiced marks (ﾞ, ﾟ) stay attached to their base character.
+ */
+function splitPromptItems(text: string): string[] {
+  const items: string[] = [];
+  for (const ch of Array.from(text)) {
+    if ((ch === 'ﾞ' || ch === 'ﾟ') && items.length > 0) {
+      const last = items.length - 1;
+      items[last] = `${items[last]}${ch}`;
+    } else {
+      items.push(ch);
+    }
+  }
+  return items;
+}
+
+/**
  * Props for the KanaPrompt component.
  */
 interface KanaPromptProps {
@@ -21,6 +38,8 @@ interface KanaPromptProps {
   transitionKey?: number;
   /** When true (Classic minimalist mode), prompt transitions are disabled */
   classicMode?: boolean;
+  /** When true, the prompt is a multi-character string (short / long string modes) */
+  isString?: boolean;
 }
 
 /**
@@ -42,12 +61,16 @@ export default function KanaPrompt({
   lookaheadKanas = '',
   transitionKey = 0,
   classicMode = false,
+  isString = false,
 }: KanaPromptProps) {
   // Check if the current prompt or lookahead character is a small kana or halfwidth katakana
-  const smallKanaInfo = currentKana ? SMALL_KANA_MAP[currentKana] : undefined;
+  // (single-character highlights apply only in single prompt mode)
+  const smallKanaInfo = !isString && currentKana ? SMALL_KANA_MAP[currentKana] : undefined;
   const isSmall = Boolean(smallKanaInfo);
-  const isHalfwidth = Boolean(currentKana && HALFWIDTH_KATAKANA_SET.has(currentKana));
-  const isFullwidthRomaji = Boolean(currentKana && ROMAJI_FULLWIDTH_SET.has(currentKana));
+  const isHalfwidth = Boolean(!isString && currentKana && HALFWIDTH_KATAKANA_SET.has(currentKana));
+  const isFullwidthRomaji = Boolean(
+    !isString && currentKana && ROMAJI_FULLWIDTH_SET.has(currentKana)
+  );
 
   const lookaheadFirst = lookaheadKanas
     ? SMALL_KANA_MAP[lookaheadKanas]
@@ -103,9 +126,11 @@ export default function KanaPrompt({
         <div
           className={`kana-next-question ${isSmall ? 'is-small-kana' : ''} ${
             isHalfwidth ? 'is-halfwidth' : ''
-          } ${isFullwidthRomaji ? 'is-fullwidth' : ''}`}
+          } ${isFullwidthRomaji ? 'is-fullwidth' : ''} ${isString ? 'is-string' : ''}`}
           title={
-            isHalfwidth
+            isString
+              ? 'String prompt'
+              : isHalfwidth
               ? 'Halfwidth Katakana (半角)'
               : isFullwidthRomaji
                 ? 'Fullwidth Romaji (全角)'
@@ -116,7 +141,21 @@ export default function KanaPrompt({
             key={shouldAnimate ? `q-${transitionKey}` : 'q-static'}
             className={shouldAnimate ? 'kana-enter-from-preview' : undefined}
           >
-            <SweepText>{currentKana ?? ''}</SweepText>
+            {isString ? (
+              splitPromptItems(currentKana ?? '').map((item, idx) =>
+                SMALL_KANA_MAP[item] ? (
+                  <span key={`item-${idx}`} className="kana-string-small">
+                    <SweepText>{item}</SweepText>
+                  </span>
+                ) : (
+                  <span key={`item-${idx}`}>
+                    <SweepText>{item}</SweepText>
+                  </span>
+                )
+              )
+            ) : (
+              <SweepText>{currentKana ?? ''}</SweepText>
+            )}
           </span>
         </div>
         <div
